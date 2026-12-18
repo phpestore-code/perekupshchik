@@ -1,100 +1,62 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Перекупщик недвижимости</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Перекупщик недвижимости 0.2</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;color:#fff;font-family:Arial;
- background:radial-gradient(circle at top,#393020,#111216 55%,#050506);
- min-height:100vh;padding-bottom:90px
-}
-.status{padding:18px;display:flex;justify-content:space-between}
-header{padding:20px}
-header small{color:#d5b36c;letter-spacing:2px}
-h1{font-size:25px}
-.wallet{
- margin:15px;padding:20px;border-radius:20px;
- border:1px solid #ad8b4d;
- background:linear-gradient(130deg,#302a1e,#111216)
-}
-.wallet small{color:#d9b66d}
-.balance{font-size:32px;font-weight:bold;margin:10px 0}
-.apps{display:grid;grid-template-columns:repeat(4,1fr);
- gap:25px 5px;padding:15px}
+body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
+.status{padding:16px 20px;display:flex;justify-content:space-between;color:#ddd;font-size:13px}
+header{padding:18px 20px}
+header small,.gold{color:#d5b36c;letter-spacing:1px}
+h1{font-size:25px;margin:9px 0}
+.wallet{margin:10px 15px 20px;padding:20px;border-radius:20px;border:1px solid #ad8b4d;background:linear-gradient(130deg,#302a1e,#111216)}
+.balance{font-size:30px;font-weight:bold;margin:10px 0}
+.muted{color:#aaa;font-size:13px;line-height:1.5}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 5px;padding:15px}
 .app{background:none;border:0;color:white;font-size:12px}
-.ico{
- width:57px;height:57px;border-radius:17px;
- display:grid;place-items:center;font-size:27px;
- margin:auto auto 7px
-}
-.blue{background:#2769a6}
-.green{background:#267c59}
-.orange{background:#a96829}
-.purple{background:#684e9c}
-.red{background:#a34545}
-.gray{background:#424b57}
-.gold{background:#8c6b31}
-.screen{display:none;padding:20px}
-.panel{background:#1b1c21;padding:18px;
- border-radius:17px;margin:15px 0}
-button.action{
- background:#c5a052;color:#17130a;border:0;
- padding:14px;border-radius:12px;width:100%;
- font-weight:bold
-}
-.back{background:#292929;color:white;padding:12px;
- border:0;border-radius:10px}
-.dock{
- position:fixed;bottom:15px;left:15px;right:15px;
- background:#ffffff19;border:1px solid #ffffff25;
- border-radius:22px;padding:15px;
- display:flex;justify-content:space-around
-}
-.dock button{background:none;border:0;font-size:23px}
+.ico{width:56px;height:56px;border-radius:17px;display:grid;place-items:center;font-size:26px;margin:auto auto 7px}
+.blue{background:#2769a6}.green{background:#267c59}.orange{background:#a96829}.purple{background:#684e9c}.red{background:#a34545}.gray{background:#424b57}.goldbg{background:#8c6b31}
+.dock{position:fixed;bottom:14px;left:15px;right:15px;background:#ffffff19;border:1px solid #ffffff25;border-radius:22px;padding:14px;display:flex;justify-content:space-around}
+.dock button{background:none;border:0;font-size:22px}
+#screen{display:none;padding:18px}
+.panel{background:#1b1c21;border:1px solid #333;padding:16px;border-radius:17px;margin:13px 0}
+button{cursor:pointer}
+.action{background:#c5a052;color:#17130a;border:0;padding:13px;border-radius:12px;width:100%;font-weight:bold;margin-top:10px}
+.secondary{background:#303137;color:white;border:1px solid #555;padding:11px;border-radius:11px;width:100%;margin-top:8px}
+.back{background:#292929;color:white;padding:11px 15px;border:0;border-radius:10px;margin-bottom:12px}
+.item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item b{font-size:14px}
+.item small{color:#aaa}
+hr{border:0;border-top:1px solid #333;margin:12px 0}
 </style>
 </head>
 <body>
 
 <div id="home">
-<div class="status">
-<span>09:41</span><span>● ● ▰</span>
-</div>
-
+<div class="status"><span id="clock">09:41</span><span>● ● ▰</span></div>
 <header>
 <small>ТВОЯ ИМПЕРИЯ НЕДВИЖИМОСТИ</small>
-<h1>Добро пожаловать!</h1>
-<p>Начни путь с нуля и стань миллионером.</p>
+<h1>Перекупщик недвижимости</h1>
+<div class="muted">Начни с нуля. Построй свою империю.</div>
 </header>
-
 <div class="wallet">
-<small>БАНКОВСКИЙ СЧЁТ</small>
-<div class="balance" id="balance">0 ₽</div>
-<small>Твой стартовый капитал</small>
+<small class="gold">ОСНОВНОЙ СЧЁТ</small>
+<div class="balance" id="mainBalance">10 000 ₽</div>
+<div class="muted" id="cashLabel">Наличные: 0 ₽</div>
+<div class="muted" id="savingsLabel">Накопления: 0 ₽</div>
 </div>
-
 <div class="apps">
-<button class="app" onclick="openApp('work')">
-<div class="ico blue">🧰</div>Работа</button>
-<button class="app" onclick="openApp('bank')">
-<div class="ico green">🏦</div>Банк</button>
-<button class="app" onclick="openApp('estate')">
-<div class="ico orange">🏠</div>Недвижимость</button>
-<button class="app" onclick="openApp('repair')">
-<div class="ico purple">🛠️</div>Ремонт</button>
-<button class="app" onclick="openApp('rent')">
-<div class="ico red">🔑</div>Аренда</button>
-<button class="app" onclick="openApp('business')">
-<div class="ico gray">🏢</div>Бизнес</button>
-<button class="app" onclick="openApp('map')">
-<div class="ico blue">🗺️</div>Карта</button>
-<button class="app" onclick="openApp('profile')">
-<div class="ico gold">👤</div>Профиль</button>
+<button class="app" onclick="openApp('work')"><div class="ico blue">🧰</div>Работа</button>
+<button class="app" onclick="openApp('bank')"><div class="ico green">🏦</div>Банк</button>
+<button class="app" onclick="openApp('estate')"><div class="ico orange">🏠</div>Недвижимость</button>
+<button class="app" onclick="openApp('repair')"><div class="ico purple">🛠️</div>Ремонт</button>
+<button class="app" onclick="openApp('rent')"><div class="ico red">🔑</div>Аренда</button>
+<button class="app" onclick="openApp('business')"><div class="ico gray">🏢</div>Бизнес</button>
+<button class="app" onclick="openApp('map')"><div class="ico blue">🗺️</div>Карта</button>
+<button class="app" onclick="openApp('profile')"><div class="ico goldbg">👤</div>Профиль</button>
 </div>
-
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
 <button onclick="openApp('work')">🧰</button>
@@ -103,67 +65,74 @@ button.action{
 </div>
 </div>
 
-<div class="screen" id="screen">
-<button class="back" onclick="home()">← Назад</button>
+<div id="screen">
+<button class="back" onclick="home()">← Главный экран</button>
 <div id="content"></div>
 </div>
 
 <script>
-let money=Number(localStorage.getItem('money')||0);
-
+const defaults={bank:10000,cash:0,savings:0,properties:[],log:[],jobs:0};
+let game=JSON.parse(localStorage.getItem('estateGame')||'null')||defaults;
+function save(){localStorage.setItem('estateGame',JSON.stringify(game));update()}
+function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
+function total(){return game.bank+game.cash+game.savings}
 function update(){
- document.getElementById('balance').innerText=
- money.toLocaleString('ru-RU')+' ₽';
- localStorage.setItem('money',money);
+ document.getElementById('mainBalance').textContent=fmt(game.bank);
+ document.getElementById('cashLabel').textContent='Наличные: '+fmt(game.cash);
+ document.getElementById('savingsLabel').textContent='Накопления: '+fmt(game.savings);
 }
-
+function log(text){game.log.unshift({text,when:new Date().toLocaleString('ru-RU')});game.log=game.log.slice(0,40)}
+function spend(amount){if(game.bank<amount){alert('Недостаточно денег на банковском счёте.');return false}game.bank-=amount;return true}
+function earn(amount,reason){game.bank+=amount;log(reason+' +'+fmt(amount));save()}
 function openApp(id){
  document.getElementById('home').style.display='none';
  document.getElementById('screen').style.display='block';
-
- let pages={
- work:`<h1>Работа</h1>
- <div class="panel">
- <h3>Курьерская доставка</h3>
- <p>Выполни заказ и заработай 500 рублей.</p>
- <button class="action" onclick="earn()">Выполнить заказ · 500 ₽</button>
- </div>`,
- bank:`<h1>Банк</h1>
- <div class="panel"><h2>${money.toLocaleString('ru-RU')} ₽</h2>
- <p>Основной счёт</p></div>`,
- estate:`<h1>Недвижимость</h1>
- <div class="panel"><h3>Каталог недвижимости</h3>
- <p>Здесь появятся квартиры, комнаты и дома.</p></div>`,
- repair:`<h1>Ремонт</h1>
- <div class="panel">Ремонтируй квартиры и увеличивай их стоимость.</div>`,
- rent:`<h1>Аренда</h1>
- <div class="panel">Сдавай свою недвижимость и получай доход.</div>`,
- business:`<h1>Бизнес</h1>
- <div class="panel">Создавай собственные компании.</div>`,
- map:`<h1>Карта</h1>
- <div class="panel">Карта игровых районов России.</div>`,
- profile:`<h1>Профиль</h1>
- <div class="panel">Уровень 1<br>Начинающий перекупщик</div>`
+ let c=document.getElementById('content');
+ const pages={
+ work:`<small class="gold">ЗАРАБОТОК</small><h1>Работа</h1>
+ <div class="panel"><h3>📦 Доставка заказа</h3><p class="muted">Забери заказ и доставь клиенту. Оплата после выполнения.</p><b>Оплата: 500 ₽</b><button class="action" onclick="earn(500,'Курьерская доставка')">Выполнить заказ</button></div>
+ <div class="panel"><h3>🧱 Помощник строителя</h3><p class="muted">Помоги на строительном объекте.</p><b>Оплата: 900 ₽</b><button class="action" onclick="earn(900,'Работа на стройке')">Выполнить работу</button></div>
+ <div class="panel"><h3>🚚 Грузчик</h3><p class="muted">Помоги перевезти мебель.</p><b>Оплата: 700 ₽</b><button class="action" onclick="earn(700,'Работа грузчиком')">Выполнить заказ</button></div>`,
+ bank:`<small class="gold">ФИНАНСЫ</small><h1>Банк</h1>
+ <div class="panel"><div class="muted">Основной счёт</div><h2>${fmt(game.bank)}</h2><div class="muted">Наличные: ${fmt(game.cash)}</div><hr><div class="muted">Накопительный счёт</div><h2>${fmt(game.savings)}</h2>
+ <button class="action" onclick="transfer('save')">Перевести 1 000 ₽ в накопления</button><button class="secondary" onclick="transfer('back')">Снять 1 000 ₽ с накоплений</button></div>
+ <div class="panel"><h3>История операций</h3>${game.log.length?game.log.map(x=>'<p class="muted">'+x.when+'<br>'+x.text+'</p><hr>').join(''):'<p class="muted">Операций пока нет.</p>'}</div>`,
+ estate:`<small class="gold">ПОКУПКА И ПРОДАЖА</small><h1>Недвижимость</h1>
+ <div class="panel"><h3>🏠 Комната в общежитии</h3><p class="muted">Небольшой объект для первой инвестиции.</p><b>Цена: 250 000 ₽</b><button class="action" onclick="buy()">Купить объект</button></div>
+ <div class="panel"><h3>Мои объекты</h3>${game.properties.length?game.properties.map((p,i)=>'<p>'+p.name+' · '+fmt(p.value)+'</p>').join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}</div>`,
+ repair:`<h1>Ремонт</h1><div class="panel"><h3>Улучшение объекта</h3><p class="muted">Ремонт стоит 5 000 ₽ и увеличивает расчётную стоимость объекта на 8 000 ₽.</p><button class="action" onclick="repair()">Сделать ремонт</button></div>`,
+ rent:`<h1>Аренда</h1><div class="panel"><p class="muted">Каждый принадлежащий тебе объект приносит 300 ₽ за получение арендной платы.</p><button class="action" onclick="collectRent()">Получить аренду</button><p class="muted">Объектов: ${game.properties.length}</p></div>`,
+ business:`<h1>Бизнес</h1><div class="panel"><p class="muted">В следующих обновлениях здесь появятся компании, сотрудники и инвестиции.</p></div>`,
+ map:`<h1>Карта</h1><div class="panel"><p class="muted">В следующих обновлениях здесь появятся районы и объекты российских городов.</p></div>`,
+ profile:`<h1>Профиль игрока</h1><div class="panel"><h3>Начинающий перекупщик</h3><p class="muted">Уровень 1</p><p>Общий капитал: <b>${fmt(total())}</b></p><p>Выполнено заказов: ${game.jobs}</p><p>Недвижимость: ${game.properties.length}</p></div>`
  };
-
- document.getElementById('content').innerHTML=pages[id];
+ c.innerHTML=pages[id]||'<h1>Раздел</h1>';
 }
-
-function earn(){
- money+=500;
- update();
- openApp('work');
- document.getElementById('content').innerHTML+=
- '<p>Заказ выполнен! Получено 500 ₽.</p>';
+function transfer(type){
+ if(type==='save'){if(!spend(1000))return;game.savings+=1000;log('Пополнение накопительного счёта: 1 000 ₽')}
+ else{if(game.savings<1000){alert('В накоплениях недостаточно средств.');return}game.savings-=1000;game.bank+=1000;log('Снятие с накопительного счёта: 1 000 ₽')}
+ save();openApp('bank');
 }
-
-function home(){
- document.getElementById('screen').style.display='none';
- document.getElementById('home').style.display='block';
- update();
+function buy(){
+ if(!spend(250000))return;
+ game.properties.push({name:'Комната в общежитии',value:250000});
+ log('Покупка комнаты: 250 000 ₽');save();openApp('estate');
 }
-
-update();
+function repair(){
+ if(!game.properties.length){alert('Сначала купи недвижимость.');return}
+ if(!spend(5000))return;
+ game.properties[0].value+=8000;
+ log('Ремонт недвижимости: −5 000 ₽, стоимость объекта +8 000 ₽');
+ save();openApp('repair');
+}
+function collectRent(){
+ if(!game.properties.length){alert('У тебя пока нет недвижимости.');return}
+ earn(game.properties.length*300,'Доход от аренды');
+ openApp('rent');
+}
+function home(){document.getElementById('screen').style.display='none';document.getElementById('home').style.display='block';update()}
+function clock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}
+update();clock();setInterval(clock,30000);
 </script>
 </body>
 </html>
