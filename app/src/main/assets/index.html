@@ -156,6 +156,37 @@ h2{letter-spacing:-.5px}
 .profile-achievement span{font-size:17px}
 .profile-panel>.secondary{width:100%;margin-top:5px}
 
+
+/* Компактный главный экран в стиле смартфона */
+body{padding-bottom:92px}
+#home{max-width:560px;margin:0 auto}
+.status{padding:9px 20px 5px}
+header{padding:10px 20px 7px}
+header h1{font-size:23px;margin:7px 0}
+.wallet{margin:8px 14px 12px;padding:16px 18px;border-radius:20px}
+.balance{font-size:29px;margin:7px 0 9px}
+.home-stats{margin:0 14px 12px;gap:6px}
+.home-stat{padding:9px 7px;border-radius:12px}
+.home-stat b{font-size:14px}
+.section-heading{margin:16px 18px 9px;font-size:14px}
+.folder-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:5px 14px 18px}
+.folder{min-width:0;min-height:112px;padding:11px 6px 9px;border:1px solid #344653;border-radius:17px;background:linear-gradient(145deg,#1d2b36,#121c26);color:#edf3f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.folder:active{transform:scale(.97);border-color:var(--gold)}
+.folder-preview{width:58px;height:48px;display:grid;grid-template-columns:repeat(2,1fr);gap:3px;padding:4px;border-radius:12px;background:#ffffff0b}
+.folder-preview i{display:grid;place-items:center;border-radius:6px;background:#ffffff12;font-style:normal;font-size:17px}
+.folder>b{font-size:11px;line-height:1.2}
+.folder>small{font-size:9px;color:#9eafb8}
+.folder-view{margin:4px 14px 18px;padding:14px;border:1px solid #344653;border-radius:20px;background:#111c26}
+.folder-back{background:#263743;color:#e5edef;border:1px solid #425764;border-radius:10px;padding:8px 11px;font-size:12px}
+.folder-view h2{font-size:17px;margin:14px 2px}
+.folder-apps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 6px}
+.folder-app{min-width:0;border:0;background:none;color:#edf3f4;font-size:10px;line-height:1.2;padding:3px 1px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.folder-app .ico{width:43px;height:43px;border-radius:13px;font-size:21px;margin:0;box-shadow:inset 0 1px #ffffff20}
+.dock{bottom:8px;left:14px;right:14px;padding:7px 4px;border-radius:19px}
+.dock button{font-size:19px}
+.dock button span{font-size:8px}
+@media(max-width:360px){.folder-grid{gap:7px;padding-left:10px;padding-right:10px}.folder{min-height:102px}.folder>b{font-size:10px}.folder-apps{gap:10px 3px}}
+
 </style>
 </head>
 <body>
@@ -175,17 +206,16 @@ h2{letter-spacing:-.5px}
 </div>
 <div class="home-stats"><div class="home-stat"><b id="homeCapital">10 000 ₽</b><span>Капитал</span></div><div class="home-stat"><b id="homeObjects">0</b><span>Объекты</span></div><div class="home-stat"><b id="homePrestige">0</b><span>Престиж</span></div></div>
 <div class="section-heading">Управление империей</div>
-<div class="apps">
-<button class="app" onclick="openApp('work')"><div class="ico blue">🧰</div>Работа</button>
-<button class="app" onclick="openApp('bank')"><div class="ico green">🏦</div>Банк</button>
-<button class="app" onclick="openApp('estate')"><div class="ico orange">🏠</div>Недвижимость</button>
-<button class="app" onclick="openApp('market')"><div class="ico goldbg">🤝</div>Рынок</button>
-<button class="app" onclick="openApp('repair')"><div class="ico purple">🛠️</div>Ремонт</button>
-<button class="app" onclick="openApp('rent')"><div class="ico red">🔑</div>Аренда</button>
-<button class="app" onclick="openApp('business')"><div class="ico gray">🏢</div>Бизнес</button>
-<button class="app" onclick="openApp('map')"><div class="ico blue">🗺️</div>Карта</button>
-<button class="app" onclick="openApp('profile')"><div class="ico goldbg">👤</div>Профиль</button>
-<button class="app" onclick="openApp('construction')"><div class="ico orange">🏗️</div>Стройка</button><button class="app" onclick="openApp('daily')"><div class="ico green">🎯</div>Задания</button><button class="app" onclick="openApp('achievements')"><div class="ico purple">🏆</div>Достижения</button>
+<div class="section-heading">Приложения</div>
+<div class="folder-grid" id="folderGrid">
+ <button class="folder" onclick="openFolder('property')"><span class="folder-preview"><i>🏠</i><i>🤝</i><i>🛠️</i><i>🔑</i></span><b>Недвижимость</b><small>6 приложений</small></button>
+ <button class="folder" onclick="openFolder('finance')"><span class="folder-preview"><i>🧰</i><i>🏦</i><i>🏢</i></span><b>Финансы и работа</b><small>3 приложения</small></button>
+ <button class="folder" onclick="openFolder('personal')"><span class="folder-preview"><i>👤</i><i>🎯</i><i>🏆</i></span><b>Моё</b><small>3 приложения</small></button>
+</div>
+<div class="folder-view" id="folderView" style="display:none">
+ <button class="folder-back" onclick="closeFolder()">← Все папки</button>
+ <h2 id="folderTitle"></h2>
+ <div class="folder-apps" id="folderApps"></div>
 </div>
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
@@ -473,6 +503,22 @@ function formatTime(seconds){
 
 /* НАВИГАЦИЯ */
 
+const appFolders={
+ property:{title:'Недвижимость',apps:[['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],['construction','🏗️','Стройка','orange'],['map','🗺️','Карта','blue']]},
+ finance:{title:'Финансы и работа',apps:[['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],['business','🏢','Бизнес','gray']]},
+ personal:{title:'Моё',apps:[['profile','👤','Профиль','goldbg'],['daily','🎯','Задания','green'],['achievements','🏆','Достижения','purple']]}
+};
+function openFolder(id){
+ const folder=appFolders[id];if(!folder)return;
+ document.getElementById('folderGrid').style.display='none';
+ document.getElementById('folderView').style.display='block';
+ document.getElementById('folderTitle').textContent=folder.title;
+ document.getElementById('folderApps').innerHTML=folder.apps.map(a=>'<button class="folder-app" onclick="openApp(\''+a[0]+'\')"><span class="ico '+a[3]+'">'+a[1]+'</span><span>'+a[2]+'</span></button>').join('');
+}
+function closeFolder(){
+ document.getElementById('folderView').style.display='none';
+ document.getElementById('folderGrid').style.display='grid';
+}
 function home(){
  currentApp='home';
  document.getElementById('screen').style.display='none';
