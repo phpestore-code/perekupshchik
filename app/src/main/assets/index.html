@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 1.4</title>
+<title>Перекупщик недвижимости 1.5</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -143,6 +143,7 @@ h2{letter-spacing:-.5px}
 <button class="app" onclick="openApp('business')"><div class="ico gray">🏢</div>Бизнес</button>
 <button class="app" onclick="openApp('map')"><div class="ico blue">🗺️</div>Карта</button>
 <button class="app" onclick="openApp('profile')"><div class="ico goldbg">👤</div>Профиль</button>
+<button class="app" onclick="openApp('construction')"><div class="ico orange">🏗️</div>Стройка</button><button class="app" onclick="openApp('daily')"><div class="ico green">🎯</div>Задания</button><button class="app" onclick="openApp('achievements')"><div class="ico purple">🏆</div>Достижения</button>
 </div>
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
@@ -169,7 +170,9 @@ const defaults={
   lastEnergyAt:Date.now(),
   activeJob:null
  },
- business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()},
+ business:{opened:false,employees:0,level:1,branches:0,lastBusinessAt:Date.now()},
+ construction:{projects:[]},
+ daily:{date:'',stats:{orders:0,income:0,rent:0},claimed:[],eventUsed:false},
  market:{offers:[],lastRefresh:0,rivalNextAt:0,rivalEvents:[],rivals:{}},
  districts:{unlocked:['outskirts']}
 };
@@ -188,7 +191,10 @@ game.work.energy=Math.max(0,Math.min(100,Number(game.work.energy??100)));
 game.work.resting=Boolean(game.work.resting);
 game.work.lastEnergyAt=Number(game.work.lastEnergyAt)||Date.now();
 game.work.activeJob=game.work.activeJob||null;
-game.business={opened:false,employees:0,level:1,lastBusinessAt:Date.now(),...(game.business||{})};
+game.business={opened:false,employees:0,level:1,branches:0,lastBusinessAt:Date.now(),...(game.business||{})};
+game.business.branches=Math.max(0,Math.min(3,Number(game.business.branches)||0));
+game.construction={projects:[],...(game.construction||{})};game.construction.projects=Array.isArray(game.construction.projects)?game.construction.projects:[];
+game.daily={date:'',stats:{orders:0,income:0,rent:0},claimed:[],eventUsed:false,...(game.daily||{})};game.daily.stats={orders:0,income:0,rent:0,...(game.daily.stats||{})};game.daily.claimed=Array.isArray(game.daily.claimed)?game.daily.claimed:[];ensureDailyReset();
 game.business.level=Math.max(1,Math.min(3,Math.floor(Number(game.business.level)||1)));
 game.business.employees=Math.max(0,Math.min(10,Math.floor(Number(game.business.employees)||0)));
 game.business.lastBusinessAt=Number(game.business.lastBusinessAt)||Date.now();
@@ -333,7 +339,7 @@ function spend(amount){
 }
 
 function earn(amount,reason){
- game.bank+=amount;
+ game.bank+=amount;recordActivity('income',amount);
  log(reason+' +'+fmt(amount));
  save();
 }
@@ -449,12 +455,14 @@ const DISTRICTS={
  outskirts:{name:'Окраина',icon:'🌳',unlock:0,multiplier:1,rent:1,prestige:1,desc:'Доступное жильё для первых инвестиций.'},
  residential:{name:'Спальный район',icon:'🏘️',unlock:12000,multiplier:1.25,rent:1.2,prestige:1.5,desc:'Стабильный спрос и хорошая доходность.'},
  center:{name:'Центр города',icon:'🏙️',unlock:30000,multiplier:1.8,rent:1.6,prestige:2.5,desc:'Высокие цены и привлекательная аренда.'},
- elite:{name:'Элитный квартал',icon:'🏰',unlock:75000,multiplier:2.8,rent:2.3,prestige:4,desc:'Премиальная недвижимость для крупных инвесторов.'}
+ elite:{name:'Элитный квартал',icon:'🏰',unlock:75000,multiplier:2.8,rent:2.3,prestige:4,desc:'Премиальная недвижимость для крупных инвесторов.'},
+ waterfront:{name:'Набережная',icon:'🌊',unlock:150000,minPrestige:100000,multiplier:3.6,rent:3,prestige:5.5,desc:'Престижные проекты у воды.'}
 };
 function districtInfo(id){return DISTRICTS[id]||DISTRICTS.outskirts;}
 function unlockDistrict(id){
  const d=DISTRICTS[id];
  if(!d || game.districts.unlocked.includes(id))return;
+ if(d.minPrestige && portfolioPrestige()<d.minPrestige){alert('Нужно не менее '+d.minPrestige.toLocaleString('ru-RU')+' престижа портфеля.');return;}
  if(!spend(d.unlock))return;
  game.districts.unlocked.push(id);
  log('Открыт район «'+d.name+'» за '+fmt(d.unlock)+'.');
@@ -587,7 +595,7 @@ function businessProfitPerEmployee(){
 function pendingBusinessProfit(){
  if(!game.business.opened || game.business.employees<=0)return 0;
  const elapsed=Math.max(0,Date.now()-game.business.lastBusinessAt);
- return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee();
+ return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee()*(1+0.2*(game.business.branches||0));
 }
 
 function openBusiness(){
@@ -642,7 +650,7 @@ function collectBusinessProfit(){
   alert('Прибыль пока не накопилась. Начисление происходит каждую полную минуту.');
   return;
  }
- game.bank+=amount;
+ game.bank+=amount;recordActivity('income',amount);
  game.business.lastBusinessAt=Date.now();
  log('Прибыль компании после зарплат: +'+fmt(amount)+'.');
  save();
@@ -650,9 +658,9 @@ function collectBusinessProfit(){
 }
 
 function propertyRentRate(property){
- const rates={room:10,studio:25,flat:45};
+ const rates={room:10,studio:25,flat:45,building_townhouse:100,building_apartment:260,building_tower:780};
  const bonus={room:5,studio:10,flat:15};
- const base=(rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0);
+ const base=Number(property.customRent)||((rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0));
  return Math.floor(base*districtInfo(property.district).rent);
 }
 
@@ -705,7 +713,7 @@ function collectRent(index){
   alert('Аренда пока не накопилась. Начисление происходит каждую полную минуту.');
   return;
  }
- game.bank+=amount;
+ game.bank+=amount;recordActivity('rent',1);recordActivity('income',amount);
  property.lastRentAt=Date.now();
  log('Аренда: '+property.name+' +'+fmt(amount));
  save();
@@ -727,8 +735,26 @@ function stopRentProperty(index){
  renderPage('rent');
 }
 
+
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function ensureDailyReset(){const key=todayKey();if(!game.daily||game.daily.date!==key)game.daily={date:key,stats:{orders:0,income:0,rent:0},claimed:[],eventUsed:false};}
+function recordActivity(k,n){ensureDailyReset();game.daily.stats[k]=(Number(game.daily.stats[k])||0)+(Number(n)||0);}
+const BUILDING_PLANS={townhouse:{name:'Таунхаус',icon:'🏘️',cost:35000,value:52000,rent:100,time:120000},apartment:{name:'Жилой дом',icon:'🏢',cost:90000,value:142000,rent:260,time:300000},tower:{name:'Бизнес-центр',icon:'🏙️',cost:250000,value:410000,rent:780,time:600000}};
+function startConstruction(t,did){const p=BUILDING_PLANS[t],d=districtInfo(did);if(!p||!game.districts.unlocked.includes(did))return;const cost=Math.round(p.cost*d.multiplier);if(!spend(cost))return;game.construction.projects.push({id:'b'+Date.now(),type:t,district:did,cost,endsAt:Date.now()+p.time,value:Math.round(p.value*d.multiplier),rent:Math.floor(p.rent*d.rent)});log('Начато строительство: '+p.name+'.');save();renderPage('construction');}
+function collectConstruction(id){const p=game.construction.projects.find(x=>x.id===id);if(!p||Date.now()<p.endsAt)return;const plan=BUILDING_PLANS[p.type];game.properties.push({id:'property-'+Date.now(),type:'building_'+p.type,name:plan.name,value:p.value,district:p.district,customRent:p.rent,built:true});game.construction.projects=game.construction.projects.filter(x=>x.id!==id);log('Построено здание: '+plan.name+'.');save();renderPage('construction');}
+function expandBusiness(){const n=game.business.branches||0;if(!game.business.opened||n>=3)return;const cost=20000*(n+1);if(!spend(cost))return;game.business.branches=n+1;save();renderPage('business');}
+const DAILY_QUESTS=[{id:'orders',title:'Рабочая смена',desc:'Выполни 2 заказа.',target:2,reward:1200},{id:'income',title:'Деньги любят счёт',desc:'Заработай 3 000 ₽.',target:3000,reward:1800},{id:'rent',title:'Доход от аренды',desc:'Получи аренду один раз.',target:1,reward:1000}];
+function claimDailyQuest(id){ensureDailyReset();const q=DAILY_QUESTS.find(x=>x.id===id);if(!q||game.daily.claimed.includes(id)||(game.daily.stats[id]||0)<q.target)return;game.daily.claimed.push(id);game.bank+=q.reward;save();renderPage('daily');}
+function triggerCityEvent(){ensureDailyReset();if(game.daily.eventUsed)return;game.daily.eventUsed=true;const e=[['Городской грант',1500],['Удачная сделка',900],['Возврат переплаты',650]][Math.floor(Math.random()*3)];game.bank+=e[1];recordActivity('income',e[1]);log(e[0]+': +'+fmt(e[1]));save();alert(e[0]+'! Получено '+fmt(e[1]));renderPage('daily');}
+function renderExpansionPage(id){const c=document.getElementById('content');
+if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+BUILDING_PLANS[p.type].icon+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
+if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные задания</h1><div class="panel"><h3>🎁 Событие дня</h3><p class="muted">Получай ежедневный денежный сюрприз.</p><button class="action" '+(game.daily.eventUsed?'disabled':'')+' onclick="triggerCityEvent()">'+(game.daily.eventUsed?'Уже получено':'Получить бонус')+'</button></div>'+DAILY_QUESTS.map(q=>{const v=game.daily.stats[q.id]||0,done=v>=q.target,claimed=game.daily.claimed.includes(q.id);return '<div class="panel"><h3>'+q.title+'</h3><p class="muted">'+q.desc+'</p><div class="progress"><span style="width:'+Math.min(100,v/q.target*100)+'%"></span></div><p>'+Math.min(v,q.target)+' / '+q.target+' · Награда '+fmt(q.reward)+'</p><button class="action" '+(!done||claimed?'disabled':'')+' onclick="claimDailyQuest(\''+q.id+'\')">'+(claimed?'Получено':done?'Забрать награду':'Выполняй задание')+'</button></div>';}).join('');return true;}
+if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?'🏆 ':'🔒 ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
+return false;}
+
 function renderPage(id){
  let c=document.getElementById('content');
+ if(renderExpansionPage(id))return;
 
  if(id==='market'){
   processRivalEvents();
@@ -832,6 +858,7 @@ function renderPage(id){
   <p><b>Открытие компании: ${fmt(BUSINESS_OPEN_COST)}</b></p>
   <button class="action" onclick="openBusiness()">Открыть компанию</button>
  </div>`}
+ <div class="panel"><h3>🏬 Отделы компании</h3><p class="muted">Каждый отдел повышает чистую прибыль компании на 20%.</p><p>Открыто отделов: <b class="gold">${game.business.branches||0} / 3</b></p>${(game.business.branches||0)<3?'<button class="action" onclick="expandBusiness()">Открыть отдел · '+fmt(20000*((game.business.branches||0)+1))+'</button>':'<p class="good">Все отделы открыты.</p>'}</div>
  <div class="panel">
   <h3>Условия бизнеса</h3>
   <p class="muted">Найм одного сотрудника стоит ${fmt(EMPLOYEE_HIRE_COST)}.</p>
@@ -1081,7 +1108,7 @@ function completeOrder(){
 
  const gainedXP=Math.max(5,25-mistakes*5);
 
- game.bank+=reward;
+ game.bank+=reward;recordActivity('orders',1);recordActivity('income',reward);
  game.jobs++;
  game.work.xp[finishedJob.profession]=
   (game.work.xp[finishedJob.profession]||0)+gainedXP;
