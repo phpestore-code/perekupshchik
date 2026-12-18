@@ -114,6 +114,48 @@ h2{letter-spacing:-.5px}
 .portfolio-actions button{margin:0;padding:10px 5px;font-size:12px}
 .district-chip{display:inline-block;border:1px solid #405461;border-radius:10px;padding:7px 10px;margin:3px;font-size:11px;color:#dce7e9}
 @media(max-width:360px){.property-grid{grid-template-columns:1fr}.property-art{height:120px}}
+
+/* Профиль игрока — персональная панель владельца империи */
+.profile-page{padding-bottom:18px}
+.profile-hero{position:relative;overflow:hidden;margin:5px 0 20px;padding:22px 18px 19px;border:1px solid #806b43;border-radius:24px;background:radial-gradient(circle at 85% 12%,#6e59334d,transparent 34%),linear-gradient(145deg,#293b3c,#17232d 58%,#111820);box-shadow:0 14px 32px #0005}
+.profile-topline{display:flex;justify-content:space-between;align-items:center;color:#cbb47f;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.profile-level{border:1px solid #9c8050;border-radius:20px;padding:6px 9px;color:#f2d89d}
+.profile-avatar{width:76px;height:76px;display:grid;place-items:center;margin:25px auto 10px;border-radius:25px;background:linear-gradient(145deg,#c9a765,#73552e);border:3px solid #f0d99f;font-size:38px;box-shadow:0 7px 25px #0006}
+.profile-hero h1{text-align:center;font-size:22px;margin:8px 0 4px;color:#fff}
+.profile-hero>p{text-align:center;margin:0 0 23px;color:#b5c2c4;font-size:12px}
+.profile-capital-label{text-align:center;color:#cbb47f;font-size:9px;letter-spacing:1.5px;font-weight:800}
+.profile-capital{text-align:center;font-size:30px;font-weight:900;letter-spacing:-1px;margin:7px 0 17px;color:#f4dfae}
+.profile-level-track,.profile-achievement-progress{height:7px;border-radius:20px;background:#ffffff1a;overflow:hidden}
+.profile-level-track span,.profile-achievement-progress span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#79c6a4,#e8c77f)}
+.profile-level-foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#aab8ba;font-size:9px}
+.profile-section-title{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 10px;color:#b9c4c6;font-size:10px;font-weight:850;letter-spacing:1.2px}
+.profile-metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profile-metric{min-width:0;padding:14px 12px;border:1px solid #344650;border-radius:16px;background:linear-gradient(145deg,#21323b,#17232c)}
+.profile-metric span{display:block;color:#a9b8bc;font-size:10px;margin-bottom:9px}
+.profile-metric b{display:block;color:#f1d49a;font-size:17px;overflow-wrap:anywhere}
+.profile-empire{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.profile-empire>div{padding:14px;border:1px solid #354a50;border-radius:15px;background:#1b2c33}
+.profile-empire strong{display:block;font-size:19px;color:#e8d09d}
+.profile-empire small{display:block;margin-top:5px;color:#a9b8bc;font-size:10px}
+.profile-panel{padding:14px;border:1px solid #344650;border-radius:17px;background:#1b2932}
+.profile-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff10;font-size:12px}
+.profile-row:last-child{border:0}
+.profile-row span{color:#aab8bd}
+.profile-row b{color:#f0d49c;text-align:right}
+.profile-job{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff10;font-size:12px}
+.profile-job:last-child{border:0}
+.profile-job>div{text-align:right}
+.profile-job b,.profile-job small{display:block}
+.profile-job b{color:#f0d49c}
+.profile-job small{color:#9eafb4;font-size:9px;margin-top:3px}
+.profile-achievement-progress{margin-bottom:13px}
+.profile-achievements{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px}
+.profile-achievement{display:flex;align-items:center;gap:7px;min-height:43px;padding:8px;border-radius:12px;font-size:10px}
+.profile-achievement.earned{background:#24483d;border:1px solid #3e765e;color:#d4f0df}
+.profile-achievement.locked{background:#ffffff08;border:1px solid #ffffff10;color:#89999e}
+.profile-achievement span{font-size:17px}
+.profile-panel>.secondary{width:100%;margin-top:5px}
+
 </style>
 </head>
 <body>
@@ -752,8 +794,66 @@ if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные зад
 if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?'🏆 ':'🔒 ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
 return false;}
 
+
+function renderPlayerProfile(){
+ const c=document.getElementById('content');
+ const capital=total();
+ const tiers=[{min:0,name:'Начинающий инвестор',next:25000},{min:25000,name:'Частный риелтор',next:100000},{min:100000,name:'Уверенный перекупщик',next:300000},{min:300000,name:'Девелопер',next:750000},{min:750000,name:'Магнат недвижимости',next:1500000},{min:1500000,name:'Имперский магнат',next:3000000},{min:3000000,name:'Король недвижимости',next:3000000}];
+ let tier=tiers[0];for(const t of tiers){if(capital>=t.min)tier=t;}
+ const next=tiers.find(t=>t.min>capital);
+ const progress=next?Math.max(0,Math.min(100,(capital-tier.min)/(next.min-tier.min)*100)):100;
+ const propertyValue=game.properties.reduce((a,p)=>a+Number(p.value||0),0);
+ const rentIncome=game.properties.filter(p=>p.rented).reduce((a,p)=>a+propertyRentRate(p),0);
+ const employees=game.business.employees||0;
+ const achievements=[['Первая инвестиция',game.properties.length>=1],['Пять объектов',game.properties.length>=5],['Первый миллион',capital>=1000000],['Десять заказов',game.jobs>=10],['Своя компания',game.business.opened],['Пять сотрудников',employees>=5],['Первое здание',game.properties.some(p=>p.built)],['Четыре района',game.districts.unlocked.length>=4]];
+ const unlocked=achievements.filter(x=>x[1]).length;
+ c.innerHTML=`
+ <div class="profile-page">
+  <div class="profile-hero">
+   <div class="profile-topline"><span>ЛИЧНОЕ ДЕЛО ИНВЕСТОРА</span><span class="profile-level">УРОВЕНЬ ${tiers.indexOf(tier)+1}</span></div>
+   <div class="profile-avatar">👑</div>
+   <h1>${tier.name}</h1>
+   <p>Владелец инвестиционной империи</p>
+   <div class="profile-capital-label">СОВОКУПНЫЙ КАПИТАЛ</div>
+   <div class="profile-capital">${fmt(capital)}</div>
+   <div class="profile-level-track"><span style="width:${progress}%"></span></div>
+   <div class="profile-level-foot"><span>Текущий статус</span><span>${next?'До следующего уровня: '+fmt(next.min-capital):'Максимальный ранг'}</span></div>
+  </div>
+  <div class="profile-section-title"><span>ФИНАНСОВОЕ ПОЛОЖЕНИЕ</span><span class="gold">₽</span></div>
+  <div class="profile-metrics">
+   <div class="profile-metric"><span>🏦 Основной счёт</span><b>${fmt(game.bank)}</b></div>
+   <div class="profile-metric"><span>💵 Наличные</span><b>${fmt(game.cash)}</b></div>
+   <div class="profile-metric"><span>💎 Накопления</span><b>${fmt(game.savings)}</b></div>
+   <div class="profile-metric"><span>🏘️ Стоимость объектов</span><b>${fmt(propertyValue)}</b></div>
+  </div>
+  <div class="profile-section-title"><span>МОЯ ИМПЕРИЯ</span><span class="gold">АКТИВЫ</span></div>
+  <div class="profile-empire">
+   <div><strong>🏠 ${game.properties.length}</strong><small>Объектов</small></div>
+   <div><strong>🔑 ${fmt(rentIncome)}</strong><small>Аренда / мин</small></div>
+   <div><strong>👥 ${employees}</strong><small>Сотрудников</small></div>
+   <div><strong>🏬 ${game.business.branches||0}/3</strong><small>Отделов бизнеса</small></div>
+  </div>
+  <div class="profile-section-title"><span>КАРЬЕРА И РЕПУТАЦИЯ</span><span class="gold">XP</span></div>
+  <div class="profile-panel">
+   <div class="profile-row"><span>Выполнено заказов</span><b>${game.jobs}</b></div>
+   <div class="profile-row"><span>Престиж портфеля</span><b>${portfolioPrestige().toLocaleString('ru-RU')}</b></div>
+   <div class="profile-row"><span>Открыто районов</span><b>${game.districts.unlocked.length} / ${Object.keys(DISTRICTS).length}</b></div>
+   <div class="profile-row"><span>Энергия</span><b>${energyLabel()}</b></div>
+  </div>
+  <div class="profile-section-title"><span>МОИ ПРОФЕССИИ</span><span class="gold">МАСТЕРСТВО</span></div>
+  <div class="profile-panel">${Object.keys(professions).map(id=>'<div class="profile-job"><span>'+professions[id].icon+' '+professions[id].name+'</span><div><b>Ур. '+level(id)+'</b><small>'+xpProgress(id)+' / 100 XP</small></div></div>').join('')}</div>
+  <div class="profile-section-title"><span>КОЛЛЕКЦИЯ ДОСТИЖЕНИЙ</span><span class="gold">${unlocked}/${achievements.length}</span></div>
+  <div class="profile-panel">
+   <div class="profile-achievement-progress"><span style="width:${unlocked/achievements.length*100}%"></span></div>
+   <div class="profile-achievements">${achievements.map(a=>'<div class="profile-achievement '+(a[1]?'earned':'locked')+'"><span>'+(a[1]?'🏆':'🔒')+'</span><b>'+a[0]+'</b></div>').join('')}</div>
+   <button class="secondary" onclick="openApp('achievements')">Все достижения</button>
+  </div>
+ </div>`;
+}
+
 function renderPage(id){
  let c=document.getElementById('content');
+ if(id==='profile'){renderPlayerProfile();return;}
  if(renderExpansionPage(id))return;
 
  if(id==='market'){
