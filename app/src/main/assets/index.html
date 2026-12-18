@@ -578,17 +578,186 @@ function renderMiniGame(){
  <button class="secondary" onclick="cancelOrder()">Отказаться от заказа</button>`;
 }
 
+
 function miniGameStep(choice){
  if(!activeJob)return;
 
  const g=games[activeJob.profession];
- if(activeJob.stage>=g.steps.length)return;
+ if(!g || activeJob.stage>=g.steps.length)return;
 
  const step=g.steps[activeJob.stage];
 
  if(choice===step.correct){
   activeJob.stage++;
+ }else{
+  activeJob.mistakes++;
+  alert('Неверно. Попробуй следующий шаг внимательнее.');
+ }
+
+ save();
+
+ if(activeJob.stage>=g.steps.length){
+  renderMiniGame();
+
+  if(orderTimeLeft()<=0){
+   completeOrder();
+  }
+ }else{
+  renderMiniGame();
+ }
+}
+
+function completeOrder(){
+ if(!activeJob)return;
+
+ const g=games[activeJob.profession];
+
+ if(!g || activeJob.stage<g.steps.length){
+  return;
+ }
+
+ if(orderTimeLeft()>0){
+  return;
+ }
+
+ const finishedJob=activeJob;
+ const mistakes=finishedJob.mistakes||0;
+
+ const reward=Math.max(
+  Math.floor(finishedJob.pay*(1-mistakes*0.1)),
+  Math.floor(finishedJob.pay*0.5)
+ );
+
+ const gainedXP=Math.max(5,25-mistakes*5);
+
+ game.bank+=reward;
+ game.jobs++;
+ game.work.xp[finishedJob.profession]=
+  (game.work.xp[finishedJob.profession]||0)+gainedXP;
+
+ log(
+  'Заказ «'+finishedJob.name+'» выполнен. +' +
+  fmt(reward)+' · '+gainedXP+' XP'
+ );
+
+ activeJob=null;
+ game.work.activeJob=null;
+
+ save();
+
+ if(currentApp==='work'){
+  renderWork();
+ }
+
+ alert(
+  'Заказ выполнен!\n' +
+  'Получено: '+fmt(reward)+'\n' +
+  'Опыт: '+gainedXP+' XP'
+ );
+}
+
+function cancelOrder(){
+ if(!activeJob)return;
+
+ if(!confirm('Отказаться от заказа? Потраченная энергия не вернётся.')){
+  return;
+ }
+
+ log('Отказ от заказа «'+activeJob.name+'».');
+
+ activeJob=null;
+ game.work.activeJob=null;
+
+ save();
+ renderWork();
+}
+
+/* ОБНОВЛЕНИЕ ТАЙМЕРОВ И ЭНЕРГИИ */
+
+function tick(){
+ updateEnergy();
+
+ if(activeJob){
+  const left=orderTimeLeft();
+
+  const timer=document.getElementById('orderTimer');
+
+  if(timer){
+   timer.textContent=formatTime(left);
+  }
+
+  const g=games[activeJob.profession];
+
+  if(
+   g &&
+   activeJob.stage>=g.steps.length &&
+   left<=0
+  ){
+   completeOrder();
+   return;
+  }
+ }
+
+ const energy=document.querySelector('.energy-number');
+
+ if(energy){
+  energy.textContent=energyLabel();
+ }
+
+ const bar=document.querySelector('.panel .progress span');
+
+ if(bar && !activeJob){
+  bar.style.width=game.work.energy+'%';
+ }
+
+ const clock=document.getElementById('clock');
+
+ if(clock){
+  clock.textContent=new Date().toLocaleTimeString(
+   'ru-RU',
+   {hour:'2-digit',minute:'2-digit'}
+  );
+ }
+}
+
+/* СОХРАНЕНИЕ ПРИ СВОРАЧИВАНИИ И ЗАКРЫТИИ */
+
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='visible'){
+  updateEnergy();
+  tick();
+
+  if(currentApp==='work' && activeJob){
+   renderMiniGame();
+  }
 
   save();
+ }else{
+  save();
+ }
+});
 
-  if
+window.addEventListener('pagehide',()=>{
+ updateEnergy();
+ save();
+});
+
+window.addEventListener('beforeunload',()=>{
+ updateEnergy();
+ save();
+});
+
+/* ЗАПУСК */
+
+update();
+
+if(activeJob){
+ game.work.activeJob=activeJob;
+}
+
+tick();
+
+setInterval(()=>{
+ tick();
+},1000);
+ 
