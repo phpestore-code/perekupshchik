@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 1.3</title>
+<title>Перекупщик недвижимости 1.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -90,6 +90,30 @@ h2{letter-spacing:-.5px}
 #screenDock button{flex:1;border:0;background:none;color:#dce7e9;font-size:20px;padding:4px 0}
 #screenDock button span{display:block;font-size:9px;color:#aab8c3;margin-top:3px}
 @media(min-width:600px){#home,#screen{max-width:520px;margin:0 auto}.dock,#screenDock{left:calc(50% - 248px);right:calc(50% - 248px)}}
+
+/* ВЕРСИЯ 1.4 — ВИЗУАЛЬНЫЙ КАТАЛОГ НЕДВИЖИМОСТИ */
+.property-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.property-card{overflow:hidden;background:linear-gradient(160deg,#1d3039,#121d27);border:1px solid #354b56;border-radius:18px;min-width:0}
+.property-art{height:104px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 20%,#547d78,#203d42 55%,#172831)}
+.property-art.room{background:linear-gradient(145deg,#665a48,#293944)}
+.property-art.studio{background:linear-gradient(145deg,#477a83,#1d3747)}
+.property-art.flat{background:linear-gradient(145deg,#8a7652,#33444b)}
+.property-art span{font-size:48px;filter:drop-shadow(0 8px 8px #0007)}
+.property-art:after{content:"";position:absolute;inset:auto 0 0;height:25px;background:linear-gradient(transparent,#10192288)}
+.property-info{padding:12px}
+.property-info h3{font-size:14px;line-height:1.3;margin:0 0 6px}
+.property-price{font-size:17px;font-weight:850;color:var(--gold);margin:8px 0}
+.property-meta{font-size:11px;color:var(--muted);line-height:1.55}
+.property-tag{display:inline-block;font-size:10px;font-weight:750;color:#9be0c2;background:#285344;padding:4px 7px;border-radius:20px;margin-top:7px}
+.property-card .action{font-size:11px;padding:10px 5px;margin-top:9px}
+.portfolio-card{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;padding:11px;background:#ffffff08;border:1px solid #ffffff12;border-radius:16px;margin-top:10px}
+.portfolio-art{height:76px;border-radius:13px;display:grid;place-items:center;font-size:34px;background:linear-gradient(145deg,#456b6b,#233746)}
+.portfolio-card h3{font-size:14px;margin:0 0 5px}
+.portfolio-card .muted{font-size:11px}
+.portfolio-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.portfolio-actions button{margin:0;padding:10px 5px;font-size:12px}
+.district-chip{display:inline-block;border:1px solid #405461;border-radius:10px;padding:7px 10px;margin:3px;font-size:11px;color:#dce7e9}
+@media(max-width:360px){.property-grid{grid-template-columns:1fr}.property-art{height:120px}}
 </style>
 </head>
 <body>
@@ -739,22 +763,24 @@ function renderPage(id){
   ${game.log.length?game.log.map(x=>'<p class="muted">'+x.when+'<br>'+x.text+'</p><hr>').join(''):'<p class="muted">Операций пока нет.</p>'}
  </div>`,
 
- estate:`<small class="gold">РАЙОНЫ И ИНВЕСТИЦИИ</small><h1>Недвижимость</h1>
+ estate:`<small class="gold">ИНВЕСТИЦИОННЫЙ ПОРТФЕЛЬ</small><h1>Недвижимость</h1>
  <div class="panel">
-  <h3>🗺️ Районы города</h3>
-  <p class="muted">Открывай районы, чтобы покупать там недвижимость. Чем престижнее район, тем выше цена объектов, арендный доход и престиж портфеля.</p>
-  ${Object.keys(DISTRICTS).map(id=>{const d=DISTRICTS[id];const unlocked=game.districts.unlocked.includes(id);return '<div class="panel"><div class="item"><b>'+d.icon+' '+d.name+'</b><b class="'+(unlocked?'good':'gold')+'">'+(unlocked?'Открыт':'Закрыт')+'</b></div><p class="muted">'+d.desc+'</p><p class="muted">Цены ×'+d.multiplier+' · аренда ×'+d.rent+' · престиж ×'+d.prestige+'</p>'+(unlocked?'<p class="good">Район доступен для покупки.</p>':'<b>Открытие: '+fmt(d.unlock)+'</b><button class="action" onclick="unlockDistrict(\''+id+'\')">Открыть район</button>')+'</div>';}).join('')}
+  <div class="item"><div><div class="muted">Общая стоимость портфеля</div><h2 class="gold">${fmt(game.properties.reduce((sum,p)=>sum+Number(p.value||0),0))}</h2></div><div style="text-align:right"><div class="muted">Объекты</div><h2>${game.properties.length}</h2></div></div>
+  <div class="item"><span class="muted">Престиж портфеля</span><b class="gold">${portfolioPrestige().toLocaleString('ru-RU')} баллов</b></div>
+  <div class="item"><span class="muted">Потенциальная аренда</span><b class="good">${fmt(game.properties.filter(p=>p.rented).reduce((sum,p)=>sum+propertyRentRate(p),0))}/мин</b></div>
  </div>
  <div class="panel">
-  <h3>Доступные объекты</h3>
-  <p class="muted">Выбери район для покупки. Цена объекта зависит от района.</p>
-  ${game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3>'+propertyOffers.map(p=>'<div class="item"><span>'+p.icon+' '+p.name+'</span><b>'+fmt(Math.round(p.price*d.multiplier))+'</b></div><button class="action" onclick="buyProperty(\''+p.id+'\',\''+did+'\')">Купить в этом районе</button>').join('')+'</div>';}).join('')}
+  <h3>🗺️ Выбери район</h3>
+  <p class="muted">В каждом районе своя стоимость недвижимости и доходность аренды.</p>
+  ${Object.keys(DISTRICTS).map(id=>{const d=DISTRICTS[id],unlocked=game.districts.unlocked.includes(id);return '<div class="panel"><div class="item"><b>'+d.icon+' '+d.name+'</b><b class="'+(unlocked?'good':'gold')+'">'+(unlocked?'Открыт':'Закрыт')+'</b></div><p class="muted">'+d.desc+'</p><div class="district-chip">Цена ×'+d.multiplier+'</div><div class="district-chip">Аренда ×'+d.rent+'</div><div class="district-chip">Престиж ×'+d.prestige+'</div>'+(unlocked?'<p class="good">Можно инвестировать</p>':'<b>Открытие: '+fmt(d.unlock)+'</b><button class="action" onclick="unlockDistrict(\\''+id+'\\')">Открыть район</button>')+'</div>';}).join('')}
  </div>
+ <h2>Каталог объектов</h2>
+ <p class="muted">Выбери недвижимость для покупки. Цена меняется в зависимости от района.</p>
+ ${game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+propertyOffers.map(p=>'<div class="property-card"><div class="property-art '+p.id+'"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-meta">'+p.description+'</div><div class="property-price">'+fmt(Math.round(p.price*d.multiplier))+'</div><div class="property-meta">Аренда: '+fmt(Math.floor(({room:10,studio:25,flat:45}[p.id]||10)*d.rent))+'/мин</div><span class="property-tag">Инвестиция</span><button class="action" onclick="buyProperty(\\''+p.id+'\\',\\''+did+'\\')">Купить</button></div></div>').join('')+'</div></div>';}).join('')}
  <div class="panel">
   <h3>Мой портфель</h3>
-  <p>Престиж: <b class="gold">'+portfolioPrestige().toLocaleString('ru-RU')+' баллов</b></p>
-  <p class="muted">Объектов: '+game.properties.length+' · Открыто районов: '+game.districts.unlocked.length+'</p>
-  ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="panel"><b>'+p.name+'</b><p class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'Отремонтирован':'Без ремонта')+'</p><p>Стоимость: '+fmt(p.value)+'</p><p>Аренда: '+fmt(propertyRentRate(p))+'/мин</p><p>Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</p><button class="secondary" onclick="sellProperty('+i+')">Продать объект</button></div>';}).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
+  <p class="muted">Управляй объектами, ремонтом и продажей в одном месте.</p>
+  ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="portfolio-card"><div class="portfolio-art">'+({room:'🛏️',studio:'🏢',flat:'🏠'}[p.type]||'🏘️')+'</div><div><h3>'+p.name+'</h3><div class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'С ремонтом':'Требует ремонта')+'</div><div class="property-price">'+fmt(p.value)+'</div><div class="property-meta">Аренда: '+fmt(propertyRentRate(p))+'/мин · Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</div><span class="property-tag">'+(p.rented?'Сдаётся в аренду':'Свободен')+'</span></div><div class="portfolio-actions"><button class="secondary" onclick="openApp(\\'repair\\')">Ремонт</button><button class="secondary" onclick="sellProperty('+i+')">Продать</button></div></div>';}).join(''):'<p class="muted">Портфель пока пуст. Выбери первый объект в каталоге выше.</p>'}
  </div>`,
 
  repair:`<small class="gold">УЛУЧШЕНИЕ НЕДВИЖИМОСТИ</small><h1>Ремонт</h1>
