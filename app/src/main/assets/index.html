@@ -350,6 +350,37 @@ function openApp(id){
  renderPage(id);
 }
 
+const propertyOffers=[
+ {id:'room',name:'Комната в общежитии',icon:'🛏️',description:'Небольшой объект для первой инвестиции.',price:2500},
+ {id:'studio',name:'Студия',icon:'🏢',description:'Компактная квартира с потенциалом роста.',price:7000},
+ {id:'flat',name:'Однокомнатная квартира',icon:'🏠',description:'Полноценная квартира для инвестиций.',price:15000}
+];
+
+function buyProperty(id){
+ const offer=propertyOffers.find(x=>x.id===id);
+ if(!offer)return;
+ if(game.bank<offer.price){
+  alert('Недостаточно денег на банковском счёте.');
+  return;
+ }
+ game.bank-=offer.price;
+ game.properties.push({id:'property-'+Date.now(),type:offer.id,name:offer.name,value:offer.price});
+ log('Покупка: '+offer.name+' за '+fmt(offer.price));
+ save();
+ renderPage('estate');
+}
+
+function sellProperty(index){
+ const property=game.properties[index];
+ if(!property)return;
+ const salePrice=Math.floor(Number(property.value||0)*0.9);
+ game.properties.splice(index,1);
+ game.bank+=salePrice;
+ log('Продажа: '+property.name+' за '+fmt(salePrice));
+ save();
+ renderPage('estate');
+}
+
 function renderPage(id){
  let c=document.getElementById('content');
 
@@ -372,14 +403,23 @@ function renderPage(id){
 
  estate:`<small class="gold">ПОКУПКА И ПРОДАЖА</small><h1>Недвижимость</h1>
  <div class="panel">
-  <h3>🏠 Комната в общежитии</h3>
-  <p class="muted">Небольшой объект для первой инвестиции.</p>
-  <b>Цена: 250 000 ₽</b>
-  <button class="action" onclick="buy()">Купить объект</button>
+  <h3>Доступные объекты</h3>
+  <p class="muted">Покупай недвижимость за деньги на банковском счёте. При продаже возвращается 90% текущей стоимости.</p>
+  ${propertyOffers.map(p=>`<div class="panel">
+   <h3>${p.icon} ${p.name}</h3>
+   <p class="muted">${p.description}</p>
+   <b>Цена: ${fmt(p.price)}</b>
+   <button class="action" onclick="buyProperty('${p.id}')">Купить</button>
+  </div>`).join('')}
  </div>
  <div class="panel">
-  <h3>Мои объекты</h3>
-  ${game.properties.length?game.properties.map(p=>'<p>'+p.name+' · '+fmt(p.value)+'</p>').join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
+  <h3>Мои объекты (${game.properties.length})</h3>
+  ${game.properties.length?game.properties.map((p,i)=>`<div class="panel">
+   <b>${p.name}</b>
+   <p class="muted">Текущая стоимость: ${fmt(p.value)}</p>
+   <p>Продажа: ${fmt(Math.floor(Number(p.value||0)*0.9))}</p>
+   <button class="secondary" onclick="sellProperty(${i})">Продать объект</button>
+  </div>`).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
  </div>`,
 
  repair:`<h1>Ремонт</h1>
