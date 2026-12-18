@@ -383,7 +383,27 @@ function sellProperty(index){
 
 function propertyRentRate(property){
  const rates={room:10,studio:25,flat:45};
- return rates[property.type]||10;
+ const bonus={room:5,studio:10,flat:15};
+ return (rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0);
+}
+
+function repairProperty(index){
+ const property=game.properties[index];
+ if(!property)return;
+ if(property.upgraded){
+  alert('Этот объект уже отремонтирован.');
+  return;
+ }
+ const costs={room:1500,studio:3500,flat:7000};
+ const increases={room:3000,studio:7000,flat:14000};
+ const cost=costs[property.type]||1500;
+ const increase=increases[property.type]||3000;
+ if(!spend(cost))return;
+ property.value=Number(property.value||0)+increase;
+ property.upgraded=true;
+ log('Ремонт: '+property.name+' за '+fmt(cost)+'. Стоимость выросла на '+fmt(increase)+'.');
+ save();
+ renderPage('repair');
 }
 
 function pendingRent(property){
@@ -473,19 +493,27 @@ function renderPage(id){
   <h3>Мои объекты (${game.properties.length})</h3>
   ${game.properties.length?game.properties.map((p,i)=>`<div class="panel">
    <b>${p.name}</b>
-   <p class="muted">Текущая стоимость: ${fmt(p.value)}</p>
+   <p class="muted">Текущая стоимость: ${fmt(p.value)} · ${p.upgraded?'Отремонтирован':'Без ремонта'}</p>
    <p>Продажа: ${fmt(Math.floor(Number(p.value||0)*0.9))}</p>
    <p class="muted">${p.rented?'🔑 Сдаётся в аренду':'Не сдаётся'}</p>
    <button class="secondary" onclick="sellProperty(${i})">Продать объект</button>
   </div>`).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
  </div>`,
 
- repair:`<h1>Ремонт</h1>
+ repair:`<small class="gold">УЛУЧШЕНИЕ НЕДВИЖИМОСТИ</small><h1>Ремонт</h1>
  <div class="panel">
-  <h3>Улучшение объекта</h3>
-  <p class="muted">Ремонт стоит 5 000 ₽ и увеличивает расчётную стоимость объекта на 8 000 ₽.</p>
-  <button class="action" onclick="repair()">Сделать ремонт</button>
- </div>`,
+  <h3>Капитальный ремонт</h3>
+  <p class="muted">Отремонтированный объект дорожает и приносит больше арендного дохода. Каждый объект можно улучшить один раз.</p>
+  <p class="muted">Комната: ремонт 1 500 ₽, стоимость +3 000 ₽, аренда +5 ₽/мин.</p>
+  <p class="muted">Студия: ремонт 3 500 ₽, стоимость +7 000 ₽, аренда +10 ₽/мин.</p>
+  <p class="muted">Квартира: ремонт 7 000 ₽, стоимость +14 000 ₽, аренда +15 ₽/мин.</p>
+ </div>
+ ${game.properties.length?game.properties.map((p,i)=>{const costs={room:1500,studio:3500,flat:7000};const increases={room:3000,studio:7000,flat:14000};return `<div class="panel">
+  <b>${p.name}</b>
+  <p class="muted">Текущая стоимость: ${fmt(p.value)}</p>
+  <p class="muted">${p.upgraded?'✓ Объект отремонтирован · повышенная аренда: '+fmt(propertyRentRate(p))+'/мин':'Стоимость ремонта: '+fmt(costs[p.type]||1500)+' · рост стоимости: +'+fmt(increases[p.type]||3000)}</p>
+  ${p.upgraded?'<button class="secondary" disabled>Уже улучшен</button>':'<button class="action" onclick="repairProperty('+i+')">Сделать ремонт</button>'}
+ </div>`}).join(''):'<div class="panel"><p class="muted">Сначала купи недвижимость, чтобы ремонтировать её.</p></div>'}`,
 
  rent:`<small class="gold">ДОХОД ОТ НЕДВИЖИМОСТИ</small><h1>Аренда</h1>
  <div class="panel">
