@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 0.3</title>
+<title>Перекупщик недвижимости 0.4</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -41,8 +41,9 @@ hr{border:0;border-top:1px solid #333;margin:12px 0}
 .mini-choice{background:#303137;border:1px solid #555;color:white;border-radius:12px;padding:14px 8px;min-height:58px;font-size:14px}
 .mini-choice:active{background:#8c6b31}
 .mini-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:15px}
-.step{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#3c3528;color:#e4c47c;margin-right:5px}
 .good{color:#8ed4a1}
+.energy-number{font-size:24px;font-weight:bold;color:#d5b36c}
+.timer{font-size:25px;font-weight:bold;color:#d5b36c;text-align:center;margin:12px}
 </style>
 </head>
 <body>
@@ -86,23 +87,32 @@ hr{border:0;border-top:1px solid #333;margin:12px 0}
 <script>
 const defaults={
  bank:10000,cash:0,savings:0,properties:[],log:[],jobs:0,
- work:{selected:'courier',xp:{
-  courier:0,builder:0,loader:0,taxi:0,electrician:0
- }}
+ work:{
+  selected:'courier',
+  xp:{courier:0,builder:0,loader:0,taxi:0,electrician:0},
+  energy:100,
+  resting:false,
+  lastEnergyAt:Date.now(),
+  activeJob:null
+ }
 };
 
 let game;
 try{
  game=JSON.parse(localStorage.getItem('estateGame'))||{};
-}catch(e){game={}}
+}catch(e){game={};}
 
 game={...defaults,...game};
 game.properties=Array.isArray(game.properties)?game.properties:[];
 game.log=Array.isArray(game.log)?game.log:[];
 game.work={...defaults.work,...(game.work||{})};
 game.work.xp={...defaults.work.xp,...(game.work.xp||{})};
+game.work.energy=Math.max(0,Math.min(100,Number(game.work.energy??100)));
+game.work.resting=Boolean(game.work.resting);
+game.work.lastEnergyAt=Number(game.work.lastEnergyAt)||Date.now();
+game.work.activeJob=game.work.activeJob||null;
 
-let activeJob=null;
+let activeJob=game.work.activeJob;
 let currentApp='home';
 
 const professions={
@@ -195,25 +205,39 @@ const games={
 };
 
 function save(){
+ game.work.activeJob=activeJob;
  localStorage.setItem('estateGame',JSON.stringify(game));
  update();
 }
-function fmt(n){return Math.floor(n).toLocaleString('ru-RU')+' ₽'}
-function total(){return game.bank+game.cash+game.savings}
+
+function fmt(n){
+ return Math.floor(n).toLocaleString('ru-RU')+' ₽';
+}
+
+function total(){
+ return game.bank+game.cash+game.savings;
+}
+
 function update(){
  document.getElementById('mainBalance').textContent=fmt(game.bank);
  document.getElementById('cashLabel').textContent='Наличные: '+fmt(game.cash);
  document.getElementById('savingsLabel').textContent='Накопления: '+fmt(game.savings);
 }
+
 function log(text){
  game.log.unshift({text,when:new Date().toLocaleString('ru-RU')});
  game.log=game.log.slice(0,40);
 }
+
 function spend(amount){
- if(game.bank<amount){alert('Недостаточно денег на банковском счёте.');return false}
+ if(game.bank<amount){
+  alert('Недостаточно денег на банковском счёте.');
+  return false;
+ }
  game.bank-=amount;
  return true;
 }
+
 function earn(amount,reason){
  game.bank+=amount;
  log(reason+' +'+fmt(amount));
@@ -223,51 +247,196 @@ function earn(amount,reason){
 function level(id){
  return Math.floor((game.work.xp[id]||0)/100)+1;
 }
+
 function xpProgress(id){
  return (game.work.xp[id]||0)%100;
 }
+
+/* ВРЕМЯ И ЭНЕРГИЯ */
+
+function updateEnergy(){
+ const now=Date.now();
+ const elapsed=Math.max(0,(now-game.work.lastEnergyAt)/1000);
+
+ if(game.work.resting){
+  game.work.energy=Math.min(100,game.work.energy+elapsed);
+  if(game.work.energy>=100){
+   game.work.energy=100;
+   game.work.resting=false;
+  }
+ }
+
+ game.work.lastEnergyAt=now;
+}
+
+function startRest(){
+ updateEnergy();
+
+ if(activeJob){
+  alert('Сначала заверши текущий заказ.');
+  return;
+ }
+
+ if(game.work.energy>=100){
+  alert('Энергия уже полностью восстановлена.');
+  return;
+ }
+
+ game.work.resting=true;
+ save();
+ renderWork();
+}
+
+function stopRest(){
+ updateEnergy();
+ game.work.resting=false;
+ save();
+ renderWork();
+}
+
+function energyLabel(){
+ return Math.floor(game.work.energy)+' / 100';
+}
+
+function energyBar(){
+ return `
+  <div class="item">
+   <b>⚡ Энергия</b>
+   <span class="energy-number">${energyLabel()}</span>
+  </div>
+  <div class="progress">
+   <span style="width:${game.work.energy}%"></span>
+  </div>
+  <p class="muted">
+   ${game.work.resting
+    ? 'Энергия восстанавливается: +1 единица в секунду.'
+    : 'Отдых восстанавливает 10 энергии за 10 секунд.'}
+  </p>
+  <button class="secondary" onclick="${game.work.resting?'stopRest()':'startRest()'}">
+   ${game.work.resting?'Закончить отдых':'Отдохнуть'}
+  </button>
+ `;
+}
+
+function orderTimeLeft(){
+ if(!activeJob)return 0;
+ return Math.max(0,Math.ceil((activeJob.endsAt-Date.now())/1000));
+}
+
+function formatTime(seconds){
+ const m=Math.floor(seconds/60);
+ const s=seconds%60;
+ return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+
+/* НАВИГАЦИЯ */
 
 function openApp(id){
  currentApp=id;
  document.getElementById('home').style.display='none';
  document.getElementById('screen').style.display='block';
- if(id==='work'){renderWork();return}
+
+ if(id==='work'){
+  renderWork();
+  return;
+ }
+
  renderPage(id);
 }
 
 function renderPage(id){
  let c=document.getElementById('content');
+
  const pages={
  bank:`<small class="gold">ФИНАНСЫ</small><h1>Банк</h1>
- <div class="panel"><div class="muted">Основной счёт</div><h2>${fmt(game.bank)}</h2><div class="muted">Наличные: ${fmt(game.cash)}</div><hr><div class="muted">Накопительный счёт</div><h2>${fmt(game.savings)}</h2>
- <button class="action" onclick="transfer('save')">Перевести 1 000 ₽ в накопления</button><button class="secondary" onclick="transfer('back')">Снять 1 000 ₽ с накоплений</button></div>
- <div class="panel"><h3>История операций</h3>${game.log.length?game.log.map(x=>'<p class="muted">'+x.when+'<br>'+x.text+'</p><hr>').join(''):'<p class="muted">Операций пока нет.</p>'}</div>`,
+ <div class="panel">
+  <div class="muted">Основной счёт</div>
+  <h2>${fmt(game.bank)}</h2>
+  <div class="muted">Наличные: ${fmt(game.cash)}</div>
+  <hr>
+  <div class="muted">Накопительный счёт</div>
+  <h2>${fmt(game.savings)}</h2>
+  <button class="action" onclick="transfer('save')">Перевести 1 000 ₽ в накопления</button>
+  <button class="secondary" onclick="transfer('back')">Снять 1 000 ₽ с накоплений</button>
+ </div>
+ <div class="panel">
+  <h3>История операций</h3>
+  ${game.log.length?game.log.map(x=>'<p class="muted">'+x.when+'<br>'+x.text+'</p><hr>').join(''):'<p class="muted">Операций пока нет.</p>'}
+ </div>`,
+
  estate:`<small class="gold">ПОКУПКА И ПРОДАЖА</small><h1>Недвижимость</h1>
- <div class="panel"><h3>🏠 Комната в общежитии</h3><p class="muted">Небольшой объект для первой инвестиции.</p><b>Цена: 250 000 ₽</b><button class="action" onclick="buy()">Купить объект</button></div>
- <div class="panel"><h3>Мои объекты</h3>${game.properties.length?game.properties.map(p=>'<p>'+p.name+' · '+fmt(p.value)+'</p>').join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}</div>`,
- repair:`<h1>Ремонт</h1><div class="panel"><h3>Улучшение объекта</h3><p class="muted">Ремонт стоит 5 000 ₽ и увеличивает расчётную стоимость объекта на 8 000 ₽.</p><button class="action" onclick="repair()">Сделать ремонт</button></div>`,
- rent:`<h1>Аренда</h1><div class="panel"><p class="muted">Каждый принадлежащий тебе объект приносит 300 ₽ за получение арендной платы.</p><button class="action" onclick="collectRent()">Получить аренду</button><p class="muted">Объектов: ${game.properties.length}</p></div>`,
- business:`<h1>Бизнес</h1><div class="panel"><p class="muted">В следующих обновлениях здесь появятся компании, сотрудники и инвестиции.</p></div>`,
- map:`<h1>Карта</h1><div class="panel"><p class="muted">В следующих обновлениях здесь появятся районы и объекты российских городов.</p></div>`,
- profile:`<h1>Профиль игрока</h1><div class="panel"><h3>Начинающий перекупщик</h3><p class="muted">Уровень 1</p><p>Общий капитал: <b>${fmt(total())}</b></p><p>Выполнено заказов: ${game.jobs}</p><p>Недвижимость: ${game.properties.length}</p><hr><h3>Профессии</h3>${Object.keys(professions).map(id=>'<p>'+professions[id].icon+' '+professions[id].name+' — уровень '+level(id)+' · '+(game.work.xp[id]||0)+' XP</p>').join('')}</div>`
+ <div class="panel">
+  <h3>🏠 Комната в общежитии</h3>
+  <p class="muted">Небольшой объект для первой инвестиции.</p>
+  <b>Цена: 250 000 ₽</b>
+  <button class="action" onclick="buy()">Купить объект</button>
+ </div>
+ <div class="panel">
+  <h3>Мои объекты</h3>
+  ${game.properties.length?game.properties.map(p=>'<p>'+p.name+' · '+fmt(p.value)+'</p>').join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
+ </div>`,
+
+ repair:`<h1>Ремонт</h1>
+ <div class="panel">
+  <h3>Улучшение объекта</h3>
+  <p class="muted">Ремонт стоит 5 000 ₽ и увеличивает расчётную стоимость объекта на 8 000 ₽.</p>
+  <button class="action" onclick="repair()">Сделать ремонт</button>
+ </div>`,
+
+ rent:`<h1>Аренда</h1>
+ <div class="panel">
+  <p class="muted">Каждый принадлежащий тебе объект приносит 300 ₽ за получение арендной платы.</p>
+  <button class="action" onclick="collectRent()">Получить аренду</button>
+  <p class="muted">Объектов: ${game.properties.length}</p>
+ </div>`,
+
+ business:`<h1>Бизнес</h1>
+ <div class="panel"><p class="muted">В следующих обновлениях здесь появятся компании, сотрудники и инвестиции.</p></div>`,
+
+ map:`<h1>Карта</h1>
+ <div class="panel"><p class="muted">В следующих обновлениях здесь появятся районы и объекты российских городов.</p></div>`,
+
+ profile:`<h1>Профиль игрока</h1>
+ <div class="panel">
+  <h3>Начинающий перекупщик</h3>
+  <p class="muted">Уровень 1</p>
+  <p>Общий капитал: <b>${fmt(total())}</b></p>
+  <p>Выполнено заказов: ${game.jobs}</p>
+  <p>Недвижимость: ${game.properties.length}</p>
+  <p>Энергия: ${energyLabel()}</p>
+  <hr>
+  <h3>Профессии</h3>
+  ${Object.keys(professions).map(id=>'<p>'+professions[id].icon+' '+professions[id].name+' — уровень '+level(id)+' · '+(game.work.xp[id]||0)+' XP</p>').join('')}
+ </div>`
  };
+
  c.innerHTML=pages[id]||'<h1>Раздел</h1>';
 }
 
+/* РАБОТА */
+
 function renderWork(){
  const c=document.getElementById('content');
- if(activeJob){renderMiniGame();return}
+
+ if(activeJob){
+  renderMiniGame();
+  return;
+ }
+
  const selected=game.work.selected;
  const p=professions[selected];
+
  c.innerHTML=`
  <small class="gold">КАРЬЕРА И ЗАРАБОТОК</small>
  <h1>Работа</h1>
  <p class="muted">Выбери профессию. Выполняй заказы, проходи мини-игры и повышай мастерство.</p>
+
+ <div class="panel">${energyBar()}</div>
+
  <div class="panel">
   <h3>Мои профессии</h3>
   <div class="job-grid">
    ${Object.keys(professions).map(id=>{
-    let x=game.work.xp[id]||0;
     return `<button class="job-card ${selected===id?'selected':''}" onclick="selectProfession('${id}')">
      <span class="emoji">${professions[id].icon}</span>
      <b>${professions[id].name}</b>
@@ -277,21 +446,29 @@ function renderWork(){
    }).join('')}
   </div>
  </div>
+
  <div class="panel">
   <div class="item"><h3>${p.icon} ${p.name}</h3><span class="gold">Ур. ${level(selected)}</span></div>
   <p class="muted">${p.desc}</p>
   <p class="muted">Опыт: ${game.work.xp[selected]||0} XP · До следующего уровня: ${100-xpProgress(selected)} XP</p>
  </div>
+
  <h3>Доступные заказы</h3>
+
  ${orders[selected].map((o,i)=>{
   let pay=Math.round(o.pay*(1+(level(selected)-1)*0.12));
+  const duration=[10,20,30][i];
+  const cost=[5,10,15][i];
+
   return `<div class="panel">
    <div class="item"><b>${o.name}</b><b class="gold">${fmt(pay)}</b></div>
    <p class="muted">${o.desc}</p>
    <p class="muted">Сложность: ${i===0?'Лёгкая':i===1?'Средняя':'Высокая'}</p>
+   <p class="muted">⏱ Время: ${duration} секунд · ⚡ Энергия: ${cost}</p>
    <button class="action" onclick="acceptOrder(${i})">Принять заказ</button>
   </div>`;
  }).join('')}
+
  <div class="panel">
   <div class="muted">Всего выполнено заказов</div>
   <h2>${game.jobs}</h2>
@@ -299,144 +476,119 @@ function renderWork(){
 }
 
 function selectProfession(id){
+ if(activeJob){
+  alert('Сначала заверши текущий заказ.');
+  return;
+ }
  game.work.selected=id;
  save();
  renderWork();
 }
 
 function acceptOrder(index){
+ updateEnergy();
+
+ if(activeJob){
+  alert('У тебя уже есть активный заказ.');
+  return;
+ }
+
+ if(game.work.resting){
+  alert('Сначала закончи отдых.');
+  return;
+ }
+
  const id=game.work.selected;
  const order=orders[id][index];
+ const duration=[10,20,30][index];
+ const energyCost=[5,10,15][index];
+
+ if(game.work.energy<energyCost){
+  alert('Недостаточно энергии. Отдохни и попробуй снова.');
+  save();
+  renderWork();
+  return;
+ }
+
  const pay=Math.round(order.pay*(1+(level(id)-1)*0.12));
+
+ game.work.energy-=energyCost;
+
  activeJob={
   profession:id,
   name:order.name,
   pay:pay,
   stage:0,
-  mistakes:0
+  mistakes:0,
+  duration:duration,
+  energyCost:energyCost,
+  startedAt:Date.now(),
+  endsAt:Date.now()+duration*1000
  };
+
+ save();
  renderMiniGame();
 }
 
 function renderMiniGame(){
  const c=document.getElementById('content');
+ if(!activeJob)return;
+
  const g=games[activeJob.profession];
- const step=g.steps[activeJob.stage];
+ const completed=activeJob.stage>=g.steps.length;
+ const step=completed?null:g.steps[activeJob.stage];
+ const left=orderTimeLeft();
+
  c.innerHTML=`
  <small class="gold">ВЫПОЛНЕНИЕ ЗАКАЗА</small>
  <h1>${g.title}</h1>
+
  <div class="panel">
   <h3>${activeJob.name}</h3>
   <p class="muted">${g.intro}</p>
-  <div class="item"><span class="muted">Шаг ${activeJob.stage+1} из ${g.steps.length}</span><b class="gold">${fmt(activeJob.pay)}</b></div>
-  <div class="progress"><span style="width:${activeJob.stage/g.steps.length*100}%"></span></div>
- </div>
- <div class="panel">
-  <div class="muted">ТВОЁ ЗАДАНИЕ</div>
-  <h3>${step.q}</h3>
-  <div class="mini-grid">
-   ${step.a.map((a,i)=>`<button class="mini-choice" onclick="miniGameStep(${i})">${a}</button>`).join('')}
+  <div class="item">
+   <span class="muted">Шаг ${Math.min(activeJob.stage+1,g.steps.length)} из ${g.steps.length}</span>
+   <b class="gold">${fmt(activeJob.pay)}</b>
   </div>
-  <p class="muted">Ошибки: ${activeJob.mistakes}</p>
+  <div class="progress">
+   <span style="width:${activeJob.stage/g.steps.length*100}%"></span>
+  </div>
+  <hr>
+  <div class="muted">Осталось времени</div>
+  <div class="timer" id="orderTimer">${formatTime(left)}</div>
+  <p class="muted">Потрачено энергии: ${activeJob.energyCost}</p>
  </div>
+
+ ${completed?`
+  <div class="panel">
+   <h3 class="good">Задания выполнены!</h3>
+   <p class="muted">${left>0?'Ожидаем окончания времени заказа. Оплата поступит автоматически.':'Заказ готов к завершению.'}</p>
+  </div>
+ `:`
+  <div class="panel">
+   <div class="muted">ТВОЁ ЗАДАНИЕ</div>
+   <h3>${step.q}</h3>
+   <div class="mini-grid">
+    ${step.a.map((a,i)=>`<button class="mini-choice" onclick="miniGameStep(${i})">${a}</button>`).join('')}
+   </div>
+   <p class="muted">Ошибки: ${activeJob.mistakes}</p>
+  </div>
+ `}
+
  <button class="secondary" onclick="cancelOrder()">Отказаться от заказа</button>`;
 }
 
 function miniGameStep(choice){
- const step=games[activeJob.profession].steps[activeJob.stage];
+ if(!activeJob)return;
+
+ const g=games[activeJob.profession];
+ if(activeJob.stage>=g.steps.length)return;
+
+ const step=g.steps[activeJob.stage];
+
  if(choice===step.correct){
   activeJob.stage++;
-  if(activeJob.stage>=games[activeJob.profession].steps.length){
-   completeOrder();
-  }else{
-   renderMiniGame();
-  }
- }else{
-  activeJob.mistakes++;
-  alert('Неверное действие. Попробуй ещё раз!');
-  renderMiniGame();
- }
-}
 
-function completeOrder(){
- const id=activeJob.profession;
- const mistakes=activeJob.mistakes;
- const base=activeJob.pay;
- const penalty=Math.min(50,mistakes*10);
- const payment=Math.max(Math.round(base*(1-penalty/100)),Math.round(base*0.5));
- const xp=Math.max(10,30-mistakes*5);
+  save();
 
- game.bank+=payment;
- game.jobs++;
- game.work.xp[id]=(game.work.xp[id]||0)+xp;
- log(professions[id].name+': '+activeJob.name+' +'+fmt(payment)+' · '+xp+' XP');
- const oldLevel=level(id);
- save();
- const newLevel=level(id);
- activeJob=null;
- document.getElementById('content').innerHTML=`
- <div class="panel" style="text-align:center">
-  <div style="font-size:52px">🎉</div>
-  <h1 class="good">Заказ выполнен!</h1>
-  <p class="muted">Отличная работа. Оплата поступила на банковский счёт.</p>
-  <h2 class="gold">+${fmt(payment)}</h2>
-  <p class="good">+${xp} опыта</p>
-  <p class="muted">Ошибок: ${mistakes}</p>
-  <p class="muted">Профессия: ${professions[id].name}</p>
-  <p class="muted">Уровень: ${newLevel}</p>
-  ${newLevel>oldLevel?'<h3 class="gold">Новый уровень профессии!</h3>':''}
-  <button class="action" onclick="renderWork()">Вернуться к работе</button>
-  <button class="secondary" onclick="openApp('bank')">Открыть банк</button>
- </div>`;
-}
-
-function cancelOrder(){
- if(!confirm('Отказаться от текущего заказа? Оплата не будет начислена.'))return;
- activeJob=null;
- renderWork();
-}
-
-function transfer(type){
- if(type==='save'){
-  if(!spend(1000))return;
-  game.savings+=1000;
-  log('Пополнение накопительного счёта: 1 000 ₽');
- }else{
-  if(game.savings<1000){alert('В накоплениях недостаточно средств.');return}
-  game.savings-=1000;
-  game.bank+=1000;
-  log('Снятие с накопительного счёта: 1 000 ₽');
- }
- save();openApp('bank');
-}
-function buy(){
- if(!spend(250000))return;
- game.properties.push({name:'Комната в общежитии',value:250000});
- log('Покупка комнаты: 250 000 ₽');save();openApp('estate');
-}
-function repair(){
- if(!game.properties.length){alert('Сначала купи недвижимость.');return}
- if(!spend(5000))return;
- game.properties[0].value+=8000;
- log('Ремонт недвижимости: −5 000 ₽, стоимость объекта +8 000 ₽');
- save();openApp('repair');
-}
-function collectRent(){
- if(!game.properties.length){alert('У тебя пока нет недвижимости.');return}
- earn(game.properties.length*300,'Доход от аренды');
- openApp('rent');
-}
-function home(){
- activeJob=null;
- document.getElementById('screen').style.display='none';
- document.getElementById('home').style.display='block';
- currentApp='home';
- update();
-}
-function clock(){
- document.getElementById('clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
-}
-update();clock();setInterval(clock,30000);
-</script>
-</body>
-</html>
+  if
