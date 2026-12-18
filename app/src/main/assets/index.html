@@ -331,6 +331,12 @@ function formatTime(seconds){
 
 /* НАВИГАЦИЯ */
 
+function home(){
+ currentApp='home';
+ document.getElementById('screen').style.display='none';
+ document.getElementById('home').style.display='block';
+}
+
 function openApp(id){
  currentApp=id;
  document.getElementById('home').style.display='none';
