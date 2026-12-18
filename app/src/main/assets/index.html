@@ -397,10 +397,10 @@ const propertyOffers=[
 
 function buyProperty(id,districtId){
  const offer=propertyOffers.find(x=>x.id===id);
+ if(!offer)return;
  const district=districtInfo(districtId||'outskirts');
  if(!game.districts.unlocked.includes(districtId||'outskirts')){alert('Сначала открой этот район.');return;}
  const price=Math.round(offer.price*district.multiplier);
- if(!offer)return;
  if(game.bank<price){
   alert('Недостаточно денег на банковском счёте.');
   return;
@@ -476,7 +476,7 @@ function buyMarketOffer(id){
  if(!offer)return;
  if(game.bank<offer.price){alert('Недостаточно денег на банковском счёте.');return;}
  game.bank-=offer.price;
- game.properties.push({id:'property-'+Date.now(),type:offer.type,name:offer.name,value:offer.marketValue,purchasePrice:offer.price});
+ game.properties.push({id:'property-'+Date.now(),type:offer.type,name:offer.name,value:offer.marketValue,purchasePrice:offer.price,district:'outskirts'});
  log('Выгодная покупка: '+offer.name+' за '+fmt(offer.price)+'. Рыночная стоимость: '+fmt(offer.marketValue)+'. Экономия: '+fmt(offer.marketValue-offer.price)+'.');
  game.market.offers=game.market.offers.filter(x=>x.id!==id);
  save();
@@ -700,7 +700,7 @@ function renderPage(id){
  </div>
  <div class="panel">
   <h3>Мой портфель</h3>
-  <p>Престиж: <b class="gold">'+fmt(portfolioPrestige())+'</b></p>
+  <p>Престиж: <b class="gold">'+portfolioPrestige().toLocaleString('ru-RU')+' баллов</b></p>
   <p class="muted">Объектов: '+game.properties.length+' · Открыто районов: '+game.districts.unlocked.length+'</p>
   ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="panel"><b>'+p.name+'</b><p class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'Отремонтирован':'Без ремонта')+'</p><p>Стоимость: '+fmt(p.value)+'</p><p>Аренда: '+fmt(propertyRentRate(p))+'/мин</p><p>Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</p><button class="secondary" onclick="sellProperty('+i+')">Продать объект</button></div>';}).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
  </div>`,
@@ -773,7 +773,7 @@ function renderPage(id){
   <p>Общий капитал: <b>${fmt(total())}</b></p>
   <p>Выполнено заказов: ${game.jobs}</p>
   <p>Недвижимость: ${game.properties.length}</p>
-  <p>Престиж портфеля: ${fmt(portfolioPrestige())}</p>
+  <p>Престиж портфеля: ${portfolioPrestige().toLocaleString('ru-RU')} баллов</p>
   <p>Открыто районов: ${game.districts.unlocked.length} / ${Object.keys(DISTRICTS).length}</p>
   <p>Энергия: ${energyLabel()}</p>
   <hr>
