@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 0.6</title>
+<title>Перекупщик недвижимости 0.9</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -95,7 +95,7 @@ const defaults={
   lastEnergyAt:Date.now(),
   activeJob:null
  },
- business:{opened:false,employees:0,lastBusinessAt:Date.now()}
+ business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()}
 };
 
 let game;
@@ -112,8 +112,9 @@ game.work.energy=Math.max(0,Math.min(100,Number(game.work.energy??100)));
 game.work.resting=Boolean(game.work.resting);
 game.work.lastEnergyAt=Number(game.work.lastEnergyAt)||Date.now();
 game.work.activeJob=game.work.activeJob||null;
-game.business={opened:false,employees:0,lastBusinessAt:Date.now(),...(game.business||{})};
-game.business.employees=Math.max(0,Math.min(5,Math.floor(Number(game.business.employees)||0)));
+game.business={opened:false,employees:0,level:1,lastBusinessAt:Date.now(),...(game.business||{})};
+game.business.level=Math.max(1,Math.min(3,Math.floor(Number(game.business.level)||1)));
+game.business.employees=Math.max(0,Math.min(10,Math.floor(Number(game.business.employees)||0)));
 game.business.lastBusinessAt=Number(game.business.lastBusinessAt)||Date.now();
 
 let activeJob=game.work.activeJob;
@@ -389,11 +390,20 @@ function sellProperty(index){
 const BUSINESS_OPEN_COST=5000;
 const EMPLOYEE_HIRE_COST=1500;
 const BUSINESS_NET_PER_EMPLOYEE=30;
+const BUSINESS_UPGRADES={2:{cost:10000,employees:7,profit:40},3:{cost:25000,employees:10,profit:50}};
+
+function businessEmployeeLimit(){
+ return game.business.level===1?5:(game.business.level===2?7:10);
+}
+
+function businessProfitPerEmployee(){
+ return game.business.level===1?30:(game.business.level===2?40:50);
+}
 
 function pendingBusinessProfit(){
  if(!game.business.opened || game.business.employees<=0)return 0;
  const elapsed=Math.max(0,Date.now()-game.business.lastBusinessAt);
- return Math.floor(elapsed/60000)*game.business.employees*BUSINESS_NET_PER_EMPLOYEE;
+ return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee();
 }
 
 function openBusiness(){
@@ -409,13 +419,30 @@ function openBusiness(){
  renderPage('business');
 }
 
+function upgradeBusiness(){
+ const nextLevel=game.business.level+1;
+ const upgrade=BUSINESS_UPGRADES[nextLevel];
+ if(!game.business.opened || !upgrade)return;
+ const accrued=pendingBusinessProfit();
+ if(!spend(upgrade.cost))return;
+ if(accrued>0){
+  game.bank+=accrued;
+  log('Прибыль до улучшения компании: +'+fmt(accrued)+'.');
+ }
+ game.business.level=nextLevel;
+ game.business.lastBusinessAt=Date.now();
+ log('Компания улучшена до уровня '+nextLevel+'. Лимит сотрудников: '+upgrade.employees+', прибыль: '+upgrade.profit+' ₽/мин с сотрудника.');
+ save();
+ renderPage('business');
+}
+
 function hireEmployee(){
  if(!game.business.opened){
   alert('Сначала открой компанию.');
   return;
  }
- if(game.business.employees>=5){
-  alert('Достигнут максимум: 5 сотрудников.');
+ if(game.business.employees>=businessEmployeeLimit()){
+  alert('Достигнут лимит сотрудников для текущего уровня компании. Улучши компанию, чтобы расширить штат.');
   return;
  }
  if(!spend(EMPLOYEE_HIRE_COST))return;
@@ -591,13 +618,15 @@ function renderPage(id){
  ${game.business.opened?`<div class="panel">
   <h3>🏢 Собственная компания</h3>
   <p class="good">Компания работает</p>
-  <div class="item"><span class="muted">Сотрудники</span><b>${game.business.employees} / 5</b></div>
-  <p class="muted">Каждый сотрудник приносит 80 ₽ выручки и получает 50 ₽ зарплаты за минуту. Чистая прибыль — 30 ₽/мин с человека.</p>
+  <div class="item"><span class="muted">Уровень компании</span><b>${game.business.level} / 3</b></div>
+  <div class="item"><span class="muted">Сотрудники</span><b>${game.business.employees} / ${businessEmployeeLimit()}</b></div>
+  <p class="muted">Чистая прибыль — ${businessProfitPerEmployee()} ₽/мин с каждого сотрудника после зарплаты.</p>
   <hr>
   <div class="muted">Накопленная чистая прибыль</div>
   <h2 class="gold">${fmt(pendingBusinessProfit())}</h2>
   <button class="action" onclick="collectBusinessProfit()">Получить прибыль</button>
-  ${game.business.employees<5?'<button class="secondary" onclick="hireEmployee()">Нанять сотрудника · '+fmt(EMPLOYEE_HIRE_COST)+'</button>':'<p class="muted">Штат полностью укомплектован.</p>'}
+  ${game.business.employees<businessEmployeeLimit()?'<button class="secondary" onclick="hireEmployee()">Нанять сотрудника · '+fmt(EMPLOYEE_HIRE_COST)+'</button>':'<p class="muted">Лимит сотрудников достигнут. Улучши компанию для расширения штата.</p>'}
+  ${game.business.level<3?'<button class="action" onclick="upgradeBusiness()">Улучшить компанию до уровня '+(game.business.level+1)+' · '+fmt(BUSINESS_UPGRADES[game.business.level+1].cost)+'</button>':'<p class="good">Достигнут максимальный уровень компании.</p>'}
  </div>`:`<div class="panel">
   <h3>🏢 Открыть компанию</h3>
   <p class="muted">Запусти собственное дело. После открытия нанимай сотрудников и получай прибыль даже в закрытой игре.</p>
@@ -607,7 +636,10 @@ function renderPage(id){
  <div class="panel">
   <h3>Условия бизнеса</h3>
   <p class="muted">Найм одного сотрудника стоит ${fmt(EMPLOYEE_HIRE_COST)}.</p>
-  <p class="muted">Максимум — 5 сотрудников. Прибыль начисляется за каждую полную минуту и уже учитывает зарплаты.</p>
+  <p class="muted">Уровень 1: до 5 сотрудников и 30 ₽/мин с каждого.</p>
+  <p class="muted">Уровень 2: улучшение за 10 000 ₽, до 7 сотрудников и 40 ₽/мин с каждого.</p>
+  <p class="muted">Уровень 3: улучшение за 25 000 ₽, до 10 сотрудников и 50 ₽/мин с каждого.</p>
+  <p class="muted">Прибыль начисляется за каждую полную минуту, даже когда игра закрыта.</p>
  </div>`,
 
  map:`<h1>Карта</h1>
