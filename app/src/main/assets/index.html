@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 0.4</title>
+<title>Перекупщик недвижимости 0.6</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -381,6 +381,63 @@ function sellProperty(index){
  renderPage('estate');
 }
 
+function propertyRentRate(property){
+ const rates={room:10,studio:25,flat:45};
+ return rates[property.type]||10;
+}
+
+function pendingRent(property){
+ if(!property || !property.rented)return 0;
+ const rate=propertyRentRate(property);
+ const last=Number(property.lastRentAt)||Date.now();
+ const elapsed=Math.max(0,Date.now()-last);
+ return Math.floor(elapsed/60000)*rate;
+}
+
+function startRentProperty(index){
+ const property=game.properties[index];
+ if(!property)return;
+ if(property.rented){
+  alert('Этот объект уже сдаётся.');
+  return;
+ }
+ property.rented=true;
+ property.lastRentAt=Date.now();
+ log('Объект «'+property.name+'» сдан в аренду.');
+ save();
+ renderPage('rent');
+}
+
+function collectRent(index){
+ const property=game.properties[index];
+ if(!property || !property.rented)return;
+ const amount=pendingRent(property);
+ if(amount<=0){
+  alert('Аренда пока не накопилась. Начисление происходит каждую полную минуту.');
+  return;
+ }
+ game.bank+=amount;
+ property.lastRentAt=Date.now();
+ log('Аренда: '+property.name+' +'+fmt(amount));
+ save();
+ renderPage('rent');
+}
+
+function stopRentProperty(index){
+ const property=game.properties[index];
+ if(!property || !property.rented)return;
+ const amount=pendingRent(property);
+ if(amount>0){
+  game.bank+=amount;
+  log('Аренда перед снятием: '+property.name+' +'+fmt(amount));
+ }
+ property.rented=false;
+ delete property.lastRentAt;
+ log('Объект «'+property.name+'» снят с аренды.');
+ save();
+ renderPage('rent');
+}
+
 function renderPage(id){
  let c=document.getElementById('content');
 
@@ -418,6 +475,7 @@ function renderPage(id){
    <b>${p.name}</b>
    <p class="muted">Текущая стоимость: ${fmt(p.value)}</p>
    <p>Продажа: ${fmt(Math.floor(Number(p.value||0)*0.9))}</p>
+   <p class="muted">${p.rented?'🔑 Сдаётся в аренду':'Не сдаётся'}</p>
    <button class="secondary" onclick="sellProperty(${i})">Продать объект</button>
   </div>`).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
  </div>`,
@@ -429,12 +487,20 @@ function renderPage(id){
   <button class="action" onclick="repair()">Сделать ремонт</button>
  </div>`,
 
- rent:`<h1>Аренда</h1>
+ rent:`<small class="gold">ДОХОД ОТ НЕДВИЖИМОСТИ</small><h1>Аренда</h1>
  <div class="panel">
-  <p class="muted">Каждый принадлежащий тебе объект приносит 300 ₽ за получение арендной платы.</p>
-  <button class="action" onclick="collectRent()">Получить аренду</button>
-  <p class="muted">Объектов: ${game.properties.length}</p>
- </div>`,
+  <h3>Как это работает</h3>
+  <p class="muted">Сдай объект в аренду. Плата начисляется автоматически за каждую полную минуту, даже если игра закрыта.</p>
+  <p class="muted">Комната — 10 ₽/мин · Студия — 25 ₽/мин · Однокомнатная квартира — 45 ₽/мин.</p>
+  <b>Начислено к получению: ${fmt(game.properties.reduce((sum,p)=>sum+pendingRent(p),0))}</b>
+  <p class="muted">Сдано объектов: ${game.properties.filter(p=>p.rented).length} из ${game.properties.length}</p>
+ </div>
+ ${game.properties.length?game.properties.map((p,i)=>`<div class="panel">
+  <div class="item"><b>${p.name}</b><span class="${p.rented?'good':'gold'}">${p.rented?'Сдаётся':'Не сдан'}</span></div>
+  <p class="muted">Аренда: ${fmt(propertyRentRate(p))} за минуту</p>
+  <p>Накоплено: <b>${fmt(pendingRent(p))}</b></p>
+  ${p.rented?`<button class="action" onclick="collectRent(${i})">Получить ${fmt(pendingRent(p))}</button><button class="secondary" onclick="stopRentProperty(${i})">Снять с аренды</button>`:`<button class="action" onclick="startRentProperty(${i})">Сдать в аренду</button>`}
+ </div>`).join(''):'<div class="panel"><p class="muted">Сначала купи недвижимость, чтобы получать арендный доход.</p></div>'}`,
 
  business:`<h1>Бизнес</h1>
  <div class="panel"><p class="muted">В следующих обновлениях здесь появятся компании, сотрудники и инвестиции.</p></div>`,
