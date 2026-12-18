@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Перекупщик недвижимости</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;color:#fff;font-family:Arial;
+ background:radial-gradient(circle at top,#393020,#111216 55%,#050506);
+ min-height:100vh;padding-bottom:90px
+}
+.status{padding:18px;display:flex;justify-content:space-between}
+header{padding:20px}
+header small{color:#d5b36c;letter-spacing:2px}
+h1{font-size:25px}
+.wallet{
+ margin:15px;padding:20px;border-radius:20px;
+ border:1px solid #ad8b4d;
+ background:linear-gradient(130deg,#302a1e,#111216)
+}
+.wallet small{color:#d9b66d}
+.balance{font-size:32px;font-weight:bold;margin:10px 0}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);
+ gap:25px 5px;padding:15px}
+.app{background:none;border:0;color:white;font-size:12px}
+.ico{
+ width:57px;height:57px;border-radius:17px;
+ display:grid;place-items:center;font-size:27px;
+ margin:auto auto 7px
+}
+.blue{background:#2769a6}
+.green{background:#267c59}
+.orange{background:#a96829}
+.purple{background:#684e9c}
+.red{background:#a34545}
+.gray{background:#424b57}
+.gold{background:#8c6b31}
+.screen{display:none;padding:20px}
+.panel{background:#1b1c21;padding:18px;
+ border-radius:17px;margin:15px 0}
+button.action{
+ background:#c5a052;color:#17130a;border:0;
+ padding:14px;border-radius:12px;width:100%;
+ font-weight:bold
+}
+.back{background:#292929;color:white;padding:12px;
+ border:0;border-radius:10px}
+.dock{
+ position:fixed;bottom:15px;left:15px;right:15px;
+ background:#ffffff19;border:1px solid #ffffff25;
+ border-radius:22px;padding:15px;
+ display:flex;justify-content:space-around
+}
+.dock button{background:none;border:0;font-size:23px}
+</style>
+</head>
+<body>
+
+<div id="home">
+<div class="status">
+<span>09:41</span><span>● ● ▰</span>
+</div>
+
+<header>
+<small>ТВОЯ ИМПЕРИЯ НЕДВИЖИМОСТИ</small>
+<h1>Добро пожаловать!</h1>
+<p>Начни путь с нуля и стань миллионером.</p>
+</header>
+
+<div class="wallet">
+<small>БАНКОВСКИЙ СЧЁТ</small>
+<div class="balance" id="balance">0 ₽</div>
+<small>Твой стартовый капитал</small>
+</div>
+
+<div class="apps">
+<button class="app" onclick="openApp('work')">
+<div class="ico blue">🧰</div>Работа</button>
+<button class="app" onclick="openApp('bank')">
+<div class="ico green">🏦</div>Банк</button>
+<button class="app" onclick="openApp('estate')">
+<div class="ico orange">🏠</div>Недвижимость</button>
+<button class="app" onclick="openApp('repair')">
+<div class="ico purple">🛠️</div>Ремонт</button>
+<button class="app" onclick="openApp('rent')">
+<div class="ico red">🔑</div>Аренда</button>
+<button class="app" onclick="openApp('business')">
+<div class="ico gray">🏢</div>Бизнес</button>
+<button class="app" onclick="openApp('map')">
+<div class="ico blue">🗺️</div>Карта</button>
+<button class="app" onclick="openApp('profile')">
+<div class="ico gold">👤</div>Профиль</button>
+</div>
+
+<div class="dock">
+<button onclick="openApp('bank')">🏦</button>
+<button onclick="openApp('work')">🧰</button>
+<button onclick="openApp('estate')">🏠</button>
+<button onclick="openApp('profile')">👤</button>
+</div>
+</div>
+
+<div class="screen" id="screen">
+<button class="back" onclick="home()">← Назад</button>
+<div id="content"></div>
+</div>
+
+<script>
+let money=Number(localStorage.getItem('money')||0);
+
+function update(){
+ document.getElementById('balance').innerText=
+ money.toLocaleString('ru-RU')+' ₽';
+ localStorage.setItem('money',money);
+}
+
+function openApp(id){
+ document.getElementById('home').style.display='none';
+ document.getElementById('screen').style.display='block';
+
+ let pages={
+ work:`<h1>Работа</h1>
+ <div class="panel">
+ <h3>Курьерская доставка</h3>
+ <p>Выполни заказ и заработай 500 рублей.</p>
+ <button class="action" onclick="earn()">Выполнить заказ · 500 ₽</button>
+ </div>`,
+ bank:`<h1>Банк</h1>
+ <div class="panel"><h2>${money.toLocaleString('ru-RU')} ₽</h2>
+ <p>Основной счёт</p></div>`,
+ estate:`<h1>Недвижимость</h1>
+ <div class="panel"><h3>Каталог недвижимости</h3>
+ <p>Здесь появятся квартиры, комнаты и дома.</p></div>`,
+ repair:`<h1>Ремонт</h1>
+ <div class="panel">Ремонтируй квартиры и увеличивай их стоимость.</div>`,
+ rent:`<h1>Аренда</h1>
+ <div class="panel">Сдавай свою недвижимость и получай доход.</div>`,
+ business:`<h1>Бизнес</h1>
+ <div class="panel">Создавай собственные компании.</div>`,
+ map:`<h1>Карта</h1>
+ <div class="panel">Карта игровых районов России.</div>`,
+ profile:`<h1>Профиль</h1>
+ <div class="panel">Уровень 1<br>Начинающий перекупщик</div>`
+ };
+
+ document.getElementById('content').innerHTML=pages[id];
+}
+
+function earn(){
+ money+=500;
+ update();
+ openApp('work');
+ document.getElementById('content').innerHTML+=
+ '<p>Заказ выполнен! Получено 500 ₽.</p>';
+}
+
+function home(){
+ document.getElementById('screen').style.display='none';
+ document.getElementById('home').style.display='block';
+ update();
+}
+
+update();
+</script>
+</body>
+</html>
