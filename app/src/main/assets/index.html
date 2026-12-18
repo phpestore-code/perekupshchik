@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 1.0</title>
+<title>Перекупщик недвижимости 1.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -97,7 +97,7 @@ const defaults={
   activeJob:null
  },
  business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()},
- market:{offers:[],lastRefresh:0}
+ market:{offers:[],lastRefresh:0,rivalNextAt:0,rivalEvents:[],rivals:{}}
 };
 
 let game;
@@ -121,6 +121,9 @@ game.business.lastBusinessAt=Number(game.business.lastBusinessAt)||Date.now();
 game.market={offers:[],lastRefresh:0,...(game.market||{})};
 game.market.offers=Array.isArray(game.market.offers)?game.market.offers:[];
 game.market.lastRefresh=Number(game.market.lastRefresh)||0;
+game.market.rivalNextAt=Number(game.market.rivalNextAt)||0;
+game.market.rivalEvents=Array.isArray(game.market.rivalEvents)?game.market.rivalEvents:[];
+game.market.rivals={...(game.market.rivals||{})};
 
 let activeJob=game.work.activeJob;
 let currentApp='home';
@@ -387,6 +390,35 @@ const marketTypes=[
  {type:'flat',name:'Однокомнатная квартира',icon:'🏠',values:[15000,18000,22000]}
 ];
 
+
+const RIVAL_INTERVAL=15*60*1000;
+const RIVAL_NAMES=['Артём «Быстрый»','Виктория «Актив»','Сергей «Метраж»'];
+function processRivalEvents(){
+ const now=Date.now();
+ if(!game.market.rivalNextAt){game.market.rivalNextAt=now+RIVAL_INTERVAL;return;}
+ if(now<game.market.rivalNextAt)return;
+ const rival=RIVAL_NAMES[Math.floor(Math.random()*RIVAL_NAMES.length)];
+ const events=game.market.rivalEvents;
+ const rivals=game.market.rivals;
+ if(game.market.offers.length && Math.random()<0.55){
+  const index=Math.floor(Math.random()*game.market.offers.length);
+  const deal=game.market.offers.splice(index,1)[0];
+  rivals[rival]=(rivals[rival]||0)+1;
+  events.unshift(rival+' перехватил предложение «'+deal.name+'» за '+fmt(deal.price)+'.');
+ }else if(game.market.offers.length){
+  const deal=game.market.offers[Math.floor(Math.random()*game.market.offers.length)];
+  const oldPrice=deal.price;
+  deal.price=Math.max(100,Math.floor(deal.price*0.95/100)*100);
+  deal.discount=Math.min(60,Math.round((1-deal.price/deal.marketValue)*100));
+  events.unshift(rival+' добился снижения цены на «'+deal.name+'» с '+fmt(oldPrice)+' до '+fmt(deal.price)+'. Лот всё ещё доступен тебе.');
+ }else{
+  events.unshift(rival+' активно ищет новые объекты. На рынке пока затишье.');
+ }
+ game.market.rivalEvents=events.slice(0,8);
+ game.market.rivalNextAt=now+RIVAL_INTERVAL;
+ save();
+}
+
 function generateMarketOffers(){
  const pool=marketTypes.slice();
  const offers=[];
@@ -593,9 +625,16 @@ function renderPage(id){
  let c=document.getElementById('content');
 
  if(id==='market'){
+  processRivalEvents();
   c.innerHTML=`<small class="gold">ВЫГОДНЫЕ СДЕЛКИ</small><h1>Рынок недвижимости</h1>
   <div class="panel"><h3>🤝 Предложения от продавцов</h3>
-  <p class="muted">Покупай объекты ниже рыночной стоимости. Разница — твоя потенциальная выгода. Предложения обновляются раз в 30 минут.</p>
+  <p class="muted">Покупай объекты ниже рыночной стоимости. Предложения обновляются раз в 30 минут. Конкуренты действуют каждые 15 минут: могут перехватить лот или добиться дополнительной скидки.</p>
+  <div class="panel"><h3>👥 Конкуренты</h3>
+  <p class="muted">Артём «Быстрый» · Виктория «Актив» · Сергей «Метраж»</p>
+  ${Object.keys(game.market.rivals).length?Object.keys(game.market.rivals).map(name=>'<p class="muted">'+name+' — сделок: '+game.market.rivals[name]+'</p>').join(''):'<p class="muted">Пока никто не заключил сделку.</p>'}
+  <p class="muted">Следующее действие конкурентов: ${Math.max(0,Math.ceil((game.market.rivalNextAt-Date.now())/60000))} мин.</p></div>
+  <div class="panel"><h3>📰 Новости рынка</h3>
+  ${game.market.rivalEvents.length?game.market.rivalEvents.map(event=>'<p class="muted">• '+event+'</p>').join(''):'<p class="muted">Событий пока нет.</p>'}</div>
   ${game.market.offers.length?game.market.offers.map(o=>'<div class="panel"><div class="item"><b>'+o.icon+' '+o.name+'</b><span class="good">−'+o.discount+'%</span></div><p class="muted">Рыночная стоимость: '+fmt(o.marketValue)+'</p><p>Цена продавца: <b class="gold">'+fmt(o.price)+'</b></p><p class="good">Экономия: '+fmt(o.marketValue-o.price)+'</p><button class="action" onclick="buyMarketOffer(\''+o.id+'\')">Купить выгодно</button></div>').join(''):'<p class="muted">Предложений пока нет.</p>'}
   <button class="secondary" onclick="refreshMarket()">Обновить предложения</button>
   <p class="muted">${game.market.lastRefresh?'Следующее обновление через '+Math.max(0,Math.ceil((MARKET_REFRESH_MS-(Date.now()-game.market.lastRefresh))/60000))+' мин.':'Предложения ещё не загружены.'}</p></div>`;
@@ -1055,6 +1094,8 @@ window.addEventListener('beforeunload',()=>{
 /* ЗАПУСК */
 
 if(!game.market.offers.length)generateMarketOffers();
+if(!game.market.rivalNextAt)game.market.rivalNextAt=Date.now()+RIVAL_INTERVAL;
+processRivalEvents();
 
 update();
 
