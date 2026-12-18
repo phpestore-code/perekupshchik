@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 0.9</title>
+<title>Перекупщик недвижимости 1.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -65,6 +65,7 @@ hr{border:0;border-top:1px solid #333;margin:12px 0}
 <button class="app" onclick="openApp('work')"><div class="ico blue">🧰</div>Работа</button>
 <button class="app" onclick="openApp('bank')"><div class="ico green">🏦</div>Банк</button>
 <button class="app" onclick="openApp('estate')"><div class="ico orange">🏠</div>Недвижимость</button>
+<button class="app" onclick="openApp('market')"><div class="ico goldbg">🤝</div>Рынок</button>
 <button class="app" onclick="openApp('repair')"><div class="ico purple">🛠️</div>Ремонт</button>
 <button class="app" onclick="openApp('rent')"><div class="ico red">🔑</div>Аренда</button>
 <button class="app" onclick="openApp('business')"><div class="ico gray">🏢</div>Бизнес</button>
@@ -95,7 +96,8 @@ const defaults={
   lastEnergyAt:Date.now(),
   activeJob:null
  },
- business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()}
+ business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()},
+ market:{offers:[],lastRefresh:0}
 };
 
 let game;
@@ -116,6 +118,9 @@ game.business={opened:false,employees:0,level:1,lastBusinessAt:Date.now(),...(ga
 game.business.level=Math.max(1,Math.min(3,Math.floor(Number(game.business.level)||1)));
 game.business.employees=Math.max(0,Math.min(10,Math.floor(Number(game.business.employees)||0)));
 game.business.lastBusinessAt=Number(game.business.lastBusinessAt)||Date.now();
+game.market={offers:[],lastRefresh:0,...(game.market||{})};
+game.market.offers=Array.isArray(game.market.offers)?game.market.offers:[];
+game.market.lastRefresh=Number(game.market.lastRefresh)||0;
 
 let activeJob=game.work.activeJob;
 let currentApp='home';
@@ -375,6 +380,48 @@ function buyProperty(id){
  renderPage('estate');
 }
 
+const MARKET_REFRESH_MS=30*60*1000;
+const marketTypes=[
+ {type:'room',name:'Комната в общежитии',icon:'🛏️',values:[2500,3200,4000]},
+ {type:'studio',name:'Студия',icon:'🏢',values:[7000,8500,10000]},
+ {type:'flat',name:'Однокомнатная квартира',icon:'🏠',values:[15000,18000,22000]}
+];
+
+function generateMarketOffers(){
+ const pool=marketTypes.slice();
+ const offers=[];
+ while(offers.length<3 && pool.length){
+  const pick=Math.floor(Math.random()*pool.length);
+  const item=pool.splice(pick,1)[0];
+  const marketValue=item.values[Math.floor(Math.random()*item.values.length)];
+  const discount=15+Math.floor(Math.random()*16);
+  const price=Math.floor(marketValue*(100-discount)/100/100)*100;
+  offers.push({id:'market-'+Date.now()+'-'+Math.floor(Math.random()*100000),type:item.type,name:item.name,icon:item.icon,marketValue:marketValue,price:price,discount:discount});
+ }
+ game.market.offers=offers;
+ game.market.lastRefresh=Date.now();
+ save();
+}
+
+function refreshMarket(){
+ const remaining=MARKET_REFRESH_MS-(Date.now()-game.market.lastRefresh);
+ if(game.market.lastRefresh && remaining>0){alert('Новые предложения появятся через '+Math.ceil(remaining/60000)+' мин.');return;}
+ generateMarketOffers();
+ renderPage('market');
+}
+
+function buyMarketOffer(id){
+ const offer=game.market.offers.find(x=>x.id===id);
+ if(!offer)return;
+ if(game.bank<offer.price){alert('Недостаточно денег на банковском счёте.');return;}
+ game.bank-=offer.price;
+ game.properties.push({id:'property-'+Date.now(),type:offer.type,name:offer.name,value:offer.marketValue,purchasePrice:offer.price});
+ log('Выгодная покупка: '+offer.name+' за '+fmt(offer.price)+'. Рыночная стоимость: '+fmt(offer.marketValue)+'. Экономия: '+fmt(offer.marketValue-offer.price)+'.');
+ game.market.offers=game.market.offers.filter(x=>x.id!==id);
+ save();
+ renderPage('market');
+}
+
 function sellProperty(index){
  const property=game.properties[index];
  if(!property)return;
@@ -545,6 +592,15 @@ function stopRentProperty(index){
 function renderPage(id){
  let c=document.getElementById('content');
 
+ if(id==='market'){
+  c.innerHTML=`<small class="gold">ВЫГОДНЫЕ СДЕЛКИ</small><h1>Рынок недвижимости</h1>
+  <div class="panel"><h3>🤝 Предложения от продавцов</h3>
+  <p class="muted">Покупай объекты ниже рыночной стоимости. Разница — твоя потенциальная выгода. Предложения обновляются раз в 30 минут.</p>
+  ${game.market.offers.length?game.market.offers.map(o=>'<div class="panel"><div class="item"><b>'+o.icon+' '+o.name+'</b><span class="good">−'+o.discount+'%</span></div><p class="muted">Рыночная стоимость: '+fmt(o.marketValue)+'</p><p>Цена продавца: <b class="gold">'+fmt(o.price)+'</b></p><p class="good">Экономия: '+fmt(o.marketValue-o.price)+'</p><button class="action" onclick="buyMarketOffer(\''+o.id+'\')">Купить выгодно</button></div>').join(''):'<p class="muted">Предложений пока нет.</p>'}
+  <button class="secondary" onclick="refreshMarket()">Обновить предложения</button>
+  <p class="muted">${game.market.lastRefresh?'Следующее обновление через '+Math.max(0,Math.ceil((MARKET_REFRESH_MS-(Date.now()-game.market.lastRefresh))/60000))+' мин.':'Предложения ещё не загружены.'}</p></div>`;
+  return;
+ }
  const pages={
  bank:`<small class="gold">ФИНАНСЫ</small><h1>Банк</h1>
  <div class="panel">
@@ -997,6 +1053,8 @@ window.addEventListener('beforeunload',()=>{
 });
 
 /* ЗАПУСК */
+
+if(!game.market.offers.length)generateMarketOffers();
 
 update();
 
