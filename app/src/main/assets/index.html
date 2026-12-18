@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 1.1</title>
+<title>Перекупщик недвижимости 1.2</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at top,#393020,#111216 55%,#050506);color:#fff;font-family:Arial,sans-serif;min-height:100vh;padding-bottom:90px}
@@ -97,7 +97,8 @@ const defaults={
   activeJob:null
  },
  business:{opened:false,employees:0,level:1,lastBusinessAt:Date.now()},
- market:{offers:[],lastRefresh:0,rivalNextAt:0,rivalEvents:[],rivals:{}}
+ market:{offers:[],lastRefresh:0,rivalNextAt:0,rivalEvents:[],rivals:{}},
+ districts:{unlocked:['outskirts']}
 };
 
 let game;
@@ -124,6 +125,10 @@ game.market.lastRefresh=Number(game.market.lastRefresh)||0;
 game.market.rivalNextAt=Number(game.market.rivalNextAt)||0;
 game.market.rivalEvents=Array.isArray(game.market.rivalEvents)?game.market.rivalEvents:[];
 game.market.rivals={...(game.market.rivals||{})};
+game.districts={unlocked:['outskirts'],...(game.districts||{})};
+game.districts.unlocked=Array.isArray(game.districts.unlocked)?game.districts.unlocked:['outskirts'];
+if(!game.districts.unlocked.includes('outskirts'))game.districts.unlocked.unshift('outskirts');
+game.properties.forEach(p=>{if(!p.district)p.district='outskirts';});
 
 let activeJob=game.work.activeJob;
 let currentApp='home';
@@ -363,22 +368,46 @@ function openApp(id){
  renderPage(id);
 }
 
+
+const DISTRICTS={
+ outskirts:{name:'Окраина',icon:'🌳',unlock:0,multiplier:1,rent:1,prestige:1,desc:'Доступное жильё для первых инвестиций.'},
+ residential:{name:'Спальный район',icon:'🏘️',unlock:12000,multiplier:1.25,rent:1.2,prestige:1.5,desc:'Стабильный спрос и хорошая доходность.'},
+ center:{name:'Центр города',icon:'🏙️',unlock:30000,multiplier:1.8,rent:1.6,prestige:2.5,desc:'Высокие цены и привлекательная аренда.'},
+ elite:{name:'Элитный квартал',icon:'🏰',unlock:75000,multiplier:2.8,rent:2.3,prestige:4,desc:'Премиальная недвижимость для крупных инвесторов.'}
+};
+function districtInfo(id){return DISTRICTS[id]||DISTRICTS.outskirts;}
+function unlockDistrict(id){
+ const d=DISTRICTS[id];
+ if(!d || game.districts.unlocked.includes(id))return;
+ if(!spend(d.unlock))return;
+ game.districts.unlocked.push(id);
+ log('Открыт район «'+d.name+'» за '+fmt(d.unlock)+'.');
+ save();
+ renderPage('estate');
+}
+function portfolioPrestige(){
+ return Math.floor(game.properties.reduce((sum,p)=>sum+Number(p.value||0)*districtInfo(p.district).prestige,0));
+}
+
 const propertyOffers=[
  {id:'room',name:'Комната в общежитии',icon:'🛏️',description:'Небольшой объект для первой инвестиции.',price:2500},
  {id:'studio',name:'Студия',icon:'🏢',description:'Компактная квартира с потенциалом роста.',price:7000},
  {id:'flat',name:'Однокомнатная квартира',icon:'🏠',description:'Полноценная квартира для инвестиций.',price:15000}
 ];
 
-function buyProperty(id){
+function buyProperty(id,districtId){
  const offer=propertyOffers.find(x=>x.id===id);
+ const district=districtInfo(districtId||'outskirts');
+ if(!game.districts.unlocked.includes(districtId||'outskirts')){alert('Сначала открой этот район.');return;}
+ const price=Math.round(offer.price*district.multiplier);
  if(!offer)return;
- if(game.bank<offer.price){
+ if(game.bank<price){
   alert('Недостаточно денег на банковском счёте.');
   return;
  }
- game.bank-=offer.price;
- game.properties.push({id:'property-'+Date.now(),type:offer.id,name:offer.name,value:offer.price});
- log('Покупка: '+offer.name+' за '+fmt(offer.price));
+ game.bank-=price;
+ game.properties.push({id:'property-'+Date.now(),type:offer.id,name:offer.name,value:price,district:districtId||'outskirts'});
+ log('Покупка: '+offer.name+' в районе «'+district.name+'» за '+fmt(price));
  save();
  renderPage('estate');
 }
@@ -547,7 +576,8 @@ function collectBusinessProfit(){
 function propertyRentRate(property){
  const rates={room:10,studio:25,flat:45};
  const bonus={room:5,studio:10,flat:15};
- return (rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0);
+ const base=(rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0);
+ return Math.floor(base*districtInfo(property.district).rent);
 }
 
 function repairProperty(index){
@@ -657,26 +687,22 @@ function renderPage(id){
   ${game.log.length?game.log.map(x=>'<p class="muted">'+x.when+'<br>'+x.text+'</p><hr>').join(''):'<p class="muted">Операций пока нет.</p>'}
  </div>`,
 
- estate:`<small class="gold">ПОКУПКА И ПРОДАЖА</small><h1>Недвижимость</h1>
+ estate:`<small class="gold">РАЙОНЫ И ИНВЕСТИЦИИ</small><h1>Недвижимость</h1>
  <div class="panel">
-  <h3>Доступные объекты</h3>
-  <p class="muted">Покупай недвижимость за деньги на банковском счёте. При продаже возвращается 90% текущей стоимости.</p>
-  ${propertyOffers.map(p=>`<div class="panel">
-   <h3>${p.icon} ${p.name}</h3>
-   <p class="muted">${p.description}</p>
-   <b>Цена: ${fmt(p.price)}</b>
-   <button class="action" onclick="buyProperty('${p.id}')">Купить</button>
-  </div>`).join('')}
+  <h3>🗺️ Районы города</h3>
+  <p class="muted">Открывай районы, чтобы покупать там недвижимость. Чем престижнее район, тем выше цена объектов, арендный доход и престиж портфеля.</p>
+  ${Object.keys(DISTRICTS).map(id=>{const d=DISTRICTS[id];const unlocked=game.districts.unlocked.includes(id);return '<div class="panel"><div class="item"><b>'+d.icon+' '+d.name+'</b><b class="'+(unlocked?'good':'gold')+'">'+(unlocked?'Открыт':'Закрыт')+'</b></div><p class="muted">'+d.desc+'</p><p class="muted">Цены ×'+d.multiplier+' · аренда ×'+d.rent+' · престиж ×'+d.prestige+'</p>'+(unlocked?'<p class="good">Район доступен для покупки.</p>':'<b>Открытие: '+fmt(d.unlock)+'</b><button class="action" onclick="unlockDistrict(\''+id+'\')">Открыть район</button>')+'</div>';}).join('')}
  </div>
  <div class="panel">
-  <h3>Мои объекты (${game.properties.length})</h3>
-  ${game.properties.length?game.properties.map((p,i)=>`<div class="panel">
-   <b>${p.name}</b>
-   <p class="muted">Текущая стоимость: ${fmt(p.value)} · ${p.upgraded?'Отремонтирован':'Без ремонта'}</p>
-   <p>Продажа: ${fmt(Math.floor(Number(p.value||0)*0.9))}</p>
-   <p class="muted">${p.rented?'🔑 Сдаётся в аренду':'Не сдаётся'}</p>
-   <button class="secondary" onclick="sellProperty(${i})">Продать объект</button>
-  </div>`).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
+  <h3>Доступные объекты</h3>
+  <p class="muted">Выбери район для покупки. Цена объекта зависит от района.</p>
+  ${game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3>'+propertyOffers.map(p=>'<div class="item"><span>'+p.icon+' '+p.name+'</span><b>'+fmt(Math.round(p.price*d.multiplier))+'</b></div><button class="action" onclick="buyProperty(\''+p.id+'\',\''+did+'\')">Купить в этом районе</button>').join('')+'</div>';}).join('')}
+ </div>
+ <div class="panel">
+  <h3>Мой портфель</h3>
+  <p>Престиж: <b class="gold">'+fmt(portfolioPrestige())+'</b></p>
+  <p class="muted">Объектов: '+game.properties.length+' · Открыто районов: '+game.districts.unlocked.length+'</p>
+  ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="panel"><b>'+p.name+'</b><p class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'Отремонтирован':'Без ремонта')+'</p><p>Стоимость: '+fmt(p.value)+'</p><p>Аренда: '+fmt(propertyRentRate(p))+'/мин</p><p>Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</p><button class="secondary" onclick="sellProperty('+i+')">Продать объект</button></div>';}).join(''):'<p class="muted">У тебя пока нет недвижимости.</p>'}
  </div>`,
 
  repair:`<small class="gold">УЛУЧШЕНИЕ НЕДВИЖИМОСТИ</small><h1>Ремонт</h1>
@@ -689,7 +715,7 @@ function renderPage(id){
  </div>
  ${game.properties.length?game.properties.map((p,i)=>{const costs={room:1500,studio:3500,flat:7000};const increases={room:3000,studio:7000,flat:14000};return `<div class="panel">
   <b>${p.name}</b>
-  <p class="muted">Текущая стоимость: ${fmt(p.value)}</p>
+  <p class="muted">${districtInfo(p.district).icon} ${districtInfo(p.district).name} · Текущая стоимость: ${fmt(p.value)}</p>
   <p class="muted">${p.upgraded?'✓ Объект отремонтирован · повышенная аренда: '+fmt(propertyRentRate(p))+'/мин':'Стоимость ремонта: '+fmt(costs[p.type]||1500)+' · рост стоимости: +'+fmt(increases[p.type]||3000)}</p>
   ${p.upgraded?'<button class="secondary" disabled>Уже улучшен</button>':'<button class="action" onclick="repairProperty('+i+')">Сделать ремонт</button>'}
  </div>`}).join(''):'<div class="panel"><p class="muted">Сначала купи недвижимость, чтобы ремонтировать её.</p></div>'}`,
@@ -698,7 +724,7 @@ function renderPage(id){
  <div class="panel">
   <h3>Как это работает</h3>
   <p class="muted">Сдай объект в аренду. Плата начисляется автоматически за каждую полную минуту, даже если игра закрыта.</p>
-  <p class="muted">Комната — 10 ₽/мин · Студия — 25 ₽/мин · Однокомнатная квартира — 45 ₽/мин.</p>
+  <p class="muted">Базовая аренда: комната — 10 ₽/мин · студия — 25 ₽/мин · квартира — 45 ₽/мин. Район повышает доход: от ×1 на окраине до ×2,3 в элитном квартале.</p>
   <b>Начислено к получению: ${fmt(game.properties.reduce((sum,p)=>sum+pendingRent(p),0))}</b>
   <p class="muted">Сдано объектов: ${game.properties.filter(p=>p.rented).length} из ${game.properties.length}</p>
  </div>
@@ -747,6 +773,8 @@ function renderPage(id){
   <p>Общий капитал: <b>${fmt(total())}</b></p>
   <p>Выполнено заказов: ${game.jobs}</p>
   <p>Недвижимость: ${game.properties.length}</p>
+  <p>Престиж портфеля: ${fmt(portfolioPrestige())}</p>
+  <p>Открыто районов: ${game.districts.unlocked.length} / ${Object.keys(DISTRICTS).length}</p>
   <p>Энергия: ${energyLabel()}</p>
   <hr>
   <h3>Профессии</h3>
