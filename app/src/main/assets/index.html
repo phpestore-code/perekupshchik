@@ -94,7 +94,8 @@ const defaults={
   resting:false,
   lastEnergyAt:Date.now(),
   activeJob:null
- }
+ },
+ business:{opened:false,employees:0,lastBusinessAt:Date.now()}
 };
 
 let game;
@@ -111,6 +112,9 @@ game.work.energy=Math.max(0,Math.min(100,Number(game.work.energy??100)));
 game.work.resting=Boolean(game.work.resting);
 game.work.lastEnergyAt=Number(game.work.lastEnergyAt)||Date.now();
 game.work.activeJob=game.work.activeJob||null;
+game.business={opened:false,employees:0,lastBusinessAt:Date.now(),...(game.business||{})};
+game.business.employees=Math.max(0,Math.min(5,Math.floor(Number(game.business.employees)||0)));
+game.business.lastBusinessAt=Number(game.business.lastBusinessAt)||Date.now();
 
 let activeJob=game.work.activeJob;
 let currentApp='home';
@@ -381,6 +385,59 @@ function sellProperty(index){
  renderPage('estate');
 }
 
+/* СОБСТВЕННЫЙ БИЗНЕС */
+const BUSINESS_OPEN_COST=5000;
+const EMPLOYEE_HIRE_COST=1500;
+const BUSINESS_NET_PER_EMPLOYEE=30;
+
+function pendingBusinessProfit(){
+ if(!game.business.opened || game.business.employees<=0)return 0;
+ const elapsed=Math.max(0,Date.now()-game.business.lastBusinessAt);
+ return Math.floor(elapsed/60000)*game.business.employees*BUSINESS_NET_PER_EMPLOYEE;
+}
+
+function openBusiness(){
+ if(game.business.opened){
+  alert('Компания уже открыта.');
+  return;
+ }
+ if(!spend(BUSINESS_OPEN_COST))return;
+ game.business.opened=true;
+ game.business.lastBusinessAt=Date.now();
+ log('Открыта собственная компания. Расходы: '+fmt(BUSINESS_OPEN_COST)+'.');
+ save();
+ renderPage('business');
+}
+
+function hireEmployee(){
+ if(!game.business.opened){
+  alert('Сначала открой компанию.');
+  return;
+ }
+ if(game.business.employees>=5){
+  alert('Достигнут максимум: 5 сотрудников.');
+  return;
+ }
+ if(!spend(EMPLOYEE_HIRE_COST))return;
+ game.business.employees++;
+ log('Нанят сотрудник №'+game.business.employees+'. Расходы: '+fmt(EMPLOYEE_HIRE_COST)+'.');
+ save();
+ renderPage('business');
+}
+
+function collectBusinessProfit(){
+ const amount=pendingBusinessProfit();
+ if(amount<=0){
+  alert('Прибыль пока не накопилась. Начисление происходит каждую полную минуту.');
+  return;
+ }
+ game.bank+=amount;
+ game.business.lastBusinessAt=Date.now();
+ log('Прибыль компании после зарплат: +'+fmt(amount)+'.');
+ save();
+ renderPage('business');
+}
+
 function propertyRentRate(property){
  const rates={room:10,studio:25,flat:45};
  const bonus={room:5,studio:10,flat:15};
@@ -530,8 +587,28 @@ function renderPage(id){
   ${p.rented?`<button class="action" onclick="collectRent(${i})">Получить ${fmt(pendingRent(p))}</button><button class="secondary" onclick="stopRentProperty(${i})">Снять с аренды</button>`:`<button class="action" onclick="startRentProperty(${i})">Сдать в аренду</button>`}
  </div>`).join(''):'<div class="panel"><p class="muted">Сначала купи недвижимость, чтобы получать арендный доход.</p></div>'}`,
 
- business:`<h1>Бизнес</h1>
- <div class="panel"><p class="muted">В следующих обновлениях здесь появятся компании, сотрудники и инвестиции.</p></div>`,
+ business:`<small class="gold">СВОЁ ДЕЛО</small><h1>Бизнес</h1>
+ ${game.business.opened?`<div class="panel">
+  <h3>🏢 Собственная компания</h3>
+  <p class="good">Компания работает</p>
+  <div class="item"><span class="muted">Сотрудники</span><b>${game.business.employees} / 5</b></div>
+  <p class="muted">Каждый сотрудник приносит 80 ₽ выручки и получает 50 ₽ зарплаты за минуту. Чистая прибыль — 30 ₽/мин с человека.</p>
+  <hr>
+  <div class="muted">Накопленная чистая прибыль</div>
+  <h2 class="gold">${fmt(pendingBusinessProfit())}</h2>
+  <button class="action" onclick="collectBusinessProfit()">Получить прибыль</button>
+  ${game.business.employees<5?'<button class="secondary" onclick="hireEmployee()">Нанять сотрудника · '+fmt(EMPLOYEE_HIRE_COST)+'</button>':'<p class="muted">Штат полностью укомплектован.</p>'}
+ </div>`:`<div class="panel">
+  <h3>🏢 Открыть компанию</h3>
+  <p class="muted">Запусти собственное дело. После открытия нанимай сотрудников и получай прибыль даже в закрытой игре.</p>
+  <p><b>Открытие компании: ${fmt(BUSINESS_OPEN_COST)}</b></p>
+  <button class="action" onclick="openBusiness()">Открыть компанию</button>
+ </div>`}
+ <div class="panel">
+  <h3>Условия бизнеса</h3>
+  <p class="muted">Найм одного сотрудника стоит ${fmt(EMPLOYEE_HIRE_COST)}.</p>
+  <p class="muted">Максимум — 5 сотрудников. Прибыль начисляется за каждую полную минуту и уже учитывает зарплаты.</p>
+ </div>`,
 
  map:`<h1>Карта</h1>
  <div class="panel"><p class="muted">В следующих обновлениях здесь появятся районы и объекты российских городов.</p></div>`,
