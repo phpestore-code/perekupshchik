@@ -319,6 +319,27 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
  .property-art{height:82px}
 }
 
+
+/* PREMIUM NAVY & GOLD THEME */
+:root{--premium-bg:#0b1220;--premium-card:#141f31;--premium-line:#2b3a50;--premium-gold:#d6b36a;--premium-muted:#9eacbd}
+body{background:radial-gradient(ellipse at 50% -15%,#26364d 0%,#101a2a 42%,#080e18 100%);color:#f4f0e7}
+header small,.gold,.section-heading{color:var(--premium-gold)}
+.wallet,.panel,.property-card,.profile-metric,.profile-empire>div,.profile-panel{background:linear-gradient(145deg,#19263a,#111b2b);border:1px solid #35445a;color:#f4f0e7;box-shadow:0 10px 28px #0003}
+.wallet{border-color:#9c7d43;background:linear-gradient(130deg,#28364a,#111a29)}
+.balance,.property-price,.profile-hero h1{color:#e4c47d}
+.muted,.property-meta,.profile-metric span,.profile-empire small,.profile-row span,.profile-job small{color:#aab7c7}
+button.action,.action{background:linear-gradient(135deg,#d9bd7a,#a77b35);color:#171b22;border:0;font-weight:800}
+button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #52647a}
+.folder,.folder-app{color:#f3eee3}
+.folder,.folder-view,.dock,#screenDock{background:#172438;border:1px solid #35465d}
+.folder-preview{background:#24354c}
+#screen{background:transparent}
+.profile-hero{background:linear-gradient(135deg,#26364d,#111a29);border:1px solid #927543}
+.profile-level,.profile-achievement.earned{background:#3a3324;color:#e4c47d}
+.profile-achievement.locked{background:#202d40;color:#91a0b2}
+.progress{background:#2b394c}
+.progress span{background:linear-gradient(90deg,#d7b56e,#a77b35)}
+.property-art{background:linear-gradient(135deg,#31445a,#1a293d)}
 </style>
 </head>
 <body>
@@ -386,6 +407,7 @@ try{
 }catch(e){game={};}
 
 game={...defaults,...game};
+
 game.properties=Array.isArray(game.properties)?game.properties:[];
 game.log=Array.isArray(game.log)?game.log:[];
 game.work={...defaults.work,...(game.work||{})};
@@ -396,7 +418,8 @@ game.work.lastEnergyAt=Number(game.work.lastEnergyAt)||Date.now();
 game.work.activeJob=game.work.activeJob||null;
 game.business={opened:false,employees:0,level:1,branches:0,lastBusinessAt:Date.now(),...(game.business||{})};
 game.business.branches=Math.max(0,Math.min(3,Number(game.business.branches)||0));
-game.construction={projects:[],...(game.construction||{})};game.construction.projects=Array.isArray(game.construction.projects)?game.construction.projects:[];
+game.construction={projects:[],...(game.construction||{})};
+initEmpire();game.construction.projects=Array.isArray(game.construction.projects)?game.construction.projects:[];
 game.daily={date:'',stats:{orders:0,income:0,rent:0},claimed:[],eventUsed:false,...(game.daily||{})};game.daily.stats={orders:0,income:0,rent:0,...(game.daily.stats||{})};game.daily.claimed=Array.isArray(game.daily.claimed)?game.daily.claimed:[];ensureDailyReset();
 game.business.level=Math.max(1,Math.min(3,Math.floor(Number(game.business.level)||1)));
 game.business.employees=Math.max(0,Math.min(10,Math.floor(Number(game.business.employees)||0)));
@@ -635,8 +658,8 @@ function formatTime(seconds){
 /* НАВИГАЦИЯ */
 
 const appFolders={
- property:{title:'Недвижимость',apps:[['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],['construction','🏗️','Стройка','orange'],['map','🗺️','Карта','blue']]},
- finance:{title:'Финансы и работа',apps:[['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],['business','🏢','Бизнес','gray']]},
+ property:{title:'Недвижимость',apps:[['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],['construction','🏗️','Стройка','orange'],['megabuild','🌆','Мегастройка','goldbg'],['auctions','⚖️','Аукционы','blue'],['luxury','💎','Элитная','purple'],['city','🌇','Город','green'],['map','🗺️','Карта','blue']]},
+ finance:{title:'Финансы и работа',apps:[['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],['business','🏢','Бизнес','gray'],['financeEmpire','📈','Инвестиции','goldbg']]},
  personal:{title:'Моё',apps:[['profile','👤','Профиль','goldbg'],['daily','🎯','Задания','green'],['achievements','🏆','Достижения','purple']]}
 };
 function openFolder(id){
@@ -965,7 +988,124 @@ function expandBusiness(){const n=game.business.branches||0;if(!game.business.op
 const DAILY_QUESTS=[{id:'orders',title:'Рабочая смена',desc:'Выполни 2 заказа.',target:2,reward:1200},{id:'income',title:'Деньги любят счёт',desc:'Заработай 3 000 ₽.',target:3000,reward:1800},{id:'rent',title:'Доход от аренды',desc:'Получи аренду один раз.',target:1,reward:1000}];
 function claimDailyQuest(id){ensureDailyReset();const q=DAILY_QUESTS.find(x=>x.id===id);if(!q||game.daily.claimed.includes(id)||(game.daily.stats[id]||0)<q.target)return;game.daily.claimed.push(id);game.bank+=q.reward;save();renderPage('daily');}
 function triggerCityEvent(){ensureDailyReset();if(game.daily.eventUsed)return;game.daily.eventUsed=true;const e=[['Городской грант',1500],['Удачная сделка',900],['Возврат переплаты',650]][Math.floor(Math.random()*3)];game.bank+=e[1];recordActivity('income',e[1]);log(e[0]+': +'+fmt(e[1]));save();alert(e[0]+'! Получено '+fmt(e[1]));renderPage('daily');}
-function renderExpansionPage(id){const c=document.getElementById('content');
+
+/* НОВЫЕ СИСТЕМЫ: МЕГАСТРОЙКА, АУКЦИОНЫ, ГОРОД, ЭЛИТА, ФИНАНСЫ */
+const EMPIRE_PLANS={
+ tower:{name:'Небоскрёб',icon:'🏙️',cost:650000,value:980000,rent:1900,time:30*60000,prestige:1800},
+ complex:{name:'Жилой комплекс',icon:'🏘️',cost:420000,value:630000,rent:1250,time:22*60000,prestige:1150},
+ hotel:{name:'Пятизвёздочный отель',icon:'🏨',cost:900000,value:1380000,rent:2900,time:40*60000,prestige:2600},
+ mall:{name:'Торговый центр',icon:'🏬',cost:1200000,value:1820000,rent:3800,time:50*60000,prestige:3400}
+};
+const CITY_LANDS=[
+ {id:'park',name:'Парковый квартал',icon:'🌳',cost:180000,bonus:1.08,desc:'Зелёные зоны повышают привлекательность жилья.'},
+ {id:'business',name:'Деловой квартал',icon:'🏢',cost:350000,bonus:1.15,desc:'Офисы и транспортный узел.'},
+ {id:'marina',name:'Марина',icon:'⛵',cost:650000,bonus:1.22,desc:'Набережная премиум-класса.'},
+ {id:'oldtown',name:'Исторический центр',icon:'🏛️',cost:950000,bonus:1.3,desc:'Реставрация и туристический поток.'}
+];
+const LUXURY_ASSETS=[
+ {id:'penthouse',name:'Пентхаус с террасой',icon:'🌇',price:320000,value:465000,rent:620},
+ {id:'mansion',name:'Загородный особняк',icon:'🏰',price:780000,value:1120000,rent:1450},
+ {id:'villa',name:'Вилла у воды',icon:'🌴',price:1450000,value:2100000,rent:2850},
+ {id:'resort',name:'Курортный комплекс',icon:'🏝️',price:2800000,value:4100000,rent:5600}
+];
+function initEmpire(){
+ game.empire={megaProjects:[],auctions:[],lands:[],luxury:[],loans:[],bonds:[],lastAuction:0,...(game.empire||{})};
+ for(const k of ['megaProjects','auctions','lands','luxury','loans','bonds'])if(!Array.isArray(game.empire[k]))game.empire[k]=[];
+ if(!game.empire.auctions.length)refreshAuctions(false);
+}
+function refreshAuctions(force=true){
+ const now=Date.now();if(!force&&game.empire.lastAuction)return;
+ const pool=[['Коммерческое помещение', '🏪',185000,245000],['Дом под реконструкцию','🏚️',260000,360000],['Апартаменты в центре','🏙️',390000,520000],['Офисный этаж','🏢',520000,710000],['Доходный дом','🏘️',720000,960000]];
+ game.empire.auctions=pool.sort(()=>Math.random()-.5).slice(0,3).map((x,i)=>({id:'auc'+now+i,name:x[0],icon:x[1],price:x[2],value:x[3],endsAt:now+60*60000}));
+ game.empire.lastAuction=now;save();
+}
+function buyAuction(id){
+ const a=game.empire.auctions.find(x=>x.id===id);if(!a)return;
+ if(Date.now()>a.endsAt){alert('Аукцион завершён. Обнови список лотов.');return;}
+ if(!spend(a.price))return;
+ game.properties.push({id:Date.now(),name:a.name,icon:a.icon,value:a.value,price:a.price,rented:false,renovated:false,district:'center',auction:true});
+ game.empire.auctions=game.empire.auctions.filter(x=>x.id!==id);
+ log('Выигран аукцион: '+a.name+' за '+fmt(a.price));save();renderPage('auctions');
+}
+function startMegaBuild(type){
+ const p=EMPIRE_PLANS[type];if(!p)return;
+ if(game.empire.megaProjects.length>=3){alert('Одновременно можно вести не более 3 мегапроектов.');return;}
+ if(!spend(p.cost))return;
+ game.empire.megaProjects.push({id:'mega'+Date.now(),type,startedAt:Date.now(),endsAt:Date.now()+p.time});
+ log('Начато строительство: '+p.name);save();renderPage('megabuild');
+}
+function collectMegaBuild(id){
+ const p=game.empire.megaProjects.find(x=>x.id===id);if(!p||Date.now()<p.endsAt)return;
+ const plan=EMPIRE_PLANS[p.type];game.properties.push({id:Date.now(),name:plan.name,icon:plan.icon,value:plan.value,price:plan.cost,rent:plan.rent,rented:false,built:true,renovated:true,district:'center',mega:true});
+ game.empire.megaProjects=game.empire.megaProjects.filter(x=>x.id!==id);
+ log('Завершён мегапроект: '+plan.name);save();renderPage('megabuild');
+}
+function buyCityLand(id){
+ const land=CITY_LANDS.find(x=>x.id===id);if(!land||game.empire.lands.includes(id))return;
+ if(!spend(land.cost))return;
+ game.empire.lands.push(id);log('Приобретён городской участок «'+land.name+'».');save();renderPage('city');
+}
+function buyLuxury(id){
+ const a=LUXURY_ASSETS.find(x=>x.id===id);if(!a||game.empire.luxury.includes(id))return;
+ if(!spend(a.price))return;
+ game.empire.luxury.push(id);
+ game.properties.push({id:Date.now(),name:a.name,icon:a.icon,value:a.value,price:a.price,rent:a.rent,rented:false,renovated:true,district:'elite',luxury:true});
+ log('Приобретена элитная недвижимость: '+a.name);save();renderPage('luxury');
+}
+function takeEmpireLoan(amount){
+ const active=game.empire.loans.reduce((n,x)=>n+x.balance,0);
+ if(active+amount>1000000){alert('Лимит долга — 1 000 000 ₽.');return;}
+ const due=Math.ceil(amount*1.12);
+ game.bank+=amount;game.empire.loans.push({id:Date.now(),balance:due,principal:amount});
+ log('Получен кредит '+fmt(amount)+'. К возврату '+fmt(due)+'.');save();renderPage('financeEmpire');
+}
+function repayEmpireLoan(id){
+ const l=game.empire.loans.find(x=>x.id===id);if(!l)return;
+ const payment=Math.min(l.balance,game.bank);if(payment<=0){alert('На счёте недостаточно средств.');return;}
+ game.bank-=payment;l.balance-=payment;
+ if(l.balance<=0)game.empire.loans=game.empire.loans.filter(x=>x.id!==id);
+ log('Погашение кредита: '+fmt(payment));save();renderPage('financeEmpire');
+}
+function buyEmpireBond(amount){
+ if(!spend(amount))return;
+ game.empire.bonds.push({id:Date.now(),amount,payout:Math.floor(amount*1.08),endsAt:Date.now()+24*60*60*1000});
+ log('Куплены облигации на '+fmt(amount));save();renderPage('financeEmpire');
+}
+function collectEmpireBond(id){
+ const b=game.empire.bonds.find(x=>x.id===id);if(!b||Date.now()<b.endsAt)return;
+ game.bank+=b.payout;game.empire.bonds=game.empire.bonds.filter(x=>x.id!==id);
+ recordActivity('income',b.payout);log('Погашены облигации: '+fmt(b.payout));save();renderPage('financeEmpire');
+}
+function processEmpireMaturities(){
+ if(!game.empire)return;
+ let changed=false;
+ game.empire.megaProjects.forEach(p=>{if(p.endsAt<=Date.now()&&!p.ready){p.ready=true;changed=true;}});
+ game.empire.bonds.forEach(b=>{if(b.endsAt<=Date.now()&&!b.ready){b.ready=true;changed=true;}});
+ if(changed)save();
+}
+function renderEmpirePage(id){
+ const c=document.getElementById('content'),e=game.empire;
+ if(id==='megabuild'){
+ c.innerHTML='<small class="gold">ДЕВЕЛОПМЕНТ</small><h1>Масштабное строительство</h1><div class="panel"><p class="muted">Крупные проекты с высокой стоимостью, арендой и престижем. До трёх проектов одновременно; сроки идут даже при закрытой игре.</p><p>Активных проектов: '+e.megaProjects.length+' / 3</p></div>'+Object.keys(EMPIRE_PLANS).map(k=>{const p=EMPIRE_PLANS[k];return '<div class="panel"><h3>'+p.icon+' '+p.name+'</h3><p class="muted">Инвестиции: '+fmt(p.cost)+' · Рыночная стоимость: '+fmt(p.value)+'</p><p>Доход: <b class="good">'+fmt(p.rent)+'/мин</b> · Престиж: '+p.prestige+' · Срок: '+p.time/60000+' мин.</p><button class="action" onclick="startMegaBuild(\''+k+'\')">Начать проект</button></div>';}).join('')+'<div class="panel"><h3>Мои мегапроекты</h3>'+(e.megaProjects.length?e.megaProjects.map(p=>{const plan=EMPIRE_PLANS[p.type],left=Math.max(0,Math.ceil((p.endsAt-Date.now())/60000));return '<p>'+plan.icon+' '+plan.name+' — '+(left?'осталось '+left+' мин.':'готово к сдаче')+'</p>'+(left?'':'<button class="action" onclick="collectMegaBuild(\''+p.id+'\')">Принять объект</button>');}).join(''):'<p class="muted">Пока нет мегапроектов.</p>')+'</div>';return true;
+ }
+ if(id==='auctions'){
+ if(!e.auctions.length||Date.now()>Math.max(...e.auctions.map(x=>x.endsAt)))refreshAuctions(false);
+ c.innerHTML='<small class="gold">ТОРГИ И ПЕРЕГОВОРЫ</small><h1>Аукционы недвижимости</h1><div class="panel"><p class="muted">Срочные лоты с ценой ниже оценки. Выбирай объект и забирай его по указанной цене. Новая подборка доступна раз в час.</p><button class="secondary" onclick="refreshAuctions(true);renderPage(\'auctions\')">Обновить лоты</button></div>'+e.auctions.map(a=>'<div class="panel"><h3>'+a.icon+' '+a.name+'</h3><p>Оценка: '+fmt(a.value)+'</p><p>Стартовая цена: <b class="gold">'+fmt(a.price)+'</b></p><p class="good">Потенциал: '+fmt(a.value-a.price)+'</p><p class="muted">До завершения: '+Math.max(0,Math.ceil((a.endsAt-Date.now())/60000))+' мин.</p><button class="action" onclick="buyAuction(\''+a.id+'\')">Купить на торгах</button></div>').join('');return true;
+ }
+ if(id==='city'){
+ c.innerHTML='<small class="gold">УРБАНИСТИКА</small><h1>Развитие города</h1><div class="panel"><h3>🏙️ Городской план</h3><p class="muted">Покупай территории и повышай престиж городской недвижимости. Каждый участок увеличивает общий индекс привлекательности города.</p><h2>'+e.lands.length+' / '+CITY_LANDS.length+' территорий</h2><p>Индекс развития: '+(e.lands.reduce((n,id)=>n+(CITY_LANDS.find(x=>x.id===id)?.bonus||1)-1,1)*100).toFixed(0)+'%</p></div>'+CITY_LANDS.map(x=>'<div class="panel"><h3>'+x.icon+' '+x.name+'</h3><p class="muted">'+x.desc+'</p><p>Стоимость: '+fmt(x.cost)+' · Бонус привлекательности: '+Math.round((x.bonus-1)*100)+'%</p><button class="action" '+(e.lands.includes(x.id)?'disabled':'')+' onclick="buyCityLand(\''+x.id+'\')">'+(e.lands.includes(x.id)?'Территория приобретена':'Приобрести участок')+'</button></div>').join('');return true;
+ }
+ if(id==='luxury'){
+ c.innerHTML='<small class="gold">ПРЕМИАЛЬНЫЙ ПОРТФЕЛЬ</small><h1>Элитная недвижимость</h1><div class="panel"><p class="muted">Эксклюзивные активы для крупных инвесторов. Объекты сразу добавляются в портфель и доступны в разделе недвижимости.</p><p>Элитных объектов: '+e.luxury.length+'</p></div>'+LUXURY_ASSETS.map(x=>'<div class="panel"><h3>'+x.icon+' '+x.name+'</h3><p>Цена: <b class="gold">'+fmt(x.price)+'</b> · Оценка: '+fmt(x.value)+'</p><p class="good">Потенциальная аренда: '+fmt(x.rent)+'/мин</p><button class="action" '+(e.luxury.includes(x.id)?'disabled':'')+' onclick="buyLuxury(\''+x.id+'\')">'+(e.luxury.includes(x.id)?'В портфеле':'Приобрести')+'</button></div>').join('');return true;
+ }
+ if(id==='financeEmpire'){
+ const debt=e.loans.reduce((n,x)=>n+x.balance,0);
+ c.innerHTML='<small class="gold">КАПИТАЛ И ИНВЕСТИЦИИ</small><h1>Финансовая империя</h1><div class="panel"><h3>💳 Кредитная линия</h3><p>Текущая задолженность: <b>'+fmt(debt)+'</b></p><p class="muted">Кредит с фиксированной переплатой 12%. Максимальная суммарная задолженность — 1 000 000 ₽.</p><div class="property-grid"><button class="action" onclick="takeEmpireLoan(50000)">Кредит 50 000 ₽</button><button class="action" onclick="takeEmpireLoan(150000)">Кредит 150 000 ₽</button><button class="action" onclick="takeEmpireLoan(300000)">Кредит 300 000 ₽</button></div></div><div class="panel"><h3>Мои кредиты</h3>'+(e.loans.length?e.loans.map(l=>'<p>Остаток: <b>'+fmt(l.balance)+'</b></p><button class="secondary" onclick="repayEmpireLoan(\''+l.id+'\')">Погасить со счёта</button>').join(''):'<p class="muted">Нет задолженностей.</p>')+'</div><div class="panel"><h3>📈 Инвестиционные облигации</h3><p class="muted">Вложи свободные деньги на 24 часа и получи фиксированные 8% дохода. Это игровая механика, не реальные инвестиции.</p><div class="property-grid"><button class="action" onclick="buyEmpireBond(10000)">10 000 ₽</button><button class="action" onclick="buyEmpireBond(50000)">50 000 ₽</button><button class="action" onclick="buyEmpireBond(100000)">100 000 ₽</button></div></div><div class="panel"><h3>Мои облигации</h3>'+(e.bonds.length?e.bonds.map(b=>'<p>Вложено '+fmt(b.amount)+' · Выплата '+fmt(b.payout)+' · '+(Date.now()>=b.endsAt?'готово':'до погашения '+Math.ceil((b.endsAt-Date.now())/3600000)+' ч.')+'</p>'+(Date.now()>=b.endsAt?'<button class="action" onclick="collectEmpireBond(\''+b.id+'\')">Получить выплату</button>':'')).join(''):'<p class="muted">Пока нет облигаций.</p>')+'</div>';return true;
+ }
+ return false;
+}
+
+function renderExpansionPage(id){const c=document.getElementById('content');if(renderEmpirePage(id))return true;
 if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+BUILDING_PLANS[p.type].icon+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
 if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные задания</h1><div class="panel"><h3>🎁 Событие дня</h3><p class="muted">Получай ежедневный денежный сюрприз.</p><button class="action" '+(game.daily.eventUsed?'disabled':'')+' onclick="triggerCityEvent()">'+(game.daily.eventUsed?'Уже получено':'Получить бонус')+'</button></div>'+DAILY_QUESTS.map(q=>{const v=game.daily.stats[q.id]||0,done=v>=q.target,claimed=game.daily.claimed.includes(q.id);return '<div class="panel"><h3>'+q.title+'</h3><p class="muted">'+q.desc+'</p><div class="progress"><span style="width:'+Math.min(100,v/q.target*100)+'%"></span></div><p>'+Math.min(v,q.target)+' / '+q.target+' · Награда '+fmt(q.reward)+'</p><button class="action" '+(!done||claimed?'disabled':'')+' onclick="claimDailyQuest(\''+q.id+'\')">'+(claimed?'Получено':done?'Забрать награду':'Выполняй задание')+'</button></div>';}).join('');return true;}
 if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?'🏆 ':'🔒 ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
@@ -1431,6 +1571,7 @@ function cancelOrder(){
 
 function tick(){
  updateEnergy();
+ processEmpireMaturities();
 
  if(activeJob){
   const left=orderTimeLeft();
