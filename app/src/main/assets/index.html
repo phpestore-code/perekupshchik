@@ -428,7 +428,17 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 #appLauncher .launcher-icon,#appLauncher .launcher-icon svg,#appLauncher .launcher-label{pointer-events:none}
 .folder-toolbar,.folder-app-grid{position:relative;z-index:10001;pointer-events:auto}
 .folder-toolbar button,.folder-app-grid button{pointer-events:auto!important;touch-action:manipulation}
-.citylife-skyline{min-height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;padding:12px 6px 0;background:linear-gradient(180deg,#19344b,#102238);border-radius:14px;overflow:hidden}.citylife-tower{flex:1;max-width:76px;min-height:75px;border-radius:7px 7px 2px 2px;background:linear-gradient(120deg,#d9bd7a,#8e7547);padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -7px 0 #0002;color:#1b2c3d;font-size:8px;text-align:center}.citylife-tower span{height:48px;background:repeating-linear-gradient(0deg,transparent 0 8px,#f6e5ad 8px 11px),repeating-linear-gradient(90deg,transparent 0 10px,#f6e5ad 10px 12px)}.citylife-tower.tower-1{min-height:110px;background:linear-gradient(120deg,#83aeb1,#456c76)}.citylife-tower.tower-2{min-height:88px;background:linear-gradient(120deg,#b6c5d0,#61798d)}.citylife-tower.tower-3{min-height:125px;background:linear-gradient(120deg,#d8c18c,#9a793e)}.citylife-tower.tower-4{min-height:96px;background:linear-gradient(120deg,#8eb2a0,#477565)}</style>
+.citylife-skyline{min-height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;padding:12px 6px 0;background:linear-gradient(180deg,#19344b,#102238);border-radius:14px;overflow:hidden}.citylife-tower{flex:1;max-width:76px;min-height:75px;border-radius:7px 7px 2px 2px;background:linear-gradient(120deg,#d9bd7a,#8e7547);padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -7px 0 #0002;color:#1b2c3d;font-size:8px;text-align:center}.citylife-tower span{height:48px;background:repeating-linear-gradient(0deg,transparent 0 8px,#f6e5ad 8px 11px),repeating-linear-gradient(90deg,transparent 0 10px,#f6e5ad 10px 12px)}.citylife-tower.tower-1{min-height:110px;background:linear-gradient(120deg,#83aeb1,#456c76)}.citylife-tower.tower-2{min-height:88px;background:linear-gradient(120deg,#b6c5d0,#61798d)}.citylife-tower.tower-3{min-height:125px;background:linear-gradient(120deg,#d8c18c,#9a793e)}.citylife-tower.tower-4{min-height:96px;background:linear-gradient(120deg,#8eb2a0,#477565)}
+/* Android WebView touch fix: keep launcher above decorative home layers */
+#home{position:relative;isolation:isolate;z-index:50;pointer-events:auto!important}
+#home::before,#home::after{pointer-events:none!important}
+#home .city-scene,#home .citylife-skyline,#home .home-bg,#home .decorative{pointer-events:none!important}
+#appLauncher{position:relative!important;z-index:10000!important;pointer-events:auto!important;touch-action:pan-y!important}
+#appLauncher button{position:relative!important;z-index:10001!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:rgba(216,182,107,.25)}
+#appLauncher button *{pointer-events:none!important}
+.dock{z-index:10002!important;pointer-events:auto!important}
+.dock button{pointer-events:auto!important;touch-action:manipulation!important}
+</style>
 </head>
 <body>
 
