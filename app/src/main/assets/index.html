@@ -964,7 +964,7 @@ function businessProfitPerEmployee(){
 function pendingBusinessProfit(){
  if(!game.business.opened || game.business.employees<=0)return 0;
  const elapsed=Math.max(0,Date.now()-game.business.lastBusinessAt);
- return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee()*(1+0.2*(game.business.branches||0))*(1+0.1*(game.cityLife?.managers||0)+(game.cityLife?.director?0.2:0));
+ return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee()*(1+0.2*(game.business.branches||0))*(1+0.1*(game.cityLife?.managers||0)+(game.cityLife?.director?0.2:0))*((game.cityLife?.specialists||[]).some(x=>x.role==='marketer')?1.05:1);
 }
 
 function openBusiness(){
@@ -1031,7 +1031,7 @@ function propertyRentRate(property){
  const bonus={room:5,studio:10,flat:15};
  const base=Number(property.customRent||property.rent)||((rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0));
  const cityBonus=(game.empire?.lands||[]).reduce((factor,id)=>factor*(CITY_LANDS.find(x=>x.id===id)?.bonus||1),1);
- const marketFactor=1+((Number(game.cityLife?.marketIndex)||100)-100)/500;const tenantFactor=property.tenant?.quality||1;return Math.max(0,Math.floor(base*districtInfo(property.district).rent*cityBonus*marketFactor*tenantFactor));
+ const marketFactor=1+((Number(game.cityLife?.marketIndex)||100)-100)/500;const tenantFactor=property.tenant?.quality||1;const appraiserBonus=(game.cityLife?.specialists||[]).some(x=>x.role==='appraiser')?1.04:1;return Math.max(0,Math.floor(base*districtInfo(property.district).rent*cityBonus*marketFactor*tenantFactor*appraiserBonus));
 }
 
 function repairProperty(index){
