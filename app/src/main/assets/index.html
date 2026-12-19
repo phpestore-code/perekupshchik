@@ -380,6 +380,29 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 .section-heading span{font-size:10px;color:#718795;background:#e7eef2;border-radius:20px;padding:5px 8px}
 @media(max-width:360px){.app-launcher{gap:7px;padding-left:10px;padding-right:10px}.launcher-app{min-height:88px}.launcher-icon{width:41px;height:41px;font-size:22px}.launcher-label{font-size:9px}}
 
+
+/* Home launcher: primary apps, grouped secondary apps, bespoke vector icons */
+.app-launcher{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:5px 14px 22px}
+.launcher-app{min-height:94px;gap:7px;border-radius:17px}
+.launcher-icon svg{width:25px;height:25px;display:block}
+.launcher-app .launcher-icon{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#287f91,#175568);color:#fff;box-shadow:inset 0 1px #ffffff55,0 4px 10px #173a4b20}
+.launcher-app:nth-child(2) .launcher-icon{background:linear-gradient(145deg,#c59b50,#88652c)}
+.launcher-app:nth-child(3) .launcher-icon{background:linear-gradient(145deg,#528c7b,#28675d)}
+.launcher-app:nth-child(4) .launcher-icon{background:linear-gradient(145deg,#577b9b,#31546f)}
+.launcher-app:nth-child(5) .launcher-icon{background:linear-gradient(145deg,#a18a62,#6e593a)}
+.launcher-app:nth-child(6) .launcher-icon{background:linear-gradient(145deg,#74869a,#46596c)}
+.launcher-folder{min-width:0;min-height:94px;padding:10px 7px;border:1px solid #dce5e9;border-radius:17px;background:linear-gradient(155deg,#fff,#f2f6f8);color:#203748;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;box-shadow:0 4px 12px rgba(27,55,72,.055);font:700 10px/1.2 system-ui,-apple-system,Arial,sans-serif}
+.launcher-folder .launcher-icon{width:40px;height:40px;border-radius:12px;background:#e6f0f2;color:#287f91}
+.launcher-folder .launcher-icon svg{width:23px;height:23px}
+.launcher-folder b{font-size:10px;text-align:center}
+.launcher-folder small{font-size:8px;font-weight:500;color:#718391;text-align:center;line-height:1.2}
+.folder-count{font-size:8px;color:#287f91;font-weight:800}
+.folder-toolbar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:4px 0 8px}
+.folder-toolbar>div{display:flex;flex-direction:column;gap:3px;color:#203748;font-size:13px}
+.folder-toolbar small{font-size:10px;color:#718391;font-weight:500}
+.folder-app-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.folder-app-grid .launcher-app{min-height:88px}
+@media(max-width:360px){.app-launcher,.folder-app-grid{gap:7px;padding-left:10px;padding-right:10px}.launcher-app,.launcher-folder{min-height:86px}.launcher-app .launcher-icon{width:41px;height:41px}}
 </style>
 </head>
 <body>
@@ -403,25 +426,7 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
  <div class="isometric-city" aria-hidden="true"><i class="tower tower-a"></i><i class="tower tower-b"></i><i class="tower tower-c"></i><i class="tower tower-d"></i><i class="tower tower-e"></i></div>
 </div>
 <div class="section-heading">ВСЕ ПРИЛОЖЕНИЯ <span id="appCount">17 разделов</span></div>
-<div class="app-launcher" id="appLauncher">
-<button class="launcher-app" onclick="openApp('estate')"><span class="launcher-icon orange">🏠</span><span class="launcher-label">Недвижимость</span></button>
-<button class="launcher-app" onclick="openApp('market')"><span class="launcher-icon goldbg">🤝</span><span class="launcher-label">Рынок</span></button>
-<button class="launcher-app" onclick="openApp('repair')"><span class="launcher-icon purple">🛠️</span><span class="launcher-label">Ремонт</span></button>
-<button class="launcher-app" onclick="openApp('rent')"><span class="launcher-icon red">🔑</span><span class="launcher-label">Аренда</span></button>
-<button class="launcher-app" onclick="openApp('construction')"><span class="launcher-icon orange">🏗️</span><span class="launcher-label">Стройка</span></button>
-<button class="launcher-app" onclick="openApp('megabuild')"><span class="launcher-icon goldbg">🏙️</span><span class="launcher-label">Мегастройки</span></button>
-<button class="launcher-app" onclick="openApp('auctions')"><span class="launcher-icon blue">🔨</span><span class="launcher-label">Аукционы</span></button>
-<button class="launcher-app" onclick="openApp('luxury')"><span class="launcher-icon purple">💎</span><span class="launcher-label">Элитная</span></button>
-<button class="launcher-app" onclick="openApp('city')"><span class="launcher-icon green">🌆</span><span class="launcher-label">Город</span></button>
-<button class="launcher-app" onclick="openApp('map')"><span class="launcher-icon blue">🗺️</span><span class="launcher-label">Карта районов</span></button>
-<button class="launcher-app" onclick="openApp('work')"><span class="launcher-icon blue">🧰</span><span class="launcher-label">Работа</span></button>
-<button class="launcher-app" onclick="openApp('bank')"><span class="launcher-icon green">🏦</span><span class="launcher-label">Банк</span></button>
-<button class="launcher-app" onclick="openApp('business')"><span class="launcher-icon gray">🏢</span><span class="launcher-label">Бизнес</span></button>
-<button class="launcher-app" onclick="openApp('financeEmpire')"><span class="launcher-icon goldbg">📈</span><span class="launcher-label">Инвестиции</span></button>
-<button class="launcher-app" onclick="openApp('profile')"><span class="launcher-icon goldbg">👤</span><span class="launcher-label">Профиль</span></button>
-<button class="launcher-app" onclick="openApp('daily')"><span class="launcher-icon green">🎯</span><span class="launcher-label">Задания</span></button>
-<button class="launcher-app" onclick="openApp('achievements')"><span class="launcher-icon purple">🏆</span><span class="launcher-label">Достижения</span></button>
-</div>
+<div class="app-launcher" id="appLauncher"></div>
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
 <button onclick="openApp('work')">🧰</button>
@@ -711,29 +716,51 @@ function formatTime(seconds){
 /* НАВИГАЦИЯ */
 
 const appCatalog=[
- ['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],
- ['construction','🏗️','Стройка','orange'],['megabuild','🏙️','Мегастройки','goldbg'],['auctions','🔨','Аукционы','blue'],['luxury','💎','Элитная','purple'],
- ['city','🌆','Город','green'],['map','🗺️','Карта районов','blue'],['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],
- ['business','🏢','Бизнес','gray'],['financeEmpire','📈','Инвестиции','goldbg'],['profile','👤','Профиль','goldbg'],['daily','🎯','Задания','green'],['achievements','🏆','Достижения','purple']
+ ['estate','Недвижимость','home'],['market','Рынок','market'],['work','Работа','briefcase'],['business','Бизнес','business'],['bank','Банк','bank'],['profile','Профиль','profile'],
+ ['repair','Ремонт','repair'],['rent','Аренда','key'],['construction','Стройка','crane'],['megabuild','Мегастройки','tower'],['auctions','Аукционы','auction'],['luxury','Элитная недвижимость','diamond'],['city','Развитие города','city'],['map','Карта районов','map'],['financeEmpire','Инвестиции','chart'],['daily','Задания','tasks'],['achievements','Достижения','trophy']
 ];
+const appFolders=[
+ {id:'propertyTools',title:'Недвижимость',subtitle:'Ремонт, аренда и строительство',icon:'building',apps:['repair','rent','construction','megabuild','luxury']},
+ {id:'cityTools',title:'Рынок и город',subtitle:'Аукционы, развитие и районы',icon:'city',apps:['auctions','city','map']},
+ {id:'progressTools',title:'Финансы и прогресс',subtitle:'Инвестиции, задания и награды',icon:'chart',apps:['financeEmpire','daily','achievements']}
+];
+function appIcon(name){
+ const p={
+ home:'<path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5M9 20v-6h6v6"/>',
+ market:'<path d="M4 8h16l-1.5 12h-13L4 8ZM8 8a4 4 0 0 1 8 0M8 13h8"/>',
+ briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>',
+ business:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-3h4v3"/>',
+ bank:'<path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/>',
+ profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/>',
+ repair:'<path d="m14 6 4-3 3 3-3 4-3-1-7 7-3-3 7-7-1-3ZM4 17l3 3"/>',
+ key:'<circle cx="8" cy="10" r="4"/><path d="m11 13 8 8m-3-3 2-2m-5-1 2-2"/>',
+ crane:'<path d="M4 21V4h2v17M3 7h14M8 4l9 3M17 7v7m0 0h3v3h-3zM2 21h20"/>',
+ tower:'<path d="M7 21V4h10v17M5 21h14M10 7h1m3 0h1m-5 4h1m3 0h1m-5 4h1m3 0h1M11 21v-4h2v4"/>',
+ auction:'<path d="m5 7 4-4 4 4-4 4-4-4Zm6 6 4-4 4 4-4 4-4-4ZM3 20h18"/>',
+ diamond:'<path d="M3 8 7 4h10l4 4-9 12L3 8ZM3 8h18M7 4l5 16 5-16"/>',
+ city:'<path d="M3 21V9l6-3v15M9 21V3l7 3v15M16 21v-9l5-2v11M6 12h.1M6 16h.1m6-8h.1m3 0h.1m-3 4h.1m3 0h.1"/>',
+ map:'<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6ZM9 3v15m6-12v15"/>',
+ chart:'<path d="M4 20V4m0 16h17M8 16l4-5 3 2 5-7M16 6h4v4"/>',
+ tasks:'<rect x="5" y="4" width="15" height="17" rx="2"/><path d="M9 4V2h7v2M8 10h8m-8 4h8m-8 4h5"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-6-3h4"/>',
+ building:'<path d="M4 20V7l8-4 8 4v13M2 20h20M8 10h2m4 0h2m-8 4h2m4 0h2m-5 6v-4h2v4"/>'
+ };
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||p.building)+'</svg>';
+}
+function appButton(a){return '<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon">'+appIcon(a[2])+'</span><span class="launcher-label">'+a[1]+'</span></button>';}
 function renderAllApps(){
- const root=document.getElementById('appLauncher');
- if(!root)return;
- const count=document.getElementById('appCount');
- if(count)count.textContent=appCatalog.length+' разделов';
- root.innerHTML=appCatalog.map(a=>'<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon '+a[3]+'">'+a[1]+'</span><span class="launcher-label">'+a[2]+'</span></button>').join('');
+ const root=document.getElementById('appLauncher');if(!root)return;
+ const count=document.getElementById('appCount');if(count)count.textContent='6 основных · 3 папки';
+ const main=['estate','market','work','business','bank','profile'];
+ const folders=appFolders.map(f=>'<button class="launcher-folder" onclick="openFolder(\''+f.id+'\')"><span class="launcher-icon folder-symbol">'+appIcon(f.icon)+'</span><b>'+f.title+'</b><small>'+f.subtitle+'</small><span class="folder-count">'+f.apps.length+' разделов</span></button>').join('');
+ root.innerHTML=main.map(id=>appButton(appCatalog.find(x=>x[0]===id))).join('')+folders;
 }
-renderAllApps();
 function openFolder(id){
- const folder=appFolders[id];if(!folder)return;
- document.getElementById('folderGrid').style.display='none';
- document.getElementById('folderView').style.display='block';
- document.getElementById('folderTitle').textContent=folder.title;
- document.getElementById('folderApps').innerHTML=folder.apps.map(a=>'<button class="folder-app" onclick="openApp(\''+a[0]+'\')"><span class="ico '+a[3]+'">'+a[1]+'</span><span>'+a[2]+'</span></button>').join('');
-}
-function closeFolder(){
- document.getElementById('folderView').style.display='none';
- document.getElementById('folderGrid').style.display='grid';
+ const f=appFolders.find(x=>x.id===id);if(!f)return;
+ const root=document.getElementById('appLauncher');if(!root)return;
+ const apps=f.apps.map(id=>appButton(appCatalog.find(x=>x[0]===id))).join('');
+ root.innerHTML='<div class="folder-toolbar"><button class="folder-back" onclick="renderAllApps()">‹ Главная</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div></div><div class="folder-app-grid">'+apps+'</div>';
+ const h=document.querySelector('.section-heading');if(h)h.firstChild.textContent=f.title.toUpperCase()+' ';
 }
 function home(){
  currentApp='home';
