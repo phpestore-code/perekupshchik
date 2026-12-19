@@ -134,6 +134,58 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 .profile-achievement{min-width:0;padding:13px!important;border-radius:15px!important;background:#1a2a3e!important}.profile-achievement b{font-size:13px!important;line-height:1.3;overflow-wrap:anywhere}
 @media(max-width:360px){.app-launcher{gap:17px 3px!important;padding-left:8px!important;padding-right:8px!important}.launcher-icon,.launcher-folder .folder-preview{width:56px!important;height:56px!important;min-width:56px;min-height:56px}.launcher-icon svg{width:27px!important;height:27px!important}.launcher-label{font-size:10px!important}.folder-app-grid{gap:16px 3px!important}}
 
+
+/* Phone launcher: one viewport, no vertical home-page scrolling */
+html,body{height:100%;min-height:100%;overflow:hidden!important;overscroll-behavior:none}
+body{height:100dvh;min-height:100dvh;padding:0!important;overflow:hidden!important}
+#home{width:100%;max-width:520px;height:100dvh;min-height:0;box-sizing:border-box;margin:0 auto;padding:env(safe-area-inset-top) 0 calc(94px + env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;overflow:hidden;gap:0}
+#home .status{flex:0 0 26px;height:26px;box-sizing:border-box;padding:5px 22px 0;font-size:12px}
+#home header{flex:0 0 auto;padding:7px 22px 10px}
+#home header small{font-size:10px;letter-spacing:1.1px}
+#home header h1{font-size:clamp(20px,5.2vw,25px);line-height:1.1;margin:4px 0 0}
+#home header .muted{display:none}
+#home .wallet{flex:0 0 auto;margin:5px 14px 9px;padding:12px 16px;border-radius:20px}
+#home .wallet .balance{font-size:clamp(25px,6.4vw,31px);margin:3px 0}
+#home .wallet .muted{display:inline-block;margin:2px 12px 0 0;font-size:11px}
+#home .home-stats{flex:0 0 auto;margin:0 14px 9px;gap:7px}
+#home .home-stat{padding:8px 5px;border-radius:14px}
+#home .home-stat b{font-size:14px}
+#home .home-stat span{font-size:10px}
+#home .city-showcase{display:none}
+#home .section-heading{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 19px 2px!important;font-size:10px;line-height:1.3}
+#home .section-heading #appCount{font-size:9px;white-space:nowrap}
+#home .app-launcher{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;justify-items:center;align-items:center;gap:5px!important;padding:9px 13px 10px!important;overflow:hidden}
+#home .launcher-app,#home .launcher-folder{width:100%;height:100%;min-height:0!important;max-height:112px;padding:3px 1px!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+#home .launcher-icon{width:clamp(48px,14vw,62px)!important;height:clamp(48px,14vw,62px)!important;min-width:0;min-height:0;border-radius:17px!important;display:grid;place-items:center;box-shadow:0 5px 13px #0005,inset 0 1px #ffffff38!important}
+#home .launcher-icon svg{width:58%;height:58%;display:block;pointer-events:none}
+#home .launcher-label{width:100%;min-height:24px;font-size:10px!important;line-height:1.15!important;font-weight:650;text-align:center;white-space:normal;overflow-wrap:anywhere;color:#f5f6f9!important}
+#home .launcher-folder .folder-preview{width:clamp(48px,14vw,62px);height:clamp(48px,14vw,62px);box-sizing:border-box;padding:6px;border-radius:17px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;background:linear-gradient(145deg,#8a929c,#59616d);box-shadow:0 5px 13px #0005,inset 0 1px #ffffff55}
+#home .folder-mini-icon{display:grid;place-items:center;border-radius:4px;background:linear-gradient(145deg,#384e69,#1a293d);color:#f0d99c;overflow:hidden}
+#home .folder-mini-icon svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:2}
+#home .app-launcher.folder-open{position:fixed!important;z-index:20001!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;min-height:0!important;box-sizing:border-box;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px 18px calc(100px + env(safe-area-inset-bottom))!important;background:#07101def!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:auto!important}
+#home .folder-view{width:min(100%,390px);max-height:75dvh;overflow-y:auto;box-sizing:border-box;padding:15px 12px 18px;border:1px solid #718198;border-radius:28px;background:linear-gradient(145deg,#26374df5,#17263af7);box-shadow:0 20px 55px #0009}
+#home .folder-toolbar{display:flex;align-items:center;gap:12px;padding:2px 3px 17px}
+#home .folder-toolbar>div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:#f5f6fa;font-size:16px}
+#home .folder-toolbar small{font-size:11px;color:#aab8ca}
+#home .folder-back{width:40px;height:40px;padding:0!important;border:1px solid #63758c!important;border-radius:50%!important;background:#344a64!important;color:#fff!important;font-size:24px!important}
+#home .folder-total{color:#b7c3d3;font-size:11px}
+#home .folder-app-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-auto-rows:90px;align-items:center;justify-items:center;gap:9px 4px;padding:2px!important}
+#home .folder-app-grid .launcher-app{height:90px;max-height:none;min-height:0!important}
+#home .folder-app-grid .launcher-icon{width:56px!important;height:56px!important}
+#home .folder-app-grid .launcher-label{font-size:10px!important}
+#screen{position:fixed;inset:0;z-index:5;width:100%;max-width:760px;height:100dvh;min-height:0;box-sizing:border-box;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% -12%,#263b56 0%,#142238 35%,#0b1422 75%)}
+#screen>.back{position:sticky;top:0;z-index:3}
+.dock{z-index:20010!important;bottom:calc(7px + env(safe-area-inset-bottom))!important}
+.profile-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin:22px 2px 11px!important;min-height:20px;line-height:1.35!important}
+.profile-section-title>span:first-child{flex:1 1 auto;min-width:0}
+.profile-section-title>span:last-child{flex:0 0 auto;white-space:nowrap}
+.profile-empire{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.profile-empire>div{min-width:0;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:5px!important;padding:13px!important;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#20334b,#17263a)}
+.profile-empire strong{display:flex;align-items:center;gap:6px;font-size:16px;overflow-wrap:anywhere}
+.profile-empire small{font-size:11px;color:var(--muted)}
+@media(max-height:700px){#home header{padding-top:3px;padding-bottom:5px}#home .wallet{padding:8px 13px;margin-bottom:6px}#home .home-stats{margin-bottom:5px}#home .app-launcher{gap:2px!important;padding-top:4px!important;padding-bottom:4px!important}#home .launcher-icon{width:48px!important;height:48px!important}#home .launcher-label{font-size:9px!important;min-height:20px}}
+@media(max-width:360px){#home .app-launcher{padding-left:8px!important;padding-right:8px!important;gap:2px!important}#home .launcher-icon,#home .launcher-folder .folder-preview{width:50px!important;height:50px!important}#home .launcher-label{font-size:9px!important}}
+
 </style>
 </head>
 <body>
@@ -157,7 +209,7 @@ input::placeholder,textarea::placeholder{color:#8797aa}
  <div class="isometric-city" aria-hidden="true"><i class="tower tower-a"></i><i class="tower tower-b"></i><i class="tower tower-c"></i><i class="tower tower-d"></i><i class="tower tower-e"></i></div>
 </div>
 <div class="section-heading">ОСНОВНЫЕ ПРИЛОЖЕНИЯ <span id="appCount">6 основных · 3 папки</span></div>
-<div class="app-launcher" id="appLauncher"><button class="launcher-app" data-app="estate" onclick="openApp('estate')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5M9 20v-6h6v6"/></svg></span><span class="launcher-label">Недвижимость</span></button><button class="launcher-app" data-app="market" onclick="openApp('market')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13L4 8ZM8 8a4 4 0 0 1 8 0M8 13h8"/></svg></span><span class="launcher-label">Рынок</span></button><button class="launcher-app" data-app="work" onclick="openApp('work')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/></svg></span><span class="launcher-label">Работа</span></button><button class="launcher-app" data-app="business" onclick="openApp('business')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2"/></svg></span><span class="launcher-label">Бизнес</span></button><button class="launcher-app" data-app="bank" onclick="openApp('bank')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/></svg></span><span class="launcher-label">Банк</span></button><button class="launcher-app" data-app="profile" onclick="openApp('profile')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg></span><span class="launcher-label">Профиль</span></button><button class="launcher-folder" data-folder="propertyTools" onclick="openFolder('propertyTools')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V7l8-4 8 4v13M2 20h20M8 10h2m4 0h2m-8 4h2m4 0h2"/></svg></span><b>Недвижимость</b><small>Ремонт, аренда, стройка</small><span class="folder-count">5 разделов</span></button><button class="launcher-folder" data-folder="cityTools" onclick="openFolder('cityTools')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V9l6-3v15M9 21V3l7 3v15M16 21v-9l5-2v11"/></svg></span><b>Рынок и город</b><small>Аукционы и районы</small><span class="folder-count">3 раздела</span></button><button class="launcher-folder" data-folder="progressTools" onclick="openFolder('progressTools')"><span class="launcher-icon"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4m0 16h17M8 16l4-5 3 2 5-7"/></svg></span><b>Финансы и прогресс</b><small>Инвестиции и награды</small><span class="folder-count">3 раздела</span></button></div>
+<div class="app-launcher" id="appLauncher" aria-label="Приложения"></div>
 
 </div>
 
@@ -493,6 +545,7 @@ function folderButton(f){
 }
 function renderAllApps(){
  const root=document.getElementById('appLauncher');
+ bindLauncherEvents();
  if(root){
   root.classList.remove('folder-open');
   root.innerHTML=appCatalog.slice(0,6).map(appButton).join('')+appFolders.map(folderButton).join('');
@@ -504,12 +557,25 @@ function renderAllApps(){
 }
 function openFolder(id){
  const f=appFolders.find(x=>x.id===id);
- if(!f)return;
  const root=document.getElementById('appLauncher');
- if(!root)return;
+ if(!f||!root)return;
  const apps=f.apps.map(appId=>appButton(appCatalog.find(x=>x[0]===appId))).join('');
  root.classList.add('folder-open');
- root.innerHTML='<div class="folder-view"><div class="folder-toolbar"><button type="button" class="folder-back" data-home-launcher aria-label="Закрыть папку">‹</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div><span class="folder-total">'+f.apps.length+'</span></div><div class="folder-app-grid">'+apps+'</div></div>';
+ root.innerHTML='<section class="folder-view" role="dialog" aria-modal="true" aria-label="'+f.title+'"><div class="folder-toolbar"><button type="button" class="folder-back" data-home-launcher aria-label="Закрыть папку">‹</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div><span class="folder-total">'+f.apps.length+'</span></div><div class="folder-app-grid">'+apps+'</div></section>';
+}
+function closeFolder(){renderAllApps();}
+function bindLauncherEvents(){
+ const root=document.getElementById('appLauncher');
+ if(!root||root.dataset.eventsBound==='1')return;
+ root.dataset.eventsBound='1';
+ root.addEventListener('click',function(event){
+  const close=event.target.closest('[data-home-launcher]');
+  if(close){event.preventDefault();event.stopPropagation();closeFolder();return;}
+  const app=event.target.closest('[data-app]');
+  if(app){event.preventDefault();event.stopPropagation();openApp(app.getAttribute('data-app'));return;}
+  const folder=event.target.closest('[data-folder]');
+  if(folder){event.preventDefault();event.stopPropagation();openFolder(folder.getAttribute('data-folder'));}
+ });
 }
 function home(){
  currentApp='home';
