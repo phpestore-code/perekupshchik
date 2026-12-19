@@ -1165,13 +1165,13 @@ const LUXURY_ASSETS=[
 function initEmpire(){
  game.empire={megaProjects:[],auctions:[],lands:[],luxury:[],loans:[],bonds:[],lastAuction:0,...(game.empire||{})};
  for(const k of ['megaProjects','auctions','lands','luxury','loans','bonds'])if(!Array.isArray(game.empire[k]))game.empire[k]=[];
- if(!game.empire.auctions.length)refreshAuctions(false);
+ if(!game.empire.auctions.length)refreshAuctions(false,false);
 }
-function refreshAuctions(force=true){
+function refreshAuctions(force=true,persist=true){
  const now=Date.now();if(!force&&game.empire.lastAuction)return;
  const pool=[['Коммерческое помещение', '🏪',185000,245000],['Дом под реконструкцию','🏚️',260000,360000],['Апартаменты в центре','🏙️',390000,520000],['Офисный этаж','🏢',520000,710000],['Доходный дом','🏘️',720000,960000]];
  game.empire.auctions=pool.sort(()=>Math.random()-.5).slice(0,3).map((x,i)=>({id:'auc'+now+i,name:x[0],icon:x[1],price:x[2],value:x[3],endsAt:now+60*60000}));
- game.empire.lastAuction=now;save();
+ game.empire.lastAuction=now;if(persist)save();
 }
 function buyAuction(id){
  const a=game.empire.auctions.find(x=>x.id===id);if(!a)return;
@@ -1878,6 +1878,7 @@ if(activeJob){
 }
 
 tick();
+save();
 
 setInterval(()=>{
  tick();
