@@ -428,7 +428,7 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 #appLauncher .launcher-icon,#appLauncher .launcher-icon svg,#appLauncher .launcher-label{pointer-events:none}
 .folder-toolbar,.folder-app-grid{position:relative;z-index:10001;pointer-events:auto}
 .folder-toolbar button,.folder-app-grid button{pointer-events:auto!important;touch-action:manipulation}
-</style>
+.citylife-skyline{min-height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;padding:12px 6px 0;background:linear-gradient(180deg,#19344b,#102238);border-radius:14px;overflow:hidden}.citylife-tower{flex:1;max-width:76px;min-height:75px;border-radius:7px 7px 2px 2px;background:linear-gradient(120deg,#d9bd7a,#8e7547);padding:8px 4px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset -7px 0 #0002;color:#1b2c3d;font-size:8px;text-align:center}.citylife-tower span{height:48px;background:repeating-linear-gradient(0deg,transparent 0 8px,#f6e5ad 8px 11px),repeating-linear-gradient(90deg,transparent 0 10px,#f6e5ad 10px 12px)}.citylife-tower.tower-1{min-height:110px;background:linear-gradient(120deg,#83aeb1,#456c76)}.citylife-tower.tower-2{min-height:88px;background:linear-gradient(120deg,#b6c5d0,#61798d)}.citylife-tower.tower-3{min-height:125px;background:linear-gradient(120deg,#d8c18c,#9a793e)}.citylife-tower.tower-4{min-height:96px;background:linear-gradient(120deg,#8eb2a0,#477565)}</style>
 </head>
 <body>
 
@@ -517,6 +517,7 @@ game.districts={unlocked:['outskirts'],...(game.districts||{})};
 game.districts.unlocked=Array.isArray(game.districts.unlocked)?game.districts.unlocked:['outskirts'];
 if(!game.districts.unlocked.includes('outskirts'))game.districts.unlocked.unshift('outskirts');
 game.properties.forEach(p=>{if(!p.district)p.district='outskirts';});
+game.cityLife={marketIndex:100,lastMarketUpdate:Date.now(),marketTrend:0,vipClaims:[],upkeepEnabled:false,lastUpkeepDate:'',managers:0,director:false,...(game.cityLife||{})};game.cityLife.vipClaims=Array.isArray(game.cityLife.vipClaims)?game.cityLife.vipClaims:[];
 
 let activeJob=game.work.activeJob;
 let currentApp='home';
@@ -742,11 +743,11 @@ function formatTime(seconds){
 
 const appCatalog=[
  ['estate','Недвижимость','home'],['market','Рынок','market'],['work','Работа','briefcase'],['business','Бизнес','business'],['bank','Банк','bank'],['profile','Профиль','profile'],
- ['repair','Ремонт','repair'],['rent','Аренда','key'],['construction','Стройка','crane'],['megabuild','Мегастройки','tower'],['auctions','Аукционы','auction'],['luxury','Элитная недвижимость','diamond'],['city','Развитие города','city'],['map','Карта районов','map'],['financeEmpire','Инвестиции','chart'],['daily','Задания','tasks'],['achievements','Достижения','trophy']
+ ['repair','Ремонт','repair'],['rent','Аренда','key'],['construction','Стройка','crane'],['megabuild','Мегастройки','tower'],['auctions','Аукционы','auction'],['luxury','Элитная недвижимость','diamond'],['city','Развитие города','city'],['map','Карта районов','map'],['financeEmpire','Инвестиции','chart'],['citylife','Империя 2.0','city'],['daily','Задания','tasks'],['achievements','Достижения','trophy']
 ];
 const appFolders=[
  {id:'propertyTools',title:'Недвижимость',subtitle:'Ремонт, аренда и строительство',icon:'building',apps:['repair','rent','construction','megabuild','luxury']},
- {id:'cityTools',title:'Рынок и город',subtitle:'Аукционы, развитие и районы',icon:'city',apps:['auctions','city','map']},
+ {id:'cityTools',title:'Рынок и город',subtitle:'Аукционы, развитие и районы',icon:'city',apps:['auctions','city','map','citylife']},
  {id:'progressTools',title:'Финансы и прогресс',subtitle:'Инвестиции, задания и награды',icon:'chart',apps:['financeEmpire','daily','achievements']}
 ];
 function appIcon(name){
@@ -963,7 +964,7 @@ function businessProfitPerEmployee(){
 function pendingBusinessProfit(){
  if(!game.business.opened || game.business.employees<=0)return 0;
  const elapsed=Math.max(0,Date.now()-game.business.lastBusinessAt);
- return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee()*(1+0.2*(game.business.branches||0));
+ return Math.floor(elapsed/60000)*game.business.employees*businessProfitPerEmployee()*(1+0.2*(game.business.branches||0))*(1+0.1*(game.cityLife?.managers||0)+(game.cityLife?.director?0.2:0));
 }
 
 function openBusiness(){
@@ -1232,7 +1233,18 @@ function renderEmpirePage(id){
  return false;
 }
 
+
+function updateCityMarket(){const c=game.cityLife,now=Date.now();if(now-c.lastMarketUpdate<21600000)return;const steps=Math.min(4,Math.floor((now-c.lastMarketUpdate)/21600000));for(let i=0;i<steps;i++){c.marketTrend=Math.round((Math.random()*8-4)*10)/10;c.marketIndex=Math.max(75,Math.min(140,Number(c.marketIndex||100)+c.marketTrend));}c.lastMarketUpdate=now;save();}
+function cityVipTasks(){return [{id:'vip_asset',title:'Портфель инвестора',desc:'Владеть минимум 3 объектами',done:game.properties.length>=3,reward:12000},{id:'vip_team',title:'Сильная команда',desc:'Нанять минимум 3 сотрудников',done:(game.business.employees||0)>=3,reward:18000},{id:'vip_city',title:'Городской девелопер',desc:'Приобрести 2 городские территории',done:game.empire.lands.length>=2,reward:25000}];}
+function claimVipTask(id){const t=cityVipTasks().find(x=>x.id===id);if(!t||!t.done||game.cityLife.vipClaims.includes(id))return;game.cityLife.vipClaims.push(id);game.bank+=t.reward;recordActivity('income',t.reward);log('VIP-контракт «'+t.title+'»: +'+fmt(t.reward));save();renderPage('citylife');}
+function hireCityManager(){if(!game.business.opened){alert('Сначала открой собственную компанию.');return;}if(game.cityLife.managers>=3){alert('Уже наняты все управляющие.');return;}const cost=25000*(game.cityLife.managers+1);if(!spend(cost))return;game.cityLife.managers++;log('Нанят управляющий: +10% к прибыли компании.');save();renderPage('citylife');}
+function hireCityDirector(){if(!game.business.opened){alert('Сначала открой собственную компанию.');return;}if(game.cityLife.director){alert('Директор уже нанят.');return;}if(!spend(100000))return;game.cityLife.director=true;log('Нанят директор: +20% к прибыли компании.');save();renderPage('citylife');}
+function togglePropertyUpkeep(){game.cityLife.upkeepEnabled=!game.cityLife.upkeepEnabled;log('Обслуживание арендных объектов '+(game.cityLife.upkeepEnabled?'включено':'выключено')+'.');save();renderPage('citylife');}
+function processCityLife(){updateCityMarket();const c=game.cityLife,key=todayKey();if(c.upkeepEnabled&&c.lastUpkeepDate!==key){const cost=game.properties.filter(p=>p.rented).reduce((n,p)=>n+Math.max(1,Math.floor((Number(p.value)||0)*0.0005)),0);c.lastUpkeepDate=key;if(cost>0&&game.bank>=cost){game.bank-=cost;log('Ежедневное обслуживание: −'+fmt(cost));}else if(cost>0)log('Недостаточно средств на обслуживание: '+fmt(cost));save();}}
+function renderCityLifePage(){const c=document.getElementById('content'),e=game.cityLife;updateCityMarket();const idx=Number(e.marketIndex||100),delta=Number(e.marketTrend||0),tasks=cityVipTasks(),props=game.properties.slice(0,12),value=game.properties.reduce((n,p)=>n+(Number(p.value)||0),0);c.innerHTML='<small class="gold">ОБНОВЛЕНИЕ 2.0</small><h1>Империя недвижимости</h1><div class="panel"><h3>Индекс рынка города</h3><div style="font-size:34px;font-weight:800;color:#d9b66d">'+idx.toFixed(1)+' пунктов</div><p class="'+(delta>=0?'good':'muted')+'">'+(delta>=0?'▲ +':'▼ ')+delta.toFixed(1)+' · обновление каждые 6 часов</p><p class="muted">Динамика городской экономики и спроса на недвижимость.</p></div><div class="panel"><h3>Городская панорама</h3><div class="citylife-skyline">'+(props.length?props.map((p,i)=>'<div class="citylife-tower tower-'+(i%5)+'"><span></span><b>'+String(p.name||'Объект').slice(0,16)+'</b></div>').join(''):'<p class="muted">Купи первый объект, чтобы начать строить свой город.</p>')+'</div><p>Объектов: <b>'+game.properties.length+'</b> · Оценка портфеля: <b>'+fmt(value)+'</b></p><p class="muted">Территорий: '+game.empire.lands.length+' · Мегапроектов: '+game.empire.megaProjects.length+'</p></div><div class="panel"><h3>VIP-контракты</h3><p class="muted">Выполняй цели и получай крупные выплаты.</p>'+tasks.map(t=>'<div class="item"><div><b>'+t.title+'</b><p class="muted">'+t.desc+'</p><small class="'+(t.done?'good':'muted')+'">'+(t.done?'Выполнено':'В процессе')+' · '+fmt(t.reward)+'</small></div><button class="action" '+(!t.done||e.vipClaims.includes(t.id)?'disabled':'')+' onclick="claimVipTask(\''+t.id+'\')">'+(e.vipClaims.includes(t.id)?'Получено':'Забрать')+'</button></div>').join('')+'</div><div class="panel"><h3>Управление компанией</h3><p>Управляющие: <b>'+e.managers+'/3</b> · Директор: <b>'+(e.director?'нанят':'нет')+'</b></p><p class="muted">Каждый управляющий увеличивает прибыль на 10%, директор — на 20%.</p><button class="action" '+(e.managers>=3||!game.business.opened?'disabled':'')+' onclick="hireCityManager()">Нанять управляющего · '+fmt(25000*(e.managers+1))+'</button><button class="action" '+(e.director||!game.business.opened?'disabled':'')+' onclick="hireCityDirector()">Нанять директора · 100 000 ₽</button><p class="muted">'+(!game.business.opened?'Сначала открой компанию в разделе «Бизнес».':'Бонусы начисляются к пассивной прибыли.')+'</p></div><div class="panel"><h3>Обслуживание недвижимости</h3><p class="muted">0,05% стоимости сдаваемых объектов в день. Отключено по умолчанию.</p><p>Статус: <b>'+(e.upkeepEnabled?'включено':'выключено')+'</b></p><button class="action" onclick="togglePropertyUpkeep()">'+(e.upkeepEnabled?'Отключить':'Включить')+' обслуживание</button></div>';}
+
 function renderExpansionPage(id){const c=document.getElementById('content');if(renderEmpirePage(id))return true;
+if(id==='citylife'){renderCityLifePage();return true;}
 if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+BUILDING_PLANS[p.type].icon+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
 if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные задания</h1><div class="panel"><h3>🎁 Событие дня</h3><p class="muted">Получай ежедневный денежный сюрприз.</p><button class="action" '+(game.daily.eventUsed?'disabled':'')+' onclick="triggerCityEvent()">'+(game.daily.eventUsed?'Уже получено':'Получить бонус')+'</button></div>'+DAILY_QUESTS.map(q=>{const v=game.daily.stats[q.id]||0,done=v>=q.target,claimed=game.daily.claimed.includes(q.id);return '<div class="panel"><h3>'+q.title+'</h3><p class="muted">'+q.desc+'</p><div class="progress"><span style="width:'+Math.min(100,v/q.target*100)+'%"></span></div><p>'+Math.min(v,q.target)+' / '+q.target+' · Награда '+fmt(q.reward)+'</p><button class="action" '+(!done||claimed?'disabled':'')+' onclick="claimDailyQuest(\''+q.id+'\')">'+(claimed?'Получено':done?'Забрать награду':'Выполняй задание')+'</button></div>';}).join('');return true;}
 if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?'🏆 ':'🔒 ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
@@ -1699,6 +1711,7 @@ function cancelOrder(){
 function tick(){
  updateEnergy();
  processEmpireMaturities();
+ processCityLife();
 
  if(activeJob){
   const left=orderTimeLeft();
