@@ -407,6 +407,13 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 /* Ensure launcher is visible on first WebView paint */
 #appLauncher{display:grid!important;visibility:visible!important;min-height:110px}
 .dock button svg{width:24px;height:24px;display:block;margin:0 auto 2px}
+
+/* Keep the home launcher and bottom shortcuts above decorative layers */
+#appLauncher{position:relative;z-index:5;display:grid!important;visibility:visible!important;pointer-events:auto!important;min-height:120px}
+#appLauncher button{position:relative;z-index:6;pointer-events:auto!important}
+.dock{z-index:1000;pointer-events:auto!important}
+.dock button{position:relative;z-index:1001;pointer-events:auto!important;touch-action:manipulation;color:#e4edf2}
+.dock button svg{pointer-events:none}
 </style>
 </head>
 <body>
@@ -765,6 +772,12 @@ function openFolder(id){
  const apps=f.apps.map(id=>appButton(appCatalog.find(x=>x[0]===id))).join('');
  root.innerHTML='<div class="folder-toolbar"><button class="folder-back" onclick="renderAllApps()">‹ Главная</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div></div><div class="folder-app-grid">'+apps+'</div>';
  const h=document.querySelector('.section-heading');if(h)h.firstChild.textContent=f.title.toUpperCase()+' ';
+}
+// Render launcher as soon as its functions and markup are available.
+if(document.readyState==='loading'){
+ document.addEventListener('DOMContentLoaded',()=>{try{renderAllApps();}catch(e){console.error('Launcher render failed',e);}});
+}else{
+ try{renderAllApps();}catch(e){console.error('Launcher render failed',e);}
 }
 function home(){
  currentApp='home';
