@@ -902,8 +902,9 @@ function collectBusinessProfit(){
 function propertyRentRate(property){
  const rates={room:10,studio:25,flat:45,building_townhouse:100,building_apartment:260,building_tower:780};
  const bonus={room:5,studio:10,flat:15};
- const base=Number(property.customRent)||((rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0));
- return Math.floor(base*districtInfo(property.district).rent);
+ const base=Number(property.customRent||property.rent)||((rates[property.type]||10)+(property.upgraded?(bonus[property.type]||5):0));
+ const cityBonus=(game.empire?.lands||[]).reduce((factor,id)=>factor*(CITY_LANDS.find(x=>x.id===id)?.bonus||1),1);
+ return Math.floor(base*districtInfo(property.district).rent*cityBonus);
 }
 
 function repairProperty(index){
@@ -1036,7 +1037,7 @@ function startMegaBuild(type){
 }
 function collectMegaBuild(id){
  const p=game.empire.megaProjects.find(x=>x.id===id);if(!p||Date.now()<p.endsAt)return;
- const plan=EMPIRE_PLANS[p.type];game.properties.push({id:Date.now(),name:plan.name,icon:plan.icon,value:plan.value,price:plan.cost,rent:plan.rent,rented:false,built:true,renovated:true,district:'center',mega:true});
+ const plan=EMPIRE_PLANS[p.type];game.properties.push({id:Date.now(),name:plan.name,icon:plan.icon,value:plan.value,price:plan.cost,rent:plan.rent,customRent:plan.rent,rented:false,built:true,renovated:true,district:'center',mega:true});
  game.empire.megaProjects=game.empire.megaProjects.filter(x=>x.id!==id);
  log('Завершён мегапроект: '+plan.name);save();renderPage('megabuild');
 }
@@ -1049,7 +1050,7 @@ function buyLuxury(id){
  const a=LUXURY_ASSETS.find(x=>x.id===id);if(!a||game.empire.luxury.includes(id))return;
  if(!spend(a.price))return;
  game.empire.luxury.push(id);
- game.properties.push({id:Date.now(),name:a.name,icon:a.icon,value:a.value,price:a.price,rent:a.rent,rented:false,renovated:true,district:'elite',luxury:true});
+ game.properties.push({id:Date.now(),name:a.name,icon:a.icon,value:a.value,price:a.price,rent:a.rent,customRent:a.rent,rented:false,renovated:true,district:'elite',luxury:true});
  log('Приобретена элитная недвижимость: '+a.name);save();renderPage('luxury');
 }
 function takeEmpireLoan(amount){
