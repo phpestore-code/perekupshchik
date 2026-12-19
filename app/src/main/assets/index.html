@@ -1388,6 +1388,25 @@ function renderPlayerProfile(){
  </div>`;
 }
 
+function transfer(direction){
+ const amount=1000;
+ if(direction==='save'){
+  if(game.bank<amount){alert('На основном счёте недостаточно средств.');return;}
+  game.bank-=amount;
+  game.savings+=amount;
+  log('Перевод в накопления: '+fmt(amount)+'.');
+ }else if(direction==='back'){
+  if(game.savings<amount){alert('На накопительном счёте недостаточно средств.');return;}
+  game.savings-=amount;
+  game.bank+=amount;
+  log('Перевод из накоплений: '+fmt(amount)+'.');
+ }else{
+  return;
+ }
+ save();
+ if(currentApp==='bank')renderPage('bank');
+}
+
 function renderPage(id){
  let c=document.getElementById('content');
  if(id==='profile'){renderPlayerProfile();return;}
