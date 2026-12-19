@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Перекупщик недвижимости 1.5</title>
 <style>
+.ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
+.emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
+
 *{box-sizing:border-box}
 :root{color-scheme:dark;--bg:#0b1422;--bg2:#101d2e;--surface:#162338;--surface2:#1d2d43;--surface3:#243750;--line:#354a63;--ink:#f4f0e7;--text:#d9e1eb;--muted:#a8b5c6;--gold:#d8b66d;--gold2:#f0d99c;--green:#77c6a0;--red:#e18b86;--shadow:0 12px 30px #03091455}
 html{min-height:100%;background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -1037,7 +1040,7 @@ function renderPlayerProfile(){
    <div class="profile-row"><span>Энергия</span><b>${energyLabel()}</b></div>
   </div>
   <div class="profile-section-title"><span>МОИ ПРОФЕССИИ</span><span class="gold">МАСТЕРСТВО</span></div>
-  <div class="profile-panel">${Object.keys(professions).map(id=>'<div class="profile-job"><span>'+professions[id].icon+' '+professions[id].name+'</span><div><b>Ур. '+level(id)+'</b><small>'+xpProgress(id)+' / 100 XP</small></div></div>').join('')}</div>
+  <div class="profile-panel">${Object.keys(professions).map(id=>'<div class="profile-job"><span>'+iconSvg(professions[id].icon)+' '+professions[id].name+'</span><div><b>Ур. '+level(id)+'</b><small>'+xpProgress(id)+' / 100 XP</small></div></div>').join('')}</div>
   <div class="profile-section-title"><span>КОЛЛЕКЦИЯ ДОСТИЖЕНИЙ</span><span class="gold">${unlocked}/${achievements.length}</span></div>
   <div class="profile-panel">
    <div class="profile-achievement-progress"><span style="width:${unlocked/achievements.length*100}%"></span></div>
@@ -1066,6 +1069,24 @@ function transfer(direction){
  if(currentApp==='bank')renderPage('bank');
 }
 
+function iconSvg(symbol){
+ const paths={
+  '🏠':'<path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/>',
+  '🏢':'<path d="M4 21V4l8-2 8 2v17M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-4h4v4"/>',
+  '🏘️':'<path d="m2 12 6-5 6 5v8H2zM12 10l5-4 5 4v10h-8M5 20v-4h4v4"/>',
+  '🌳':'<path d="M12 3 6 11h3l-4 5h5v5h4v-5h5l-4-5h3z"/>',
+  '🌊':'<path d="M3 8c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M3 14c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M3 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/>',
+  '🛏️':'<path d="M3 19V6m0 9h18v4M3 10h6a3 3 0 0 1 3 3v2m0-3h6a3 3 0 0 1 3 3"/>',
+  '👑':'<path d="m3 8 5 4 4-7 4 7 5-4-2 12H5z"/>',
+  '💼':'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>',
+  '🏗️':'<path d="M4 21V5h16v16M2 5h20M8 5V2h8v3M8 9h2m4 0h2M8 13h2m4 0h2M8 17h2m4 0h2"/>',
+  '🏦':'<path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/>',
+  '📈':'<path d="M3 20V4m0 16h18M7 15l4-5 3 3 6-7"/>',
+  '🔧':'<path d="M14 6a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>'
+ };
+ const path=paths[symbol]||'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>';
+ return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+}
 function renderPage(id){
  let c=document.getElementById('content');
  if(id==='profile'){renderPlayerProfile();return;}
@@ -1134,7 +1155,7 @@ function renderPage(id){
  </div>
  ${game.properties.length?game.properties.map((p,i)=>{const costs={room:1500,studio:3500,flat:7000};const increases={room:3000,studio:7000,flat:14000};return `<div class="panel">
   <b>${p.name}</b>
-  <p class="muted">${districtInfo(p.district).icon} ${districtInfo(p.district).name} · Текущая стоимость: ${fmt(p.value)}</p>
+  <p class="muted">${iconSvg(districtInfo(p.district).icon)} ${districtInfo(p.district).name} · Текущая стоимость: ${fmt(p.value)}</p>
   <p class="muted">${p.upgraded?'✓ Объект отремонтирован · повышенная аренда: '+fmt(propertyRentRate(p))+'/мин':'Стоимость ремонта: '+fmt(costs[p.type]||1500)+' · рост стоимости: +'+fmt(increases[p.type]||3000)}</p>
   ${p.upgraded?'<button class="secondary" disabled>Уже улучшен</button>':'<button class="action" onclick="repairProperty('+i+')">Сделать ремонт</button>'}
  </div>`}).join(''):'<div class="panel"><p class="muted">Сначала купи недвижимость, чтобы ремонтировать её.</p></div>'}`,
@@ -1199,7 +1220,7 @@ function renderPage(id){
   <p>Энергия: ${energyLabel()}</p>
   <hr>
   <h3>Профессии</h3>
-  ${Object.keys(professions).map(id=>'<p>'+professions[id].icon+' '+professions[id].name+' — уровень '+level(id)+' · '+(game.work.xp[id]||0)+' XP</p>').join('')}
+  ${Object.keys(professions).map(id=>'<p>'+iconSvg(professions[id].icon)+' '+professions[id].name+' — уровень '+level(id)+' · '+(game.work.xp[id]||0)+' XP</p>').join('')}
  </div>`
  };
 
@@ -1231,7 +1252,7 @@ function renderWork(){
   <div class="job-grid">
    ${Object.keys(professions).map(id=>{
     return `<button class="job-card ${selected===id?'selected':''}" onclick="selectProfession('${id}')">
-     <span class="emoji">${professions[id].icon}</span>
+     <span class="emoji">${iconSvg(professions[id].icon)}</span>
      <b>${professions[id].name}</b>
      <small>Уровень ${level(id)}</small>
      <div class="progress"><span style="width:${xpProgress(id)}%"></span></div>
@@ -1241,7 +1262,7 @@ function renderWork(){
  </div>
 
  <div class="panel">
-  <div class="item"><h3>${p.icon} ${p.name}</h3><span class="gold">Ур. ${level(selected)}</span></div>
+  <div class="item"><h3>${iconSvg(p.icon)} ${p.name}</h3><span class="gold">Ур. ${level(selected)}</span></div>
   <p class="muted">${p.desc}</p>
   <p class="muted">Опыт: ${game.work.xp[selected]||0} XP · До следующего уровня: ${100-xpProgress(selected)} XP</p>
  </div>
