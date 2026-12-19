@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 3.0</title>
+<title>Перекупщик недвижимости 3.1</title>
 <style>
 .ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
 .emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
@@ -360,6 +360,25 @@ button{color:inherit;border:0;background:transparent;padding:0;touch-action:mani
 
 :root{--sky:var(--world)}
 
+
+#screen:not([data-page=phone]) .topbar{top:calc(-8px - env(safe-area-inset-top));margin:calc(-8px - env(safe-area-inset-top)) -15px 0;padding:calc(8px + env(safe-area-inset-top)) 15px 8px;background:#1a2333;pointer-events:auto;border-bottom:1px solid #ffffff15}
+.profile-job+.profile-job,.profile-row+.profile-row{margin-top:12px}
+.profile-row>span{display:flex;align-items:center;gap:8px}
+.profile-row svg{width:20px;flex:none;color:var(--gold2)}
+.profile-job .skill{display:block;width:74px;height:4px;margin-top:5px;border-radius:4px;background:#080f1c;overflow:hidden}
+.skill i,.profile-achievement-progress span{display:block;height:100%;background:linear-gradient(90deg,#d9a64a,#ffe49d)}
+#screen .profile-achievements{gap:12px!important}
+#screen .profile-achievement{justify-content:flex-start;opacity:1;position:relative}
+#screen .profile-achievement.locked b{color:#bec9dc}
+#screen .profile-achievement.earned{background:linear-gradient(140deg,#40362a,#191e2b)!important;border-color:#ffc96980!important}
+.award{display:flex;align-items:center;justify-content:center;flex:none;width:46px;height:46px;border-radius:14px;color:#a6bad6;background:#354258;border:1px solid #ffffff20}
+.award svg{width:28px;height:28px}
+.award.won{background:linear-gradient(145deg,#fff1ad,#e7a537);color:#55330b;box-shadow:0 3px 14px #ffbd4338}
+.mark{position:absolute;right:10px;top:12px;color:#9eb0ca;width:16px}
+.earned .mark{color:#84e4bd}
+.awardLine{display:flex;align-items:center;gap:14px}
+.awardLine p{margin:5px 0}
+@media(max-width:365px){#screen .profile-panel{padding:10px}.profile-row>span,.profile-job>span{font-size:12px}.profile-row b{font-size:12px}.profile-section-title{letter-spacing:0!important}}
 </style>
 </head>
 <body>
@@ -678,8 +697,18 @@ const appCatalog=[
  ['repair','Ремонт','repair'],['rent','Аренда','key'],['construction','Стройка','crane'],['megabuild','Мегастройки','tower'],['auctions','Аукционы','auction'],['luxury','Элитная недвижимость','diamond'],['city','Развитие города','city'],['map','Карта районов','map'],['citymap','3D-город','city'],['financeEmpire','Инвестиции','chart'],['citylife','Империя 2.0','city'],['daily','Задания','tasks'],['achievements','Достижения','trophy']
 ];
 
+function medal(icon,won){
+ return '<div class="award'+(won?' won':'')+'">'+appIcon(icon)+'</div>';
+}
 function appIcon(name){
  const p={
+ check:'<path d="M4 12l5 5L20 6"/>',
+ bolt:'<path d="M14 2 4 14h7l-1 8 10-13h-7z"/>',
+ parcel:'<path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5v4"/>',
+ brick:'<path d="M2 5h20v15H2zM2 10h20M2 15h20M8 5v5m8-5v5m-4 0v5m-4 0v5m8-5v5"/>',
+ truck:'<path d="M3 17H2V5h12v12H8m6-10h4l4 6v4h-2m-6 0h2M14 13h8"/><circle cx="6" cy="17" r="2"/><circle cx="18" cy="17" r="2"/>',
+ taxi:'<path d="M3 18v-6l3-6h12l3 6v6zM3 12h18M10 6V3h4v3M6 15h2m8 0h2M5 18v2m14-2v2"/>',
+
  home:'<path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5M9 20v-6h6v6"/>',
  market:'<path d="M4 8h16l-1.5 12h-13L4 8ZM8 8a4 4 0 0 1 8 0M8 13h8"/>',
  briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/>',
@@ -793,7 +822,7 @@ function phone(){
  <div class="tray glass"><button onclick="openApp('inbox')">${appIcon('news')}События</button><button onclick="openApp('hub')">${appIcon('city')}Все разделы</button><button onclick="openApp('prefs')">${appIcon('star')}Настройки</button></div></div>`)
 }
 function prefs(){
- page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><p class="muted">Живой город · 3.0</p>`)
+ page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><p class="muted">Живой город · 3.1</p>`)
 }
 function inbox(){
  ui.read=Date.now();save();
@@ -1511,7 +1540,7 @@ if(id==='citylife'){renderCityLifePage();return true;}
 if(id==='citymap'){render3DCityMap();return true;}
 if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+iconSvg(d.icon)+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+iconSvg(p.icon)+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+iconSvg(BUILDING_PLANS[p.type].icon)+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
 if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные задания</h1><div class="panel"><h3>'+iconSvg('🎁')+' Событие дня</h3><p class="muted">Получай ежедневный денежный сюрприз.</p><button class="action" '+(game.daily.eventUsed?'disabled':'')+' onclick="triggerCityEvent()">'+(game.daily.eventUsed?'Уже получено':'Получить бонус')+'</button></div>'+DAILY_QUESTS.map(q=>{const v=game.daily.stats[q.id]||0,done=v>=q.target,claimed=game.daily.claimed.includes(q.id);return '<div class="panel"><h3>'+q.title+'</h3><p class="muted">'+q.desc+'</p><div class="progress"><span style="width:'+Math.min(100,v/q.target*100)+'%"></span></div><p>'+Math.min(v,q.target)+' / '+q.target+' · Награда '+fmt(q.reward)+'</p><button class="action" '+(!done||claimed?'disabled':'')+' onclick="claimDailyQuest(\''+q.id+'\')">'+(claimed?'Получено':done?'Забрать награду':'Выполняй задание')+'</button></div>';}).join('');return true;}
-if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?iconSvg('🏆')+' ':iconSvg('🔒')+' ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
+if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1,'key'],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5,'city'],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000,'cash'],['Строитель','Построй первое здание.',game.properties.some(p=>p.built),'crane'],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4,'map'],['Работяга','Выполни 10 заказов.',game.jobs>=10,'tasks'],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5,'users'],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3,'business']];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel awardLine">'+medal(x[3],x[2])+'<div><b>'+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':iconSvg('🔒')+' Не выполнено')+'</span></div></div>').join('');return true;}
 return false;}
 
 
@@ -1526,7 +1555,7 @@ function renderPlayerProfile(){
  const propertyValue=game.properties.reduce((a,p)=>a+Number(p.value||0),0);
  const rentIncome=game.properties.filter(p=>p.rented).reduce((a,p)=>a+propertyRentRate(p),0);
  const employees=game.business.employees||0;
- const achievements=[['Первая инвестиция',game.properties.length>=1],['Пять объектов',game.properties.length>=5],['Первый миллион',capital>=1000000],['Десять заказов',game.jobs>=10],['Своя компания',game.business.opened],['Пять сотрудников',employees>=5],['Первое здание',game.properties.some(p=>p.built)],['Четыре района',game.districts.unlocked.length>=4]];
+ const achievements=[['Первая инвестиция',game.properties.length>=1,'key'],['Пять объектов',game.properties.length>=5,'city'],['Первый миллион',capital>=1000000,'cash'],['Десять заказов',game.jobs>=10,'tasks'],['Своя компания',game.business.opened,'briefcase'],['Пять сотрудников',employees>=5,'users'],['Первое здание',game.properties.some(p=>p.built),'crane'],['Четыре района',game.districts.unlocked.length>=4,'map']];
  const unlocked=achievements.filter(x=>x[1]).length;
  c.innerHTML=`
  <div class="profile-page">
@@ -1556,17 +1585,17 @@ function renderPlayerProfile(){
   </div>
   <div class="profile-section-title"><span>КАРЬЕРА И РЕПУТАЦИЯ</span><span class="gold">XP</span></div>
   <div class="profile-panel">
-   <div class="profile-row"><span>Выполнено заказов</span><b>${game.jobs}</b></div>
-   <div class="profile-row"><span>Престиж портфеля</span><b>${portfolioPrestige().toLocaleString('ru-RU')}</b></div>
-   <div class="profile-row"><span>Открыто районов</span><b>${game.districts.unlocked.length} / ${Object.keys(DISTRICTS).length}</b></div>
-   <div class="profile-row"><span>Энергия</span><b>${energyLabel()}</b></div>
+   <div class="profile-row"><span>${appIcon('tasks')}Выполнено заказов</span><b>${game.jobs}</b></div>
+   <div class="profile-row"><span>${appIcon('diamond')}Престиж портфеля</span><b>${portfolioPrestige().toLocaleString('ru-RU')}</b></div>
+   <div class="profile-row"><span>${appIcon('map')}Открыто районов</span><b>${game.districts.unlocked.length} / ${Object.keys(DISTRICTS).length}</b></div>
+   <div class="profile-row"><span>${appIcon('bolt')}Энергия</span><b>${energyLabel()}</b></div>
   </div>
   <div class="profile-section-title"><span>МОИ ПРОФЕССИИ</span><span class="gold">МАСТЕРСТВО</span></div>
-  <div class="profile-panel">${Object.keys(professions).map(id=>'<div class="profile-job"><span>'+iconSvg(professions[id].icon)+' '+professions[id].name+'</span><div><b>Ур. '+level(id)+'</b><small>'+xpProgress(id)+' / 100 XP</small></div></div>').join('')}</div>
+  <div class="profile-panel">${Object.keys(professions).map(id=>'<div class="profile-job"><span>'+iconSvg(professions[id].icon)+' '+professions[id].name+'</span><div><b>Ур. '+level(id)+'</b><small>'+xpProgress(id)+' / 100 XP</small><span class="skill"><i style="width:'+xpProgress(id)+'%"></i></span></div></div>').join('')}</div>
   <div class="profile-section-title"><span>КОЛЛЕКЦИЯ ДОСТИЖЕНИЙ</span><span class="gold">${unlocked}/${achievements.length}</span></div>
   <div class="profile-panel">
    <div class="profile-achievement-progress"><span style="width:${unlocked/achievements.length*100}%"></span></div>
-   <div class="profile-achievements">${achievements.map(a=>'<div class="profile-achievement '+(a[1]?'earned':'locked')+'"><span>'+(a[1]?iconSvg('🏆'):iconSvg('🔒'))+'</span><b>'+a[0]+'</b></div>').join('')}</div>
+   <div class="profile-achievements">${achievements.map(a=>'<div class="profile-achievement '+(a[1]?'earned':'locked')+'">'+medal(a[2],a[1])+'<div class="mark" aria-label="'+(a[1]?'Получено':'Закрыто')+'">'+appIcon(a[1]?'check':'lock')+'</div><b>'+a[0]+'</b></div>').join('')}</div>
    <button class="secondary" onclick="openApp('achievements')">Все достижения</button>
   </div>
  </div>`;
@@ -1594,7 +1623,7 @@ function transfer(direction){
 function iconSvg(symbol){
  const iconMap={
  '🏠':'home','🏡':'home','🏢':'business','🏘️':'building','🌳':'city','🌊':'map','🛏️':'home','👑':'trophy','💼':'briefcase','🏗️':'crane','🏦':'bank','📈':'chart','🔧':'repair',
- '📦':'business','🧱':'construction','🚚':'briefcase','🚕':'briefcase','⚡':'tasks','🏙️':'city','🏰':'diamond','🏨':'business','🏬':'business','⛵':'map','🏛':'bank','🌇':'city','🌴':'city','🏝':'map','🏪':'business','🏚':'home','💳':'bank','🎁':'gift','🏆':'trophy','🔒':'lock','💵':'bank','💎':'diamond','🔑':'key','👥':'users','🤝':'users','📰':'news','🗺':'map','⏱':'clock','💰':'cash','📋':'news','⭐':'star','🛠️':'repair','🏗':'crane','🧰':'repair','📊':'chart','🪙':'cash'
+ '📦':'parcel','🧱':'brick','🚚':'truck','🚕':'taxi','⚡':'bolt','🏙️':'city','🏰':'diamond','🏨':'business','🏬':'business','⛵':'map','🏛':'bank','🌇':'city','🌴':'city','🏝':'map','🏪':'business','🏚':'home','💳':'bank','🎁':'gift','🏆':'trophy','🔒':'lock','💵':'bank','💎':'diamond','🔑':'key','👥':'users','🤝':'users','📰':'news','🗺':'map','⏱':'clock','💰':'cash','📋':'news','⭐':'star','🛠️':'repair','🏗':'crane','🧰':'repair','📊':'chart','🪙':'cash'
  };
  return '<span class="ui-icon">'+appIcon(iconMap[symbol]||'building')+'</span>';
 }
