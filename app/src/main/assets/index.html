@@ -340,6 +340,27 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 .progress{background:#2b394c}
 .progress span{background:linear-gradient(90deg,#d7b56e,#a77b35)}
 .property-art{background:linear-gradient(135deg,#31445a,#1a293d)}
+
+/* ISOMETRIC EMPIRE — единый экран всех приложений */
+.city-showcase{margin:8px 14px 14px;padding:12px 14px 0;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#182b43,#243b53 58%,#17283d);border:1px solid #40536a;box-shadow:0 8px 22px #172b4322}
+.city-caption{display:flex;justify-content:space-between;align-items:center;color:#e8d39e;font-size:9px;letter-spacing:1px;font-weight:800}
+.city-caption b{font-size:11px;letter-spacing:0;color:#f5f0e4}
+.isometric-city{height:94px;position:relative;margin:0 -4px;overflow:hidden;background:linear-gradient(160deg,transparent 52%,#ffffff08 52%);perspective:220px}
+.isometric-city:before{content:"";position:absolute;left:8%;right:7%;bottom:-38px;height:85px;transform:rotateX(58deg) rotateZ(-8deg);background:repeating-linear-gradient(90deg,#ffffff0b 0 2px,transparent 2px 38px),repeating-linear-gradient(0deg,#ffffff0b 0 2px,transparent 2px 30px);border:1px solid #ffffff12}
+.tower{position:absolute;bottom:15px;width:28px;background:linear-gradient(90deg,#45677c,#8da8ad 48%,#36566e);border:1px solid #a9c1c044;box-shadow:5px 5px 0 #0b172b66;transform:skewY(-7deg)}
+.tower:after{content:"";position:absolute;inset:7px 5px;background:repeating-linear-gradient(0deg,#f3d89a99 0 3px,transparent 3px 9px),repeating-linear-gradient(90deg,transparent 0 7px,#152a3b 7px 9px)}
+.tower-a{height:48px;left:13%}.tower-b{height:69px;left:29%;width:34px;background:linear-gradient(90deg,#987d4c,#d7bd7e 50%,#6c5739)}
+.tower-c{height:39px;left:49%;width:25px}.tower-d{height:58px;left:66%;width:31px;background:linear-gradient(90deg,#426d72,#83a99b 50%,#31545b)}
+.tower-e{height:31px;left:84%;width:23px}
+.app-launcher{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding:4px 14px 22px}
+.launcher-app{min-width:0;min-height:91px;padding:10px 3px 8px;border:1px solid #e0e7eb;border-radius:15px;background:linear-gradient(155deg,#fff,#f5f8fa);color:#203748;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;box-shadow:0 4px 12px rgba(27,55,72,.055);font:700 10px/1.2 system-ui,-apple-system,Arial,sans-serif}
+.launcher-app:active{transform:scale(.96);border-color:#b99a5c}
+.launcher-icon{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:22px;color:white;box-shadow:inset 0 1px #ffffff55,0 3px 8px #132a3b22}
+.launcher-label{text-align:center;overflow-wrap:anywhere}
+.section-heading{display:flex;justify-content:space-between;align-items:center}
+.section-heading span{font-size:9px;color:#8a9aa5;font-weight:600;letter-spacing:0}
+@media(max-width:360px){.app-launcher{gap:7px;padding-left:10px;padding-right:10px}.launcher-app{min-height:84px;font-size:9px}.launcher-icon{width:39px;height:39px}}
+
 </style>
 </head>
 <body>
@@ -358,17 +379,12 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 <div class="muted" id="savingsLabel">Накопления: 0 ₽</div>
 </div>
 <div class="home-stats"><div class="home-stat"><b id="homeCapital">10 000 ₽</b><span>Капитал</span></div><div class="home-stat"><b id="homeObjects">0</b><span>Объекты</span></div><div class="home-stat"><b id="homePrestige">0</b><span>Престиж</span></div></div>
-<div class="section-heading">ПРИЛОЖЕНИЯ</div>
-<div class="folder-grid" id="folderGrid">
- <button class="folder" onclick="openFolder('property')"><span class="folder-preview"><i>🏠</i><i>🤝</i><i>🛠️</i><i>🔑</i></span><b>Недвижимость</b><small>6 приложений</small></button>
- <button class="folder" onclick="openFolder('finance')"><span class="folder-preview"><i>🧰</i><i>🏦</i><i>🏢</i></span><b>Финансы и работа</b><small>3 приложения</small></button>
- <button class="folder" onclick="openFolder('personal')"><span class="folder-preview"><i>👤</i><i>🎯</i><i>🏆</i></span><b>Моё</b><small>3 приложения</small></button>
+<div class="city-showcase">
+ <div class="city-caption"><span>ТВОЙ ГОРОД</span><b>Империя растёт</b></div>
+ <div class="isometric-city" aria-hidden="true"><i class="tower tower-a"></i><i class="tower tower-b"></i><i class="tower tower-c"></i><i class="tower tower-d"></i><i class="tower tower-e"></i></div>
 </div>
-<div class="folder-view" id="folderView" style="display:none">
- <button class="folder-back" onclick="closeFolder()">← Все папки</button>
- <h2 id="folderTitle"></h2>
- <div class="folder-apps" id="folderApps"></div>
-</div>
+<div class="section-heading">ВСЕ ПРИЛОЖЕНИЯ <span>17 разделов</span></div>
+<div class="app-launcher" id="appLauncher"></div>
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
 <button onclick="openApp('work')">🧰</button>
@@ -657,11 +673,17 @@ function formatTime(seconds){
 
 /* НАВИГАЦИЯ */
 
-const appFolders={
- property:{title:'Недвижимость',apps:[['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],['construction','🏗️','Стройка','orange'],['megabuild','🌆','Мегастройка','goldbg'],['auctions','⚖️','Аукционы','blue'],['luxury','💎','Элитная','purple'],['city','🌇','Город','green'],['map','🗺️','Карта','blue']]},
- finance:{title:'Финансы и работа',apps:[['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],['business','🏢','Бизнес','gray'],['financeEmpire','📈','Инвестиции','goldbg']]},
- personal:{title:'Моё',apps:[['profile','👤','Профиль','goldbg'],['daily','🎯','Задания','green'],['achievements','🏆','Достижения','purple']]}
-};
+const appCatalog=[
+ ['estate','🏠','Недвижимость','orange'],['market','🤝','Рынок','goldbg'],['repair','🛠️','Ремонт','purple'],['rent','🔑','Аренда','red'],
+ ['construction','🏗️','Стройка','orange'],['megabuild','🏙️','Мегастройки','goldbg'],['auctions','🔨','Аукционы','blue'],['luxury','💎','Элитная','purple'],
+ ['city','🌆','Город','green'],['map','🗺️','Карта районов','blue'],['work','🧰','Работа','blue'],['bank','🏦','Банк','green'],
+ ['business','🏢','Бизнес','gray'],['financeEmpire','📈','Инвестиции','goldbg'],['profile','👤','Профиль','goldbg'],['daily','🎯','Задания','green'],['achievements','🏆','Достижения','purple']
+];
+function renderAllApps(){
+ const root=document.getElementById('appLauncher');
+ if(!root)return;
+ root.innerHTML=appCatalog.map(a=>'<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon '+a[3]+'">'+a[1]+'</span><span class="launcher-label">'+a[2]+'</span></button>').join('');
+}
 function openFolder(id){
  const folder=appFolders[id];if(!folder)return;
  document.getElementById('folderGrid').style.display='none';
@@ -677,6 +699,7 @@ function home(){
  currentApp='home';
  document.getElementById('screen').style.display='none';
  document.getElementById('home').style.display='block';
+ renderAllApps();
 }
 
 function openApp(id){
@@ -1645,6 +1668,7 @@ window.addEventListener('beforeunload',()=>{
 });
 
 /* ЗАПУСК */
+renderAllApps();
 
 if(!game.market.offers.length)generateMarketOffers();
 if(!game.market.rivalNextAt)game.market.rivalNextAt=Date.now()+RIVAL_INTERVAL;
