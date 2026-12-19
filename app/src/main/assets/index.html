@@ -87,7 +87,9 @@ h2{letter-spacing:-.5px}
 .progress span{background:linear-gradient(90deg,#76cba8,#e3bd70)}
 .good{color:var(--mint)}
 #screenDock{position:fixed;z-index:12;bottom:10px;left:12px;right:12px;display:flex;justify-content:space-around;gap:4px;padding:9px 4px;background:#17232def;border:1px solid #425361;border-radius:22px;box-shadow:0 10px 35px #0009;backdrop-filter:blur(16px)}
-#screenDock button{flex:1;border:0;background:none;color:#dce7e9;font-size:20px;padding:4px 0}
+#screenDock button{flex:1;border:0;background:none;color:#d6b36a;font-size:20px;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+#screenDock button svg{width:23px;height:23px;display:block}
+#screenDock button:active{color:#f4d99b;transform:scale(.96)}
 #screenDock button span{display:block;font-size:9px;color:#aab8c3;margin-top:3px}
 @media(min-width:600px){#home,#screen{max-width:520px;margin:0 auto}.dock,#screenDock{left:calc(50% - 248px);right:calc(50% - 248px)}}
 
@@ -321,8 +323,15 @@ hr{border:0;border-top:1px solid var(--line);margin:13px 0}
 
 
 /* PREMIUM NAVY & GOLD THEME */
-:root{--premium-bg:#0b1220;--premium-card:#141f31;--premium-line:#2b3a50;--premium-gold:#d6b36a;--premium-muted:#9eacbd}
+:root{color-scheme:dark;--bg:#0b1220;--surface:#141f31;--surface2:#1c2a3e;--line:#35465d;--ink:#f4f0e7;--muted:#aab7c7;--premium-bg:#0b1220;--premium-card:#141f31;--premium-line:#2b3a50;--premium-gold:#d6b36a;--premium-muted:#aab7c7}
 body{background:radial-gradient(ellipse at 50% -15%,#26364d 0%,#101a2a 42%,#080e18 100%);color:#f4f0e7}
+#screen,#content{color:#f4f0e7}
+#content h1,#content h2,#content h3,#content h4,.panel h1,.panel h2,.panel h3,.panel h4{color:#f4f0e7}
+#content .panel p,#content .panel li,#content .panel label{color:#d5deea}
+#content .panel .muted,#content .muted{color:#aab7c7}
+#content .panel .gold,#content .gold{color:#e2c47d}
+#content input,#content select,#content textarea{background:#101b2c;color:#f4f0e7;border:1px solid #40536a}
+#content .item b,#content strong{color:#f4f0e7}
 header small,.gold,.section-heading{color:var(--premium-gold)}
 .wallet,.panel,.property-card,.profile-metric,.profile-empire>div,.profile-panel{background:linear-gradient(145deg,#19263a,#111b2b);border:1px solid #35445a;color:#f4f0e7;box-shadow:0 10px 28px #0003}
 .wallet{border-color:#9c7d43;background:linear-gradient(130deg,#28364a,#111a29)}
@@ -473,7 +482,7 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 <div id="screen">
 <button class="back" onclick="home()">‹ Главная</button>
 <div id="content"></div>
-<div id="screenDock"><button onclick="home()">⌂<span>Главная</span></button><button onclick="openApp('bank')">▤<span>Банк</span></button><button onclick="openApp('estate')">⌂<span>Объекты</span></button><button onclick="openApp('market')">⇄<span>Рынок</span></button><button onclick="openApp('profile')">◉<span>Профиль</span></button></div>
+<div id="screenDock"><button type="button" onclick="home()"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-7 9 7M5 10v10h14V10"/></svg><span>Главная</span></button><button type="button" onclick="openApp('bank')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/></svg><span>Банк</span></button><button type="button" onclick="openApp('estate')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5M5.5 10.5V20h13v-9.5M9 20v-6h6v6"/></svg><span>Объекты</span></button><button type="button" onclick="openApp('market')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l-1.5 12h-13L4 8ZM8 8a4 4 0 0 1 8 0M8 13h8"/></svg><span>Рынок</span></button><button type="button" onclick="openApp('profile')"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg><span>Профиль</span></button></div>
 </div>
 
 <script>
