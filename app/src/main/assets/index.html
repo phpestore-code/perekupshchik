@@ -1047,6 +1047,7 @@ function repairProperty(index){
  const increase=increases[property.type]||3000;
  if(!spend(cost))return;
  property.value=Number(property.value||0)+increase;
+ if(Number(property.marketBaseValue))property.marketBaseValue+=increase;
  property.upgraded=true;
  log('Ремонт: '+property.name+' за '+fmt(cost)+'. Стоимость выросла на '+fmt(increase)+'.');
  save();
@@ -1260,7 +1261,7 @@ function processCityLife(){
   c.lastTenantReview=now;
   game.properties.filter(p=>p.rented).forEach(p=>{
    if(!p.tenant)p.tenant={name:'Новый арендатор',quality:1};
-   if(Math.random()<0.12){p.tenant.quality=Math.max(0.9,Math.min(1.15,Math.round((0.95+Math.random()*0.2)*100)/100));}
+   if(Math.random()<0.12){p.tenant.quality=Math.max((c.specialists||[]).some(x=>x.role==='lawyer')?0.98:0.9,Math.min(1.15,Math.round((0.95+Math.random()*0.2)*100)/100));}
   });
   c.tenantEvents.unshift('Проведена ежедневная проверка арендаторов и договоров.');
   c.tenantEvents=c.tenantEvents.slice(0,6);save();
