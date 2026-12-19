@@ -115,6 +115,7 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 .folder-app-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start;justify-items:center;gap:20px 6px;padding:4px 2px 8px!important}
 .folder-app-grid .launcher-app{min-height:0!important}
 .section-heading{margin-top:22px!important;margin-bottom:8px!important}
+.ui-icon{width:21px;height:21px;display:inline-grid;place-items:center;vertical-align:-5px;flex:0 0 21px;color:var(--gold2)}.ui-icon svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.profile-achievement>.ui-icon{width:30px;height:30px;flex-basis:30px;margin:2px 0 8px}
 .profile-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;width:100%;margin:22px 2px 10px!important;font-size:11px!important;line-height:1.35!important}
 .profile-section-title>span:first-child{min-width:0;flex:1 1 auto}
 .profile-section-title>span:last-child{flex:0 0 auto;white-space:nowrap}
@@ -154,7 +155,7 @@ body{height:100dvh;min-height:100dvh;padding:0!important;overflow:hidden!importa
 #home .city-showcase{display:none}
 #home .section-heading{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 19px 2px!important;font-size:10px;line-height:1.3}
 #home .section-heading #appCount{font-size:9px;white-space:nowrap}
-#home .app-launcher{flex:1 1 auto;min-height:0;width:100%;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(3,minmax(0,1fr));align-content:stretch;justify-items:center;align-items:center;gap:5px!important;padding:9px 13px 10px!important;overflow:hidden}
+#home .app-launcher{flex:0 0 auto;min-height:0;width:100%;box-sizing:border-box;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:none!important;grid-auto-rows:108px;align-content:start!important;justify-items:center;align-items:start;gap:5px 4px!important;padding:9px 13px 10px!important;overflow:visible!important}
 #home .launcher-app,#home .launcher-folder{width:100%;height:100%;min-height:0!important;max-height:112px;padding:3px 1px!important;margin:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:5px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
 #home .launcher-icon{width:clamp(48px,14vw,62px)!important;height:clamp(48px,14vw,62px)!important;min-width:0;min-height:0;border-radius:17px!important;display:grid;place-items:center;box-shadow:0 5px 13px #0005,inset 0 1px #ffffff38!important}
 #home .launcher-icon svg{width:58%;height:58%;display:block;pointer-events:none}
@@ -173,7 +174,7 @@ body{height:100dvh;min-height:100dvh;padding:0!important;overflow:hidden!importa
 #home .folder-app-grid .launcher-app{height:90px;max-height:none;min-height:0!important}
 #home .folder-app-grid .launcher-icon{width:56px!important;height:56px!important}
 #home .folder-app-grid .launcher-label{font-size:10px!important}
-#screen{position:fixed;inset:0;z-index:5;width:100%;max-width:760px;height:100dvh;min-height:0;box-sizing:border-box;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(100px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% -12%,#263b56 0%,#142238 35%,#0b1422 75%)}
+#screen{position:fixed;inset:0;z-index:5;width:100%;max-width:760px;height:100dvh;min-height:0;box-sizing:border-box;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 14px calc(140px + env(safe-area-inset-bottom))!important;overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at 50% -12%,#263b56 0%,#142238 35%,#0b1422 75%)}
 #screen>.back{position:sticky;top:0;z-index:3}
 .dock{z-index:20010!important;bottom:calc(7px + env(safe-area-inset-bottom))!important}
 .profile-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;margin:22px 2px 11px!important;min-height:20px;line-height:1.35!important}
@@ -531,6 +532,13 @@ function appIcon(name){
  tasks:'<rect x="5" y="4" width="15" height="17" rx="2"/><path d="M9 4V2h7v2M8 10h8m-8 4h8m-8 4h5"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-6-3h4"/>',
  building:'<path d="M4 20V7l8-4 8 4v13M2 20h20M8 10h2m4 0h2m-8 4h2m4 0h2m-5 6v-4h2v4"/>'
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5M16 5.5a3 3 0 0 1 0 5.8M18 15c2 .7 3 2.3 3 5"/>',
+ lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+ news:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+ gift:'<rect x="3" y="9" width="18" height="12" rx="2"/><path d="M2 9h20v4H2zM12 9v12M12 9H8a2.5 2.5 0 1 1 2.5-2.5V9Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5V9Z"/>',
+ cash:'<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 9h.1M18 16h.1"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/>',
  };
  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||p.building)+'</svg>';
 }
@@ -1166,11 +1174,12 @@ function transfer(direction){
 
 function iconSvg(symbol){
  const iconMap={
- '🏠':'home','🏢':'business','🏘️':'building','🌳':'city','🌊':'map','🛏️':'home','👑':'trophy','💼':'briefcase','🏗️':'crane','🏦':'bank','📈':'chart','🔧':'repair',
- '📦':'business','🧱':'construction','🚚':'briefcase','🚕':'briefcase','⚡':'tasks','🏙️':'city','🏰':'diamond','🏨':'business','🏬':'business','⛵':'map','🏛':'bank','🌇':'city','🌴':'city','🏝':'map','🏪':'business','🏚':'home','💳':'bank','🎁':'tasks','🏆':'trophy','🔒':'profile','💵':'bank','💎':'diamond','🔑':'key','👥':'profile','🤝':'business','📰':'tasks','🗺':'map','⏱':'tasks'
+ '🏠':'home','🏡':'home','🏢':'business','🏘️':'building','🌳':'city','🌊':'map','🛏️':'home','👑':'trophy','💼':'briefcase','🏗️':'crane','🏦':'bank','📈':'chart','🔧':'repair',
+ '📦':'business','🧱':'construction','🚚':'briefcase','🚕':'briefcase','⚡':'tasks','🏙️':'city','🏰':'diamond','🏨':'business','🏬':'business','⛵':'map','🏛':'bank','🌇':'city','🌴':'city','🏝':'map','🏪':'business','🏚':'home','💳':'bank','🎁':'gift','🏆':'trophy','🔒':'lock','💵':'bank','💎':'diamond','🔑':'key','👥':'users','🤝':'users','📰':'news','🗺':'map','⏱':'clock','💰':'cash','📋':'news','⭐':'star','🛠️':'repair','🏗':'crane','🧰':'repair','📊':'chart','🪙':'cash'
  };
- return '<span class="ui-icon-wrap">'+appIcon(iconMap[symbol]||'building')+'</span>';
+ return '<span class="ui-icon">'+appIcon(iconMap[symbol]||'building')+'</span>';
 }
+
 function renderPage(id){
  let c=document.getElementById('content');
  if(id==='profile'){renderPlayerProfile();return;}
