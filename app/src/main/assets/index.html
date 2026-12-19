@@ -705,6 +705,7 @@ function renderAllApps(){
  if(count)count.textContent=appCatalog.length+' разделов';
  root.innerHTML=appCatalog.map(a=>'<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon '+a[3]+'">'+a[1]+'</span><span class="launcher-label">'+a[2]+'</span></button>').join('');
 }
+renderAllApps();
 function openFolder(id){
  const folder=appFolders[id];if(!folder)return;
  document.getElementById('folderGrid').style.display='none';
