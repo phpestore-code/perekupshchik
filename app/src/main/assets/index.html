@@ -1105,7 +1105,7 @@ function renderPlayerProfile(){
  <div class="profile-page">
   <div class="profile-hero">
    <div class="profile-topline"><span>ЛИЧНОЕ ДЕЛО ИНВЕСТОРА</span><span class="profile-level">УРОВЕНЬ ${tiers.indexOf(tier)+1}</span></div>
-   <div class="profile-avatar">'+iconSvg('👑')+'</div>
+   <div class="profile-avatar">${iconSvg('👑')}</div>
    <h1>${tier.name}</h1>
    <p>Владелец инвестиционной империи</p>
    <div class="profile-capital-label">СОВОКУПНЫЙ КАПИТАЛ</div>
@@ -1115,10 +1115,10 @@ function renderPlayerProfile(){
   </div>
   <div class="profile-section-title"><span>ФИНАНСОВОЕ ПОЛОЖЕНИЕ</span><span class="gold">₽</span></div>
   <div class="profile-metrics">
-   <div class="profile-metric"><span>'+iconSvg('🏦')+'Основной счёт</span><b>${fmt(game.bank)}</b></div>
-   <div class="profile-metric"><span>'+iconSvg('💵')+'Наличные</span><b>${fmt(game.cash)}</b></div>
-   <div class="profile-metric"><span>'+iconSvg('💎')+'Накопления</span><b>${fmt(game.savings)}</b></div>
-   <div class="profile-metric"><span>'+iconSvg('🏘️')+'Стоимость объектов</span><b>${fmt(propertyValue)}</b></div>
+   <div class="profile-metric"><span>${iconSvg('🏦')}Основной счёт</span><b>${fmt(game.bank)}</b></div>
+   <div class="profile-metric"><span>${iconSvg('💵')}Наличные</span><b>${fmt(game.cash)}</b></div>
+   <div class="profile-metric"><span>${iconSvg('💎')}Накопления</span><b>${fmt(game.savings)}</b></div>
+   <div class="profile-metric"><span>${iconSvg('🏘️')}Стоимость объектов</span><b>${fmt(propertyValue)}</b></div>
   </div>
   <div class="profile-section-title"><span>МОЯ ИМПЕРИЯ</span><span class="gold">АКТИВЫ</span></div>
   <div class="profile-empire">
@@ -1179,13 +1179,13 @@ function renderPage(id){
  if(id==='market'){
   processRivalEvents();
   c.innerHTML=`<small class="gold">ВЫГОДНЫЕ СДЕЛКИ</small><h1>Рынок недвижимости</h1>
-  <div class="panel"><h3>'+iconSvg('🤝')+' Предложения от продавцов</h3>
+  <div class="panel"><h3>${iconSvg('🤝')} Предложения от продавцов</h3>
   <p class="muted">Покупай объекты ниже рыночной стоимости. Предложения обновляются раз в 30 минут. Конкуренты действуют каждые 15 минут: могут перехватить лот или добиться дополнительной скидки.</p>
-  <div class="panel"><h3>'+iconSvg('👥')+' Конкуренты</h3>
+  <div class="panel"><h3>${iconSvg('👥')} Конкуренты</h3>
   <p class="muted">Артём «Быстрый» · Виктория «Актив» · Сергей «Метраж»</p>
   ${Object.keys(game.market.rivals).length?Object.keys(game.market.rivals).map(name=>'<p class="muted">'+name+' — сделок: '+game.market.rivals[name]+'</p>').join(''):'<p class="muted">Пока никто не заключил сделку.</p>'}
   <p class="muted">Следующее действие конкурентов: ${Math.max(0,Math.ceil((game.market.rivalNextAt-Date.now())/60000))} мин.</p></div>
-  <div class="panel"><h3>'+iconSvg('📰')+' Новости рынка</h3>
+  <div class="panel"><h3>${iconSvg('📰')} Новости рынка</h3>
   ${game.market.rivalEvents.length?game.market.rivalEvents.map(event=>'<p class="muted">• '+event+'</p>').join(''):'<p class="muted">Событий пока нет.</p>'}</div>
   ${game.market.offers.length?game.market.offers.map(o=>'<div class="panel"><div class="item"><b>'+iconSvg(o.icon)+' '+o.name+'</b><span class="good">−'+o.discount+'%</span></div><p class="muted">Рыночная стоимость: '+fmt(o.marketValue)+'</p><p>Цена продавца: <b class="gold">'+fmt(o.price)+'</b></p><p class="good">Экономия: '+fmt(o.marketValue-o.price)+'</p><button class="action" onclick="buyMarketOffer(\''+o.id+'\')">Купить выгодно</button></div>').join(''):'<p class="muted">Предложений пока нет.</p>'}
   <button class="secondary" onclick="refreshMarket()">Обновить предложения</button>
@@ -1216,7 +1216,7 @@ function renderPage(id){
   <div class="item"><span class="muted">Потенциальная аренда</span><b class="good">${fmt(game.properties.filter(p=>p.rented).reduce((sum,p)=>sum+propertyRentRate(p),0))}/мин</b></div>
  </div>
  <div class="panel">
-  <h3>'+iconSvg('🗺')+' Выбери район</h3>
+  <h3>${iconSvg('🗺')} Выбери район</h3>
   <p class="muted">В каждом районе своя стоимость недвижимости и доходность аренды.</p>
   ${Object.keys(DISTRICTS).map(id=>{const d=DISTRICTS[id],unlocked=game.districts.unlocked.includes(id);return '<div class="panel"><div class="item"><b>'+iconSvg(d.icon)+' '+d.name+'</b><b class="'+(unlocked?'good':'gold')+'">'+(unlocked?'Открыт':'Закрыт')+'</b></div><p class="muted">'+d.desc+'</p><div class="district-chip">Цена ×'+d.multiplier+'</div><div class="district-chip">Аренда ×'+d.rent+'</div><div class="district-chip">Престиж ×'+d.prestige+'</div>'+(unlocked?'<p class="good">Можно инвестировать</p>':'<b>Открытие: '+fmt(d.unlock)+'</b><button class="action" onclick="unlockDistrict(&quot;'+id+'&quot;)">Открыть район</button>')+'</div>';}).join('')}
  </div>
