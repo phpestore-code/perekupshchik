@@ -120,6 +120,9 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 <div id="screen">
 <button class="back" onclick="home()">‹ Главная</button>
 <div id="content"></div>
+
+
+</div>
 <nav class="dock" aria-label="Основная навигация">
 <button type="button" data-nav="home" onclick="home()" aria-label="Главная"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10"/></svg><span>Главная</span></button>
 <button type="button" data-nav="bank" onclick="openApp('bank')" aria-label="Банк"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/></svg><span>Банк</span></button>
@@ -127,8 +130,6 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 <button type="button" data-nav="market" onclick="openApp('market')" aria-label="Рынок"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.5 12h-13L4 8ZM8 8a4 4 0 0 1 8 0M8 13h8"/></svg><span>Рынок</span></button>
 <button type="button" data-nav="profile" onclick="openApp('profile')" aria-label="Профиль"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3.1-5.3 7-5.3s6.3 1.8 7 5.3"/></svg><span>Профиль</span></button>
 </nav>
-
-</div>
 
 <script>
 const defaults={
