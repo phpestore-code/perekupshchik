@@ -1083,7 +1083,7 @@ function renderCityLifePage(){
 }
 function renderExpansionPage(id){const c=document.getElementById('content');if(renderEmpirePage(id))return true;
 if(id==='citylife'){renderCityLifePage();return true;}
-if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+BUILDING_PLANS[p.type].icon+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
+if(id==='construction'){c.innerHTML='<small class="gold">СТРОЙ СВОЮ ИМПЕРИЮ</small><h1>Строительство</h1><div class="panel"><p class="muted">Строй здания в открытых районах. Таймер продолжает идти, даже если закрыть игру.</p></div>'+game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+Object.keys(BUILDING_PLANS).map(t=>{const p=BUILDING_PLANS[t];return '<div class="property-card"><div class="property-art studio"><span>'+iconSvg(p.icon)+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-price">'+fmt(p.cost*d.multiplier)+'</div><div class="property-meta">Стоимость после стройки: '+fmt(p.value*d.multiplier)+'<br>Аренда: '+fmt(p.rent*d.rent)+'/мин<br>Срок: '+p.time/60000+' мин.</div><button class="action" onclick="startConstruction(\''+t+'\',\''+did+'\')">Построить</button></div></div>';}).join('')+'</div></div>';}).join('')+'<div class="panel"><h3>Мои проекты</h3>'+(game.construction.projects.length?game.construction.projects.map(p=>{const left=Math.max(0,Math.ceil((p.endsAt-Date.now())/1000));return '<p>'+iconSvg(BUILDING_PLANS[p.type].icon)+' '+BUILDING_PLANS[p.type].name+' · '+(left?'Осталось '+left+' сек.':'Готово!')+'</p>'+(left?'':'<button class="action" onclick="collectConstruction(\''+p.id+'\')">Забрать здание</button>');}).join(''):'<p class="muted">Активных проектов нет.</p>')+'</div>';return true;}
 if(id==='daily'){ensureDailyReset();c.innerHTML='<h1>Ежедневные задания</h1><div class="panel"><h3>🎁 Событие дня</h3><p class="muted">Получай ежедневный денежный сюрприз.</p><button class="action" '+(game.daily.eventUsed?'disabled':'')+' onclick="triggerCityEvent()">'+(game.daily.eventUsed?'Уже получено':'Получить бонус')+'</button></div>'+DAILY_QUESTS.map(q=>{const v=game.daily.stats[q.id]||0,done=v>=q.target,claimed=game.daily.claimed.includes(q.id);return '<div class="panel"><h3>'+q.title+'</h3><p class="muted">'+q.desc+'</p><div class="progress"><span style="width:'+Math.min(100,v/q.target*100)+'%"></span></div><p>'+Math.min(v,q.target)+' / '+q.target+' · Награда '+fmt(q.reward)+'</p><button class="action" '+(!done||claimed?'disabled':'')+' onclick="claimDailyQuest(\''+q.id+'\')">'+(claimed?'Получено':done?'Забрать награду':'Выполняй задание')+'</button></div>';}).join('');return true;}
 if(id==='achievements'){const a=[['Первая инвестиция','Купи первый объект.',game.properties.length>=1],['Портфель инвестора','Собери 5 объектов.',game.properties.length>=5],['Первый миллион','Накопи 1 000 000 ₽.',total()>=1000000],['Строитель','Построй первое здание.',game.properties.some(p=>p.built)],['Городской магнат','Открой 4 района.',game.districts.unlocked.length>=4],['Работяга','Выполни 10 заказов.',game.jobs>=10],['Работодатель','Найми 5 сотрудников.',game.business.employees>=5],['Большая компания','Открой 3 отдела.',(game.business.branches||0)>=3]];c.innerHTML='<h1>Достижения</h1><div class="panel"><h2 class="gold">'+a.filter(x=>x[2]).length+' / '+a.length+'</h2><p class="muted">Открытые награды</p></div>'+a.map(x=>'<div class="panel"><b>'+(x[2]?'🏆 ':'🔒 ')+x[0]+'</b><p class="muted">'+x[1]+'</p><span class="'+(x[2]?'good':'muted')+'">'+(x[2]?'Получено':'Не выполнено')+'</span></div>').join('');return true;}
 return false;}
@@ -1105,7 +1105,7 @@ function renderPlayerProfile(){
  <div class="profile-page">
   <div class="profile-hero">
    <div class="profile-topline"><span>ЛИЧНОЕ ДЕЛО ИНВЕСТОРА</span><span class="profile-level">УРОВЕНЬ ${tiers.indexOf(tier)+1}</span></div>
-   <div class="profile-avatar">👑</div>
+   <div class="profile-avatar">'+iconSvg('👑')+'</div>
    <h1>${tier.name}</h1>
    <p>Владелец инвестиционной империи</p>
    <div class="profile-capital-label">СОВОКУПНЫЙ КАПИТАЛ</div>
@@ -1115,17 +1115,17 @@ function renderPlayerProfile(){
   </div>
   <div class="profile-section-title"><span>ФИНАНСОВОЕ ПОЛОЖЕНИЕ</span><span class="gold">₽</span></div>
   <div class="profile-metrics">
-   <div class="profile-metric"><span>🏦 Основной счёт</span><b>${fmt(game.bank)}</b></div>
-   <div class="profile-metric"><span>💵 Наличные</span><b>${fmt(game.cash)}</b></div>
-   <div class="profile-metric"><span>💎 Накопления</span><b>${fmt(game.savings)}</b></div>
-   <div class="profile-metric"><span>🏘️ Стоимость объектов</span><b>${fmt(propertyValue)}</b></div>
+   <div class="profile-metric"><span>'+iconSvg('🏦')+'Основной счёт</span><b>${fmt(game.bank)}</b></div>
+   <div class="profile-metric"><span>'+iconSvg('💵')+'Наличные</span><b>${fmt(game.cash)}</b></div>
+   <div class="profile-metric"><span>'+iconSvg('💎')+'Накопления</span><b>${fmt(game.savings)}</b></div>
+   <div class="profile-metric"><span>'+iconSvg('🏘️')+'Стоимость объектов</span><b>${fmt(propertyValue)}</b></div>
   </div>
   <div class="profile-section-title"><span>МОЯ ИМПЕРИЯ</span><span class="gold">АКТИВЫ</span></div>
   <div class="profile-empire">
-   <div><strong>🏠 ${game.properties.length}</strong><small>Объектов</small></div>
-   <div><strong>🔑 ${fmt(rentIncome)}</strong><small>Аренда / мин</small></div>
-   <div><strong>👥 ${employees}</strong><small>Сотрудников</small></div>
-   <div><strong>🏬 ${game.business.branches||0}/3</strong><small>Отделов бизнеса</small></div>
+   <div><strong>${iconSvg('🏠')}${game.properties.length}</strong><small>Объектов</small></div>
+   <div><strong>${iconSvg('🔑')}${fmt(rentIncome)}</strong><small>Аренда / мин</small></div>
+   <div><strong>${iconSvg('👥')}${employees}</strong><small>Сотрудников</small></div>
+   <div><strong>${iconSvg('🏬')}${game.business.branches||0}/3</strong><small>Отделов бизнеса</small></div>
   </div>
   <div class="profile-section-title"><span>КАРЬЕРА И РЕПУТАЦИЯ</span><span class="gold">XP</span></div>
   <div class="profile-panel">
@@ -1165,22 +1165,11 @@ function transfer(direction){
 }
 
 function iconSvg(symbol){
- const paths={
-  '🏠':'<path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/>',
-  '🏢':'<path d="M4 21V4l8-2 8 2v17M8 7h2m4 0h2M8 11h2m4 0h2M8 15h2m4 0h2M10 21v-4h4v4"/>',
-  '🏘️':'<path d="m2 12 6-5 6 5v8H2zM12 10l5-4 5 4v10h-8M5 20v-4h4v4"/>',
-  '🌳':'<path d="M12 3 6 11h3l-4 5h5v5h4v-5h5l-4-5h3z"/>',
-  '🌊':'<path d="M3 8c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M3 14c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2M3 20c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2"/>',
-  '🛏️':'<path d="M3 19V6m0 9h18v4M3 10h6a3 3 0 0 1 3 3v2m0-3h6a3 3 0 0 1 3 3"/>',
-  '👑':'<path d="m3 8 5 4 4-7 4 7 5-4-2 12H5z"/>',
-  '💼':'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 12h18"/>',
-  '🏗️':'<path d="M4 21V5h16v16M2 5h20M8 5V2h8v3M8 9h2m4 0h2M8 13h2m4 0h2M8 17h2m4 0h2"/>',
-  '🏦':'<path d="m3 9 9-5 9 5M4 10h16M5 10v9m4-9v9m6-9v9m4-9v9M3 20h18"/>',
-  '📈':'<path d="M3 20V4m0 16h18M7 15l4-5 3 3 6-7"/>',
-  '🔧':'<path d="M14 6a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/>'
+ const iconMap={
+ '🏠':'home','🏢':'business','🏘️':'building','🌳':'city','🌊':'map','🛏️':'home','👑':'trophy','💼':'briefcase','🏗️':'crane','🏦':'bank','📈':'chart','🔧':'repair',
+ '📦':'business','🧱':'construction','🚚':'briefcase','🚕':'briefcase','⚡':'tasks','🏙️':'city','🏰':'diamond','🏨':'business','🏬':'business','⛵':'map','🏛':'bank','🌇':'city','🌴':'city','🏝':'map','🏪':'business','🏚':'home','💳':'bank','🎁':'tasks','🏆':'trophy','🔒':'profile','💵':'bank','💎':'diamond','🔑':'key','👥':'profile','🤝':'business','📰':'tasks','🗺':'map','⏱':'tasks'
  };
- const path=paths[symbol]||'<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>';
- return '<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+ return '<span class="ui-icon-wrap">'+appIcon(iconMap[symbol]||'building')+'</span>';
 }
 function renderPage(id){
  let c=document.getElementById('content');
@@ -1198,7 +1187,7 @@ function renderPage(id){
   <p class="muted">Следующее действие конкурентов: ${Math.max(0,Math.ceil((game.market.rivalNextAt-Date.now())/60000))} мин.</p></div>
   <div class="panel"><h3>📰 Новости рынка</h3>
   ${game.market.rivalEvents.length?game.market.rivalEvents.map(event=>'<p class="muted">• '+event+'</p>').join(''):'<p class="muted">Событий пока нет.</p>'}</div>
-  ${game.market.offers.length?game.market.offers.map(o=>'<div class="panel"><div class="item"><b>'+o.icon+' '+o.name+'</b><span class="good">−'+o.discount+'%</span></div><p class="muted">Рыночная стоимость: '+fmt(o.marketValue)+'</p><p>Цена продавца: <b class="gold">'+fmt(o.price)+'</b></p><p class="good">Экономия: '+fmt(o.marketValue-o.price)+'</p><button class="action" onclick="buyMarketOffer(\''+o.id+'\')">Купить выгодно</button></div>').join(''):'<p class="muted">Предложений пока нет.</p>'}
+  ${game.market.offers.length?game.market.offers.map(o=>'<div class="panel"><div class="item"><b>'+iconSvg(o.icon)+' '+o.name+'</b><span class="good">−'+o.discount+'%</span></div><p class="muted">Рыночная стоимость: '+fmt(o.marketValue)+'</p><p>Цена продавца: <b class="gold">'+fmt(o.price)+'</b></p><p class="good">Экономия: '+fmt(o.marketValue-o.price)+'</p><button class="action" onclick="buyMarketOffer(\''+o.id+'\')">Купить выгодно</button></div>').join(''):'<p class="muted">Предложений пока нет.</p>'}
   <button class="secondary" onclick="refreshMarket()">Обновить предложения</button>
   <p class="muted">${game.market.lastRefresh?'Следующее обновление через '+Math.max(0,Math.ceil((MARKET_REFRESH_MS-(Date.now()-game.market.lastRefresh))/60000))+' мин.':'Предложения ещё не загружены.'}</p></div>`;
   return;
@@ -1233,11 +1222,11 @@ function renderPage(id){
  </div>
  <h2>Каталог объектов</h2>
  <p class="muted">Выбери недвижимость для покупки. Цена меняется в зависимости от района.</p>
- ${game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+propertyOffers.map(p=>'<div class="property-card"><div class="property-art '+p.id+'"><span>'+p.icon+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-meta">'+p.description+'</div><div class="property-price">'+fmt(Math.round(p.price*d.multiplier))+'</div><div class="property-meta">Аренда: '+fmt(Math.floor(({room:10,studio:25,flat:45}[p.id]||10)*d.rent))+'/мин</div><span class="property-tag">Инвестиция</span><button class="action" onclick="buyProperty(&quot;'+p.id+'&quot;,&quot;'+did+'&quot;)">Купить</button></div></div>').join('')+'</div></div>';}).join('')}
+ ${game.districts.unlocked.map(did=>{const d=districtInfo(did);return '<div class="panel"><h3>'+d.icon+' '+d.name+'</h3><div class="property-grid">'+propertyOffers.map(p=>'<div class="property-card"><div class="property-art '+p.id+'"><span>'+iconSvg(p.icon)+'</span></div><div class="property-info"><h3>'+p.name+'</h3><div class="property-meta">'+p.description+'</div><div class="property-price">'+fmt(Math.round(p.price*d.multiplier))+'</div><div class="property-meta">Аренда: '+fmt(Math.floor(({room:10,studio:25,flat:45}[p.id]||10)*d.rent))+'/мин</div><span class="property-tag">Инвестиция</span><button class="action" onclick="buyProperty(&quot;'+p.id+'&quot;,&quot;'+did+'&quot;)">Купить</button></div></div>').join('')+'</div></div>';}).join('')}
  <div class="panel">
   <h3>Мой портфель</h3>
   <p class="muted">Управляй объектами, ремонтом и продажей в одном месте.</p>
-  ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="portfolio-card"><div class="portfolio-art">'+({room:'🛏️',studio:'🏢',flat:'🏠'}[p.type]||'🏘️')+'</div><div><h3>'+p.name+'</h3><div class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'С ремонтом':'Требует ремонта')+'</div><div class="property-price">'+fmt(p.value)+'</div><div class="property-meta">Аренда: '+fmt(propertyRentRate(p))+'/мин · Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</div><span class="property-tag">'+(p.rented?'Сдаётся в аренду':'Свободен')+'</span></div><div class="portfolio-actions"><button class="secondary" onclick="openApp(&quot;repair&quot;)">Ремонт</button><button class="secondary" onclick="sellProperty('+i+')">Продать</button></div></div>';}).join(''):'<p class="muted">Портфель пока пуст. Выбери первый объект в каталоге выше.</p>'}
+  ${game.properties.length?game.properties.map((p,i)=>{const d=districtInfo(p.district);return '<div class="portfolio-card"><div class="portfolio-art">'+iconSvg(({room:'🛏️',studio:'🏢',flat:'🏠'}[p.type]||'🏘️'))+'</div><div><h3>'+p.name+'</h3><div class="muted">'+d.icon+' '+d.name+' · '+(p.upgraded?'С ремонтом':'Требует ремонта')+'</div><div class="property-price">'+fmt(p.value)+'</div><div class="property-meta">Аренда: '+fmt(propertyRentRate(p))+'/мин · Продажа: '+fmt(Math.floor(Number(p.value||0)*0.9))+'</div><span class="property-tag">'+(p.rented?'Сдаётся в аренду':'Свободен')+'</span></div><div class="portfolio-actions"><button class="secondary" onclick="openApp(&quot;repair&quot;)">Ремонт</button><button class="secondary" onclick="sellProperty('+i+')">Продать</button></div></div>';}).join(''):'<p class="muted">Портфель пока пуст. Выбери первый объект в каталоге выше.</p>'}
  </div>`,
 
  repair:`<small class="gold">УЛУЧШЕНИЕ НЕДВИЖИМОСТИ</small><h1>Ремонт</h1>
