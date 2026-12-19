@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 4.0</title>
+<title>Перекупщик недвижимости 4.1</title>
 <style>
 .ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
 .emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
@@ -440,6 +440,26 @@ button{color:inherit;border:0;background:transparent;padding:0;touch-action:mani
 #labels4{inset:0;pointer-events:none;z-index:1}.price4{position:absolute;transform:translate(-50%,-100%);padding:6px 9px;color:#ffe098;border-color:#ffc85c;white-space:nowrap;pointer-events:auto;font-size:12px}
 .price4.mine{background:#074939;color:#aeffdc;border-color:#76ffbf}.price4:after{content:'';position:absolute;left:50%;bottom:-15px;height:14px;border:1px solid currentColor}
 
+#screen[data-page=phone][data-wall=lagoon]{background:radial-gradient(ellipse at 10% 12%,#6acbc1,transparent 58%),radial-gradient(ellipse at 90% 65%,#155678,#062032 70%)}
+#screen[data-page=phone][data-wall=plum]{background:radial-gradient(ellipse at 80% 6%,#e99573,transparent 52%),radial-gradient(ellipse at 10% 70%,#85425f,#211730 75%)}
+.phone .phGrid button{position:relative}
+.phone .phGrid .marked41 i{outline:3px solid #ffdc72;outline-offset:3px}
+.phGrid sup{position:absolute;background:#d73a4e;border:2px solid #ffffffae;border-radius:20px;top:-5px;right:4px;padding:3px 6px;font-size:12px}
+.phone .version32{font-size:12px;padding:7px 14px}
+#ring41:not([hidden]){position:fixed;top:calc(10px + env(safe-area-inset-top));left:3%;right:3%;max-width:470px;margin:auto;background:#111b2bf7;box-shadow:0 12px 35px #06182888;border:1px solid #ffffff40;border-radius:23px;z-index:30000;padding:12px;display:flex;align-items:center;gap:8px;font-size:14px}
+#ring41>div,.seller41>div{flex:1}
+#ring41 button{width:42px;height:42px;background:#d44b56;border-radius:50%;font-size:21px;color:white;flex:none}
+#ring41 button:last-child{background:#1b9867}
+#ring41 small,.seller41 small,.chatText small,.messages41 small{display:block;color:#b8c6dc;margin-top:4px}
+#screen .chatRow .portrait41,.portrait41{width:48px;height:48px;flex:none}
+.chatText .preview41{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:6px;color:#d9e3f1;font-size:13px}
+.new41{color:#61eabc}
+.seller41{display:flex;align-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid #ffffff22}
+.seller41 button,.replies41 button{border:1px solid #ffda7e77;color:#ffdf92;padding:11px;border-radius:18px;font-size:13px}
+#screen .messages41 .bubble{width:fit-content;max-width:87%;font-size:15px;line-height:1.4;padding:12px 15px}
+#screen .messages41 .me{margin-left:auto;border-radius:20px 20px 4px 20px}
+.messages41 small{text-align:right;font-size:11px}
+.replies41{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -462,7 +482,7 @@ button{color:inherit;border:0;background:transparent;padding:0;touch-action:mani
  </div>
  <div hidden><span id="cashLabel"></span><span id="savingsLabel"></span></div>
 </div>
-<div role="status" id="notice" hidden></div>
+<div id="ring41" role="status" hidden></div><div role="status" id="notice" hidden></div>
 <div id="screen">
  <div class="topbar"><button class="back" onclick="returnTo()">‹ Назад</button><button class="back" onclick="home()">Город</button></div>
  <div id="content"></div>
@@ -933,27 +953,110 @@ const phoneApps=[
 function phone(){
  const progress=xpAll()%100;
  page(`<div class="phone">
- <div><div class="phTime" id="phoneTime">${clk()}</div><div class="phDate">${new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div></div>
+ <div><div class="phTime" id="phoneTime">${clk()}</div><div class="phDate">${editPhone?(marked===-1?'Выбери первый значок':'Коснись второго для обмена'):new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</div></div>
  <div class="glass phStats">
  <button onclick="openApp('profile')" aria-label="Профиль, ${progress} из 100 XP"><i class="face"></i><span>Ур. ${levelAll()}<i class="track32"><i style="width:${progress}%"></i></i></span></button>
  <button onclick="openApp('bank')">${appIcon('cash')}<span>${fmt(game.bank)}</span></button>
  <button onclick="openApp('work')">${appIcon('bolt')}<span id="phoneEnergy">${energyLabel()}</span></button></div>
- <div class="phGrid">${phoneApps.map(([id,label],i)=>{
+ <div class="phGrid">${layout41().map(i=>{const [id,label]=phoneApps[i];
  const x=[132,325,517,710][i%4],y=[654,896,1138,1380][Math.floor(i/4)];
- return `<button onclick="openApp('${id}')"><i style="background-position:${100*(x-76)/(843-152)}% ${100*(y-76)/(1866-152)}%"></i>${label}</button>`
+ return `<button class="${marked===i?'marked41':''}" onclick="${editPhone?'arrange41('+i+')':"openApp('"+id+"')"}">${id==='chats'&&unread41()?'<sup>'+unread41()+'</sup>':''}<i style="background-position:${100*(x-76)/(843-152)}% ${100*(y-76)/(1866-152)}%"></i>${label}</button>`
  }).join('')}</div>
- <div class="version32">4.0</div>
+ <button class="version32" onclick="editPhone=!editPhone;marked=-1;phone()">${editPhone?'Готово':'4.1 · Переставить значки'}</button>
  <div class="tray glass"><button onclick="openApp('inbox')">${appIcon('news')}События</button><button onclick="home()">${appIcon('city')}Город</button><button onclick="openApp('hub')">${appIcon('allApps')}Все разделы</button><button onclick="openApp('prefs')">${appIcon('settings')}Настройки</button></div></div>`)
 }
+const sellers41=[
+ ['Анна','Окна выходят во двор. До остановки три минуты пешком.','Можно заехать сразу. Я бы начала с покраски стен.'],
+ ['Михаил','Окна на восток. Рядом пекарня и парк.','Кухня остаётся. В ванной стоит заменить плитку.'],
+ ['Вера','В доме два лифта. Во дворе есть детская площадка.','Комнаты светлые. Полы придётся обновить.']
+];
+const mess=game.messenger||(game.messenger={threads:{},next:Date.now()+10000,serial:0});
+let chatDistrict='outskirts',editPhone=false,marked=-1;
+function person41(i){
+ const bg=['#41757c','#575599','#9e5e47'][i],hair=['#63331f','#292532','#d99950'][i];
+ return `<svg class="portrait41" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="${bg}"/><path d="M7 64Q10 45 32 45T57 64" fill="${['#f5bf69','#96c8ff','#b3e1ca'][i]}"/><rect x="26" y="37" width="12" height="15" rx="5" fill="#d99674"/><rect x="14" y="7" width="36" height="${i===1?25:38}" rx="16" fill="${hair}"/><ellipse cx="32" cy="29" rx="14" ry="17" fill="#ffc59d"/><path d="M16 28Q14 5 35 8Q50 9 48 27Q37 24 32 17Q27 25 16 28" fill="${hair}"/><g fill="#382834"><circle cx="26" cy="30" r="1.5"/><circle cx="38" cy="30" r="1.5"/></g><path d="M28 37q4 4 8 0" fill="none" stroke="#984b42" stroke-width="1.7" stroke-linecap="round"/></svg>`
+}
+function thread41(key){return mess.threads[key]||(mess.threads[key]={lines:[],asked:[]})}
+function line41(t,text,me=false){t.lines.push({text,me,at:clk()});t.lines=t.lines.slice(-18)}
+function unread41(){return Object.values(mess.threads).filter(t=>t.unread).length}
+function call41(){
+ if(!mess.ring&&ui.calls!==false&&Date.now()>=mess.next&&['home','phone'].includes(currentApp)&&!document.hidden&&!editPhone&&!activeJob){
+  const i=mess.serial++%3,t=thread41('outskirts'+i);
+  if(t.closed||t.price){mess.next=Date.now()+40000;save();return}
+  mess.ring={i,end:Date.now()+15000};mess.next=Date.now()+240000;
+  line41(t,'Могу уступить 8% за быструю сделку. Обсудим?');t.unread=true;t.special=true;
+  save();sound3(690);if(currentApp==='phone')phone();
+ }
+ if(!mess.ring)return;
+ if(Date.now()>mess.ring.end||ui.calls===false||!['home','phone'].includes(currentApp)){answer41(false);return}
+ const el=byId('ring41'),i=mess.ring.i;
+ if(el.hidden){
+  el.innerHTML=`${person41(i)}<div><b>${sellers41[i][0]} · Входящий</b><small>${propertyOffers[i].name} · −8%</small></div><button onclick="answer41(false)" aria-label="Отклонить">✕</button><button onclick="answer41(true)" aria-label="Ответить">☎</button>`;
+  el.hidden=false
+ }
+}
+function answer41(yes){
+ const r=mess.ring;if(!r)return;
+ const t=thread41('outskirts'+r.i);
+ mess.ring=null;byId('ring41').hidden=true;
+ if(!yes)line41(t,'Оставлю предложение здесь. Напишите, когда будет удобно.');
+ save();
+ if(yes){chatDistrict='outskirts';openApp('chats');talk41(r.i)}
+}
+function layout41(){
+ const arr=ui.order;
+ return Array.isArray(arr)&&arr.length===16&&new Set(arr).size===16&&arr.every(i=>Number.isInteger(i)&&i>=0&&i<16)?arr:phoneApps.map((_,i)=>i)
+}
+function arrange41(i){
+ if(marked===-1)marked=i;
+ else{
+  const a=layout41(),x=a.indexOf(marked),y=a.indexOf(i);
+  [a[x],a[y]]=[a[y],a[x]];ui.order=a;marked=-1;save()
+ }
+ phone()
+}
 function chats(){
- page(`<h1>Чаты</h1>
- <p class="muted">Выбери объявление на окраине, чтобы обсудить цену с продавцом.</p>
- <div class="chatList">${propertyOffers.map((o,i)=>`
-  <button class="panel chatRow" onclick="inspect(${i},'outskirts');bargain()">
-   ${photo(o.id)}
-   <span class="chatText">${esc3(o.name)}<b class="gold">${fmt(o.price)}</b></span>
-   <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>
-  </button>`).join('')}</div>`)
+ const districts=game.districts.unlocked.filter(d=>DISTRICTS[d]);
+ const ordered=districts.flatMap(d=>propertyOffers.map((o,i)=>({d,i,o,t:mess.threads[d+i]}))).sort((a,b)=>Number(!!b.t?.unread)-Number(!!a.t?.unread));
+ page(`<h1>Чаты</h1><p class="muted">Открой объявление, чтобы задать вопрос или предложить цену.</p>
+ <div class="chatList">${ordered.map(({d,i,o,t})=>{
+  const last=t?.lines.slice(-1)[0],price=t?.price||Math.round(o.price*DISTRICTS[d].multiplier);
+  return `<button class="panel chatRow" onclick="chatDistrict='${d}';talk41(${i})">
+  ${person41(i)}<span class="chatText"><b>${sellers41[i][0]}</b> · ${names3[i]}
+  <small>${DISTRICTS[d].name} · ${fmt(price)}</small>
+  <span class="preview41">${last?esc3(last.text):'Здравствуйте! Готовы обсудить цену?'}</span></span>
+  <span class="${t?.unread?'new41':'gold'}">${t?.unread?'●':'›'}</span></button>`
+ }).join('')}</div>`)
+}
+function talk41(i){
+ inspect(i,chatDistrict);bargain()
+}
+function bargain(percent=0){
+ const d=deal;if(!d||currentApp!=='detail')return;
+ const t=thread41(d.key),seller=sellers41[choice];
+ t.unread=false;
+ if(!t.lines.length)line41(t,'Здравствуйте! '+d.name+' продаётся за '+fmt(d.ask)+'. Что хотите узнать?');
+ const max=t.special?8:5;
+ if(percent&&!d.accepted&&[5,8,10].includes(percent)){
+  d.bid=Math.round(d.ask*(100-percent)/100);
+  line41(t,'Предлагаю '+fmt(d.bid)+'.',true);
+  if(percent<=max){
+   d.accepted=true;t.price=d.price=d.bid;line41(t,'Договорились! Оформляем за '+fmt(d.price)+'.')
+  }else line41(t,'За столько продать не получится. Могу уступить '+max+'%.')
+ }
+ save();
+ page(`<div class="seller41">${person41(choice)}<div><b>${seller[0]}</b><small>${districtInfo(d.district).name} · ${names3[choice]}</small></div>
+ <button onclick="detail()">Осмотр ›</button></div>
+ <div class="messages41">${t.lines.map(m=>`<div class="bubble ${m.me?'me':''}">${esc3(m.text)}<small>${m.at}</small></div>`).join('')}</div>
+ <div class="replies41">${['Что рядом?','Какой нужен ремонт?'].map((q,i)=>t.asked.includes(i)?'':`<button onclick="ask41(${i})">${q}</button>`).join('')}</div>
+ ${d.accepted?`<button class="action" onclick="commitDeal()">Купить за ${fmt(d.price)}</button>`:`<button class="action" onclick="bargain(${max})">Предложить ${fmt(Math.round(d.ask*(100-max)/100))} · −${max}%</button><button class="secondary" onclick="bargain(10)">Попросить скидку 10%</button>`}
+ <button class="secondary" onclick="detail()">К объявлению</button>`);
+ const v=byId('screen');v.scrollTop=v.scrollHeight
+}
+function ask41(i){
+ if(!deal||currentApp!=='detail'||![0,1].includes(i))return;
+ const t=thread41(deal.key);if(t.asked.includes(i))return;
+ t.asked.push(i);line41(t,['Что рядом?','Какой нужен ремонт?'][i],true);line41(t,sellers41[choice][i+1]);bargain()
 }
 function backupPanel(){
  let snap;
@@ -974,7 +1077,7 @@ function restore4(yes=false){
 }
 
 function prefs(){
- page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button>${backupPanel()}<p class="muted">Живая империя · 4.0</p>`)
+ page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки',lagoon:'Лагуна',plum:'Закат'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><button class="secondary" onclick="ui.calls=ui.calls===false;save();prefs()">Игровые звонки · ${ui.calls===false?'выкл':'вкл'}</button><button class="secondary" onclick="ui.order=null;save();notifyGame('Порядок значков восстановлен')">Сбросить порядок значков</button>${backupPanel()}<p class="muted">Живая империя · 4.1</p>`)
 }
 function inbox(){
  ui.read=Date.now();save();
@@ -1024,6 +1127,12 @@ function inspect(i=choice,district='outskirts'){
  choice=i;source=district;slide=0;
  const o=propertyOffers[i],price=Math.round(o.price*districtInfo(source).multiplier);
  deal={type:o.id,district:source,name:o.name,price,ask:price,key:source+i};
+ const old=mess.threads[deal.key];
+ if(old?.closed){
+  mess.threads[deal.key]={asked:[],lines:old.lines.slice(-8)};
+  line41(mess.threads[deal.key],'Новое объявление в том же районе. Цена — '+fmt(price)+'.')
+ }
+ else if(old?.price){deal.price=old.price;deal.accepted=true}
  openApp('detail')
 }
 function plan(){
@@ -1049,19 +1158,12 @@ function detail(){
 }
 function showPic(i){slide=i;detail()}
 function favorite3(){ui.liked=ui.liked.includes(deal.key)?ui.liked.filter(k=>k!==deal.key):ui.liked.concat(deal.key);save();detail()}
-function bargain(percent=0){
- const d=deal;if(!d)return;
- if(percent&&(!d.accepted)){
-  d.bid=Math.round(d.ask*(100-percent)/100);
-  if(percent<=5){d.accepted=true;d.price=d.bid}
- }
- page(`<h1>Торг</h1><p class="muted">Продавец · ${d.name}</p><div class="bubble">Здравствуйте! Моя цена — ${fmt(d.ask)}. Готов обсудить условия.</div>${d.bid?`<div class="bubble me">Предлагаю ${fmt(d.bid)}.</div><div class="bubble">${d.accepted?'Договорились, оформляем!':'Слишком мало. Уступлю 5%, если берёте сегодня.'}</div>`:''}
- ${d.accepted?`<button class="action" onclick="commitDeal()">Купить за ${fmt(d.price)}</button>`:`<button class="action" onclick="bargain(5)">Предложить ${fmt(Math.round(d.ask*.95))} · −5%</button><button class="secondary" onclick="bargain(10)">Попросить скидку 10%</button>`}<button class="secondary" onclick="detail()">К объявлению</button>`)
-}
 function commitDeal(){
  const d=deal;
  if(!d||currentApp!=='detail'||!game.districts.unlocked.includes(d.district))return;
  if(game.bank<d.price){notifyGame('Не хватает '+fmt(d.price-game.bank));return}
+ const t=thread41(d.key);t.closed=true;t.unread=false;t.price=d.price;
+ line41(t,'Сделка закрыта. Ключи у вас!');
  deal=null;
  game.bank-=d.price;
  game.properties.push({id:'property-'+Date.now(),type:d.type,district:d.district,name:d.name,value:d.ask,purchasePrice:d.price});
@@ -1087,10 +1189,13 @@ function returnTo(){
  const prev=prior;prior='home';openApp(prev);prior=['hub','chats'].includes(prev)?'phone':'home';
 }
 function home(){
+ editPhone=false;marked=-1;
  pauseMap();currentApp='home';prior='home';
  byId('screen').style.display='none';byId('home').style.display='block';dashboard()
 }
 function openApp(id){
+ if(mess.ring&&id!=='phone')answer41(false);
+ if(id!=='phone'){editPhone=false;marked=-1}
  pauseMap();
  if(currentApp!==id)prior=['phone','hub','estate','chats','citymap'].includes(currentApp)?currentApp:'home';
  currentApp=id;
@@ -2151,6 +2256,7 @@ function cancelOrder(accepted=false){
 /* ОБНОВЛЕНИЕ ТАЙМЕРОВ И ЭНЕРГИИ */
 
 function tick(){
+ call41();
  if(currentApp==='rent'){
  const list=game.properties;
  const pending=list.reduce((sum,p)=>sum+pendingRent(p),0);
