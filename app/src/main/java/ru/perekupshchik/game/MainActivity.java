@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
                 "(function(){var folder=document.querySelector('#appLauncher.folder-open');" +
                 "if(folder){if(typeof closeFolder==='function')closeFolder();return 'folder';}" +
                 "if(document.getElementById('screen').style.display!=='none'){" +
-                "if(typeof home==='function')home();return 'screen';}return 'home';})()",
+                "if(typeof returnTo==='function')returnTo();return 'screen';}return 'home';})()",
                 null
             );
         } else {

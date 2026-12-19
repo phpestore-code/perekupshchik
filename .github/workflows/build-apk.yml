@@ -17,9 +17,26 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build preview or signed APK
+        env:
+          STORE_B64: ${{ secrets.CITY_KEYSTORE_BASE64 }}
+          CITY_PASSWORD: ${{ secrets.CITY_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$STORE_B64" ] && [ -z "$CITY_PASSWORD" ]; then
+            gradle assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk game.apk
+          else
+            test -n "$STORE_B64" && test -n "$CITY_PASSWORD" || exit 1
+            umask 077
+            export CITY_KEYSTORE="$RUNNER_TEMP/city.p12"
+            trap 'rm -f "$CITY_KEYSTORE"' EXIT
+            printf '%s' "$STORE_B64" | base64 -d > "$CITY_KEYSTORE"
+            unset STORE_B64
+            gradle --no-daemon assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk game.apk
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: Perekupshchik-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: game.apk
