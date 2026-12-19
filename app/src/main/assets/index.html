@@ -85,6 +85,7 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 .profile-level-track{height:8px;background:#0d1929;border-radius:10px;overflow:hidden}.profile-level-track span{display:block;height:100%;background:linear-gradient(90deg,#b98c43,#f0d99c)}
 .profile-level-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:6px}.profile-section-title{margin:20px 2px 9px}
 .profile-metric b,.profile-achievement b{display:block;color:var(--gold2);font-size:16px}.profile-metric span,.profile-achievement span{display:block;color:var(--muted);font-size:11px}
+.profile-achievement{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:8px;min-height:112px}.profile-achievement>span{display:grid!important;place-items:center;width:34px!important;height:34px!important;flex:0 0 34px!important;font-size:0!important;color:var(--gold2)!important}.profile-achievement>span .ui-icon{width:30px;height:30px;vertical-align:0}.profile-achievement>span svg{display:block;width:30px!important;height:30px!important;max-width:30px;max-height:30px;stroke:currentColor;fill:none;stroke-width:1.8}.profile-achievement b{line-height:1.25}
 .profile-achievement-progress{height:5px;background:#0d1929;border-radius:10px;margin-top:8px;overflow:hidden}.profile-achievement-progress span{height:100%;background:var(--green)}
 .profile-job,.profile-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.profile-empire{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .citylife-skyline{min-height:145px;display:flex;align-items:end;justify-content:space-around;gap:7px;padding:12px 6px 0;background:linear-gradient(180deg,#19344b,#102238);border-radius:14px;overflow:hidden}
@@ -531,7 +532,7 @@ function appIcon(name){
  chart:'<path d="M4 20V4m0 16h17M8 16l4-5 3 2 5-7M16 6h4v4"/>',
  tasks:'<rect x="5" y="4" width="15" height="17" rx="2"/><path d="M9 4V2h7v2M8 10h8m-8 4h8m-8 4h5"/>',
  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4ZM8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 13v5m-4 3h8m-6-3h4"/>',
- building:'<path d="M4 20V7l8-4 8 4v13M2 20h20M8 10h2m4 0h2m-8 4h2m4 0h2m-5 6v-4h2v4"/>'
+ building:'<path d="M4 20V7l8-4 8 4v13M2 20h20M8 10h2m4 0h2m-8 4h2m4 0h2m-5 6v-4h2v4"/>',
  users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.2 2.5-5 6-5s5.5 1.8 6 5M16 5.5a3 3 0 0 1 0 5.8M18 15c2 .7 3 2.3 3 5"/>',
  lock:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
  news:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/>',
