@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 3.2.1</title>
+<title>Перекупщик недвижимости 3.2.2</title>
 <style>
 .ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
 .emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
@@ -403,6 +403,11 @@ button{color:inherit;border:0;background:transparent;padding:0;touch-action:mani
 .phone .tray svg{color:#ffda7c}
 .version32{align-self:center;background:#10192bbd;color:#fff;padding:3px 10px;border-radius:20px;font-size:11px;letter-spacing:1px}
 @media(max-height:700px){.phone{padding:12px 0;gap:7px}.phone .phGrid{row-gap:9px}}
+.teamEntry{padding:16px 0;border-top:1px solid #ffffff20;line-height:1.4}
+.teamEntry:last-child{padding-bottom:0}
+.teamEntry p{margin:5px 0}
+.teamEntry .action{width:100%;margin-top:10px}
+.teamEntry .teamStatus{display:block;font-weight:700;margin-top:8px}
 .chatList{display:grid;gap:12px}
 #screen .chatList .chatRow{display:grid;grid-template-columns:clamp(48px,15vw,64px) minmax(0,1fr) 18px;align-items:center;gap:clamp(9px,3vw,14px);padding:12px;margin:0;width:100%;min-width:0;text-align:left;line-height:1.35;font-size:14px}
 .chatRow .photo3{width:100%;border-radius:12px}
@@ -865,7 +870,7 @@ function phone(){
  const x=[132,325,517,710][i%4],y=[654,896,1138,1380][Math.floor(i/4)];
  return `<button onclick="openApp('${id}')"><i style="background-position:${100*(x-76)/(843-152)}% ${100*(y-76)/(1866-152)}%"></i>${label}</button>`
  }).join('')}</div>
- <div class="version32">3.2.1</div>
+ <div class="version32">3.2.2</div>
  <div class="tray glass"><button onclick="openApp('inbox')">${appIcon('news')}События</button><button onclick="home()">${appIcon('city')}Город</button><button onclick="openApp('hub')">${appIcon('allApps')}Все разделы</button><button onclick="openApp('prefs')">${appIcon('settings')}Настройки</button></div></div>`)
 }
 function chats(){
@@ -879,7 +884,7 @@ function chats(){
   </button>`).join('')}</div>`)
 }
 function prefs(){
- page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><p class="muted">Живой город · 3.2.1</p>`)
+ page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><p class="muted">Живой город · 3.2.2</p>`)
 }
 function inbox(){
  ui.read=Date.now();save();
@@ -1587,9 +1592,9 @@ function renderCityLifePage(){
  '<div class="panel"><h3>Городская панорама</h3><div class="citylife-skyline">'+(props.length?props.map((p,i)=>'<div class="citylife-tower tower-'+(i%5)+'"><span></span><b>'+String(p.name||'Объект').slice(0,16)+'</b></div>').join(''):'<p class="muted">Купи первый объект, чтобы начать строить свой город.</p>')+'</div><p>Объектов: <b>'+game.properties.length+'</b> · Оценка портфеля: <b>'+fmt(value)+'</b></p><p>Сдано в аренду: <b>'+rented.length+'</b> · Доход: <b class="good">'+fmt(rent)+'/мин</b></p><p class="muted">Территорий: '+game.empire.lands.length+' · Мегапроектов: '+game.empire.megaProjects.length+'</p></div>'+
  '<div class="panel"><h3>Жилой комплекс «Горизонт»</h3><p class="muted">18 апартаментов под единым управлением. Высокая стоимость входа и стабильный арендный потенциал.</p><p>Цена: <b class="gold">1 250 000 ₽</b> · Оценка: <b>1 625 000 ₽</b></p><p>Аренда: <b class="good">1 850 ₽/мин</b></p><button class="action" '+(game.properties.some(p=>p.complex)?'disabled':'')+' onclick="buyResidentialComplex()">'+(game.properties.some(p=>p.complex)?'Уже в портфеле':'Приобрести комплекс')+'</button></div>'+
  '<div class="panel"><h3>Арендаторы и договоры</h3><p class="muted">Проверка арендаторов проходит раз в сутки. Качество арендатора влияет на доход от объекта.</p>'+(rented.length?rented.map(p=>'<div class="item"><div><b>'+p.name+'</b><p class="muted">'+(p.tenant?.name||'Арендатор')+' · качество договора '+Math.round((p.tenant?.quality||1)*100)+'%</p></div><b class="good">'+fmt(propertyRentRate(p))+'/мин</b></div>').join(''):'<p class="muted">Пока нет сданных объектов. Сдай недвижимость в разделе «Аренда».</p>')+(e.tenantEvents.length?'<p class="muted">'+e.tenantEvents[0]+'</p>':'')+'</div>'+
- '<div class="panel"><h3>Профессиональная команда</h3><p class="muted">Специалисты усиливают управление недвижимостью. Каждый нанимается один раз.</p>'+specialists.map(x=>{const hired=e.specialists.some(y=>y.role===x[0]);return '<div class="item"><div><b>'+x[1]+'</b><p class="muted">'+x[2]+'</p></div><button class="action" '+(hired?'disabled':'')+' onclick="hireSpecialist(\''+x[0]+'\')">'+(hired?'Нанят':fmt(x[3]))+'</button></div>';}).join('')+'</div>'+
+ '<div class="panel"><h3>Профессиональная команда</h3><p class="muted">Специалисты усиливают управление недвижимостью. Каждый нанимается один раз.</p>'+specialists.map(x=>{const hired=e.specialists.some(y=>y.role===x[0]);return '<div class="teamEntry"><div><b>'+x[1]+'</b><p class="muted">'+x[2]+'</p></div>'+(hired?'<span class="teamStatus good">✓ В команде</span>':`<button class="action" onclick="hireSpecialist('${x[0]}')">Нанять · ${fmt(x[3])}</button>`)+'</div>';}).join('')+'</div>'+
  '<div class="panel"><h3>Управление компанией</h3><p>Управляющие: <b>'+e.managers+'/3</b> · Директор: <b>'+(e.director?'нанят':'нет')+'</b></p><p class="muted">Управляющие увеличивают прибыль компании на 10% каждый, директор — на 20%.</p><button class="action" '+(e.managers>=3||!game.business.opened?'disabled':'')+' onclick="hireCityManager()">Нанять управляющего · '+fmt(25000*(e.managers+1))+'</button><button class="action" '+(e.director||!game.business.opened?'disabled':'')+' onclick="hireCityDirector()">Нанять директора · 100 000 ₽</button></div>'+
- '<div class="panel"><h3>VIP-контракты и достижения</h3><p class="muted">Выполняй долгосрочные цели и получай премии.</p>'+tasks.map(t=>'<div class="item"><div><b>'+t.title+'</b><p class="muted">'+t.desc+'</p><small class="'+(t.done?'good':'muted')+'">'+(t.done?'Выполнено':'В процессе')+' · '+fmt(t.reward)+'</small></div><button class="action" '+(!t.done||e.vipClaims.includes(t.id)?'disabled':'')+' onclick="claimVipTask(\''+t.id+'\')">'+(e.vipClaims.includes(t.id)?'Получено':'Забрать')+'</button></div>').join('')+'</div>'+
+ '<div class="panel"><h3>VIP-контракты и достижения</h3><p class="muted">Выполняй долгосрочные цели и получай премии.</p>'+tasks.map(t=>'<div class="teamEntry"><div><b>'+t.title+'</b><p class="muted">'+t.desc+'</p><small class="'+(t.done?'good':'muted')+'">'+(t.done?'Выполнено':'В процессе')+' · '+fmt(t.reward)+'</small></div><button class="action" '+(!t.done||e.vipClaims.includes(t.id)?'disabled':'')+' onclick="claimVipTask(\''+t.id+'\')">'+(e.vipClaims.includes(t.id)?'Получено':'Забрать')+'</button></div>').join('')+'</div>'+
  '<div class="panel"><h3>Расходы на содержание</h3><p class="muted">0,05% стоимости сдаваемых объектов в день. Система отключена по умолчанию.</p><p>Статус: <b>'+(e.upkeepEnabled?'включено':'выключено')+'</b></p><button class="action" onclick="togglePropertyUpkeep()">'+(e.upkeepEnabled?'Отключить':'Включить')+' обслуживание</button></div>';
 }
 function renderExpansionPage(id){const c=document.getElementById('content');if(renderEmpirePage(id))return true;
