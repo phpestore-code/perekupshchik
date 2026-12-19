@@ -93,7 +93,48 @@ input::placeholder,textarea::placeholder{color:#8797aa}
 .citylife-tower.tower-1{min-height:110px;background:linear-gradient(120deg,#83aeb1,#456c76)}.citylife-tower.tower-2{min-height:88px;background:linear-gradient(120deg,#b6c5d0,#61798d)}.citylife-tower.tower-3{min-height:125px;background:linear-gradient(120deg,#d8c18c,#9a793e)}.citylife-tower.tower-4{min-height:96px;background:linear-gradient(120deg,#8eb2a0,#477565)}
 @media(min-width:620px){.app-launcher,.folder-app-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.home-stats{gap:14px}.wallet{padding:24px}#screen{padding-left:22px;padding-right:22px}}
 @media(max-width:380px){.app-launcher,.folder-app-grid{gap:7px;padding-left:10px;padding-right:10px}.launcher-app,.launcher-folder{min-height:88px}.launcher-icon{width:41px;height:41px}.launcher-label{font-size:10px}.dock{left:8px;right:8px}.dock button{font-size:9px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}</style>
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Native mobile launcher layout */
+.app-launcher{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start!important;justify-items:center!important;gap:22px 8px!important;padding:14px 14px 26px!important;position:relative;isolation:isolate;overflow:visible}
+.launcher-app,.launcher-folder{appearance:none;-webkit-appearance:none;display:flex!important;position:relative!important;z-index:1!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;min-height:0!important;height:auto!important;padding:0 2px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;overflow:visible!important}
+.launcher-app:active,.launcher-folder:active{transform:scale(.94);border:0!important}
+.launcher-icon{width:62px!important;height:62px!important;min-width:62px;min-height:62px;border:1px solid #ffffff22;border-radius:18px!important;display:grid!important;place-items:center!important;color:#fff!important;box-shadow:0 5px 13px #0005,inset 0 1px #ffffff30!important}
+.launcher-icon svg{width:31px!important;height:31px!important;display:block!important;pointer-events:none}
+.launcher-label{display:block!important;width:100%;min-height:27px;font-size:11px!important;line-height:1.2!important;font-weight:650!important;text-align:center!important;overflow-wrap:anywhere;color:#f0f3f8!important;text-shadow:0 1px 3px #0008}
+.icon-estate{background:linear-gradient(145deg,#398eea,#1554b8)!important}.icon-market{background:linear-gradient(145deg,#f4b64d,#d77916)!important}.icon-work{background:linear-gradient(145deg,#48c98d,#13824f)!important}.icon-business{background:linear-gradient(145deg,#9673e8,#5331a6)!important}.icon-bank{background:linear-gradient(145deg,#47b8d5,#1e668d)!important}.icon-profile{background:linear-gradient(145deg,#8b9bb1,#4c5c73)!important}
+.icon-repair{background:linear-gradient(145deg,#ee735d,#b92d32)!important}.icon-rent{background:linear-gradient(145deg,#55b7dc,#276f9e)!important}.icon-construction,.icon-megabuild{background:linear-gradient(145deg,#d9aa54,#89602c)!important}.icon-auctions{background:linear-gradient(145deg,#aa75e7,#6339a3)!important}.icon-luxury{background:linear-gradient(145deg,#e1c36d,#94712e)!important}.icon-city,.icon-citylife{background:linear-gradient(145deg,#4ebda0,#176d61)!important}.icon-map{background:linear-gradient(145deg,#55a8a0,#236a69)!important}.icon-finance{background:linear-gradient(145deg,#4b9bdb,#245a9b)!important}.icon-daily{background:linear-gradient(145deg,#db8b56,#a94c30)!important}.icon-achievements{background:linear-gradient(145deg,#e1b94c,#986b19)!important}
+.launcher-folder .folder-preview{width:62px;height:62px;padding:7px;border-radius:18px;background:linear-gradient(145deg,#87909b,#555f6d);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;box-shadow:0 5px 13px #0005,inset 0 1px #ffffff55}
+.folder-mini-icon{display:grid;place-items:center;border-radius:4px;background:linear-gradient(145deg,#384e69,#1a293d);color:#e8d18c;overflow:hidden}
+.folder-mini-icon:nth-child(3n+1){background:linear-gradient(145deg,#4b9c84,#24614e)}.folder-mini-icon:nth-child(3n+2){background:linear-gradient(145deg,#5479b5,#293f72)}.folder-mini-icon:nth-child(3n){background:linear-gradient(145deg,#bd8d49,#76512c)}
+.folder-mini-icon svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2}
+.folder-view{grid-column:1/-1;width:100%;padding:12px 10px 18px;border:1px solid #65758b;border-radius:25px;background:linear-gradient(145deg,#26374df2,#17263af5);box-shadow:0 15px 40px #0006;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.folder-toolbar{display:flex;align-items:center;gap:12px;padding:4px 4px 18px}
+.folder-toolbar>div{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;color:var(--ink);font-size:15px}.folder-toolbar small{font-size:11px;color:var(--muted)}
+.folder-back{width:38px;height:38px;padding:0!important;border:1px solid var(--line)!important;border-radius:50%!important;background:#33475f!important;color:#fff!important;font-size:23px!important}
+.folder-total{color:var(--muted);font-size:11px}
+.folder-app-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:start;justify-items:center;gap:20px 6px;padding:4px 2px 8px!important}
+.folder-app-grid .launcher-app{min-height:0!important}
+.section-heading{margin-top:22px!important;margin-bottom:8px!important}
+.profile-section-title{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex-wrap:wrap!important;width:100%;margin:22px 2px 10px!important;font-size:11px!important;line-height:1.35!important}
+.profile-section-title>span:first-child{min-width:0;flex:1 1 auto}
+.profile-section-title>span:last-child{flex:0 0 auto;white-space:nowrap}
+.profile-metrics{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.profile-metric{min-width:0!important;display:flex!important;flex-direction:column!important;gap:8px!important;padding:14px!important;background:linear-gradient(145deg,#20334b,#17263a)!important;border:1px solid var(--line)!important;border-radius:17px!important}
+.profile-metric>span{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;line-height:1.35}
+.profile-metric>b{font-size:17px;overflow-wrap:anywhere;color:var(--gold2)}
+.profile-empire{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.profile-empire>div{min-width:0;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:13px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#20334b,#17263a)}
+.profile-empire strong{font-size:17px;color:var(--ink);overflow-wrap:anywhere}.profile-empire small{font-size:11px;color:var(--muted)}
+.profile-row{min-height:48px;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:12px 14px!important;border-bottom:1px solid #ffffff12!important}
+.profile-row span{min-width:0;flex:1;color:var(--text);font-size:13px}.profile-row b{flex:0 0 auto;color:var(--ink);font-size:14px}
+.profile-job{min-height:55px;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;padding:12px!important;border-bottom:1px solid #ffffff12!important}
+.profile-job>span{display:flex;align-items:center;gap:8px;min-width:0;flex:1;color:var(--text);font-size:13px}
+.profile-job>div{flex:0 0 auto;text-align:right}.profile-job small{display:block;color:var(--muted);font-size:10px}
+.profile-achievements{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-top:12px}
+.profile-achievement{min-width:0;padding:13px!important;border-radius:15px!important;background:#1a2a3e!important}.profile-achievement b{font-size:13px!important;line-height:1.3;overflow-wrap:anywhere}
+@media(max-width:360px){.app-launcher{gap:17px 3px!important;padding-left:8px!important;padding-right:8px!important}.launcher-icon,.launcher-folder .folder-preview{width:56px!important;height:56px!important;min-width:56px;min-height:56px}.launcher-icon svg{width:27px!important;height:27px!important}.launcher-label{font-size:10px!important}.folder-app-grid{gap:16px 3px!important}}
+
+</style>
 </head>
 <body>
 
@@ -443,18 +484,23 @@ function appIcon(name){
 }
 function appButton(a){
  if(!a)return '';
- return '<button type="button" class="launcher-app" data-app="'+a[0]+'"><span class="launcher-icon">'+appIcon(a[2])+'</span><span class="launcher-label">'+a[1]+'</span></button>';
+ const colors={estate:'estate',market:'market',work:'work',business:'business',bank:'bank',profile:'profile',repair:'repair',rent:'rent',construction:'construction',megabuild:'megabuild',auctions:'auctions',luxury:'luxury',city:'city',map:'map',financeEmpire:'finance',citylife:'citylife',daily:'daily',achievements:'achievements'};
+ return '<button type="button" class="launcher-app" data-app="'+a[0]+'" aria-label="'+a[1]+'"><span class="launcher-icon icon-'+(colors[a[0]]||'default')+'">'+appIcon(a[2])+'</span><span class="launcher-label">'+a[1]+'</span></button>';
 }
 function folderButton(f){
- return '<button type="button" class="launcher-folder" data-folder="'+f.id+'"><span class="launcher-icon">'+appIcon(f.icon)+'</span><b>'+f.title+'</b><small>'+f.subtitle+'</small><span class="folder-count">'+f.apps.length+' разделов</span></button>';
+ const preview=f.apps.slice(0,9).map(id=>{const a=appCatalog.find(x=>x[0]===id);return a?'<span class="folder-mini-icon">'+appIcon(a[2])+'</span>':'';}).join('');
+ return '<button type="button" class="launcher-folder" data-folder="'+f.id+'" aria-label="Открыть папку '+f.title+'"><span class="folder-preview">'+preview+'</span><span class="launcher-label">'+f.title+'</span></button>';
 }
 function renderAllApps(){
  const root=document.getElementById('appLauncher');
- if(root)root.innerHTML=appCatalog.slice(0,6).map(appButton).join('')+appFolders.map(folderButton).join('');
+ if(root){
+  root.classList.remove('folder-open');
+  root.innerHTML=appCatalog.slice(0,6).map(appButton).join('')+appFolders.map(folderButton).join('');
+ }
  const count=document.getElementById('appCount');
- if(count)count.textContent='6 основных · '+appFolders.length+' папки';
+ if(count)count.textContent='6 приложений · '+appFolders.length+' папки';
  const h=document.querySelector('.section-heading');
- if(h&&h.firstChild)h.firstChild.textContent='ОСНОВНЫЕ ПРИЛОЖЕНИЯ ';
+ if(h&&h.firstChild)h.firstChild.textContent='ПРИЛОЖЕНИЯ ';
 }
 function openFolder(id){
  const f=appFolders.find(x=>x.id===id);
@@ -462,26 +508,9 @@ function openFolder(id){
  const root=document.getElementById('appLauncher');
  if(!root)return;
  const apps=f.apps.map(appId=>appButton(appCatalog.find(x=>x[0]===appId))).join('');
- root.innerHTML='<div class="folder-toolbar"><button type="button" class="folder-back" data-home-launcher>‹ Главная</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div></div><div class="folder-app-grid">'+apps+'</div>';
- const h=document.querySelector('.section-heading');
- if(h&&h.firstChild)h.firstChild.textContent=f.title.toUpperCase()+' ';
+ root.classList.add('folder-open');
+ root.innerHTML='<div class="folder-view"><div class="folder-toolbar"><button type="button" class="folder-back" data-home-launcher aria-label="Закрыть папку">‹</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div><span class="folder-total">'+f.apps.length+'</span></div><div class="folder-app-grid">'+apps+'</div></div>';
 }
-// Render launcher as soon as its functions and markup are available.
-if(document.readyState==='loading'){
- document.addEventListener('DOMContentLoaded',()=>{try{renderAllApps();}catch(e){console.error('Launcher render failed',e);}});
-}else{
- try{renderAllApps();}catch(e){console.error('Launcher render failed',e);}
-}
-
-document.addEventListener('click',function(e){
- const target=e.target&&e.target.closest?e.target:null;
- if(!target)return;
- const app=target.closest('[data-app]');
- if(app){e.preventDefault();openApp(app.getAttribute('data-app'));return;}
- const folder=target.closest('[data-folder]');
- if(folder){e.preventDefault();openFolder(folder.getAttribute('data-folder'));return;}
- if(target.closest('[data-home-launcher]')){e.preventDefault();home();}
-},true);
 function home(){
  currentApp='home';
  document.querySelectorAll('.dock [data-nav]').forEach(b=>b.removeAttribute('aria-current'));
