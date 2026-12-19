@@ -361,6 +361,25 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
 .section-heading span{font-size:9px;color:#8a9aa5;font-weight:600;letter-spacing:0}
 @media(max-width:360px){.app-launcher{gap:7px;padding-left:10px;padding-right:10px}.launcher-app{min-height:84px;font-size:9px}.launcher-icon{width:39px;height:39px}}
 
+
+/* ISOMETRIC EMPIRE — главный экран с полным каталогом приложений */
+.city-showcase{margin:10px 14px 16px;padding:14px 14px 0;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,#315b69 0,#1b3449 48%,#142437 100%);border:1px solid #6c8490;box-shadow:0 12px 30px #172b4030}
+.city-caption{color:#e7ca8a;font-size:10px;letter-spacing:1.2px}
+.city-caption b{color:#fff3d4;font-size:12px}
+.isometric-city{height:132px;margin:4px -5px 0;perspective:360px;overflow:hidden}
+.isometric-city:before{left:4%;right:4%;bottom:-54px;height:112px;transform:rotateX(58deg) rotateZ(-8deg);background:repeating-linear-gradient(90deg,#d9e8e51a 0 2px,transparent 2px 34px),repeating-linear-gradient(0deg,#d9e8e51a 0 2px,transparent 2px 28px),linear-gradient(135deg,#456b70,#203d50);border:1px solid #a9c5c533;border-radius:10px}
+.tower{bottom:22px;width:34px;border-radius:3px 3px 0 0;box-shadow:7px 7px 0 #07162670,inset 3px 0 #ffffff20}
+.tower:after{inset:8px 6px;background:repeating-linear-gradient(0deg,#f6dca8c9 0 3px,transparent 3px 10px),repeating-linear-gradient(90deg,transparent 0 7px,#183044 7px 9px)}
+.tower-a{height:62px;left:10%;width:30px}.tower-b{height:91px;left:27%;width:38px}.tower-c{height:51px;left:48%;width:29px}.tower-d{height:76px;left:66%;width:36px}.tower-e{height:43px;left:86%;width:27px}
+.app-launcher{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:5px 14px 26px}
+.launcher-app{min-height:94px;padding:10px 4px 9px;border-radius:17px;border:1px solid #dce5eb;background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(235,243,247,.94));box-shadow:0 7px 18px rgba(28,57,76,.09),inset 0 1px #fff;color:#183448;gap:8px}
+.launcher-app:active{transform:translateY(1px) scale(.97);box-shadow:0 2px 7px #18344820}
+.launcher-icon{width:46px;height:46px;border-radius:15px;font-size:24px;box-shadow:inset 0 1px 2px #ffffff80,0 5px 10px #17324720}
+.launcher-label{font-size:10px;line-height:1.2;font-weight:750}
+.section-heading{margin:18px 18px 9px;color:#294858;font-size:14px;font-weight:850;letter-spacing:.35px}
+.section-heading span{font-size:10px;color:#718795;background:#e7eef2;border-radius:20px;padding:5px 8px}
+@media(max-width:360px){.app-launcher{gap:7px;padding-left:10px;padding-right:10px}.launcher-app{min-height:88px}.launcher-icon{width:41px;height:41px;font-size:22px}.launcher-label{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -383,7 +402,7 @@ button.secondary,.secondary{background:#26364b;color:#e5c985;border:1px solid #5
  <div class="city-caption"><span>ТВОЙ ГОРОД</span><b>Империя растёт</b></div>
  <div class="isometric-city" aria-hidden="true"><i class="tower tower-a"></i><i class="tower tower-b"></i><i class="tower tower-c"></i><i class="tower tower-d"></i><i class="tower tower-e"></i></div>
 </div>
-<div class="section-heading">ВСЕ ПРИЛОЖЕНИЯ <span>17 разделов</span></div>
+<div class="section-heading">ВСЕ ПРИЛОЖЕНИЯ <span id="appCount">17 разделов</span></div>
 <div class="app-launcher" id="appLauncher"></div>
 <div class="dock">
 <button onclick="openApp('bank')">🏦</button>
@@ -682,7 +701,9 @@ const appCatalog=[
 function renderAllApps(){
  const root=document.getElementById('appLauncher');
  if(!root)return;
- root.innerHTML=appCatalog.map(a=>'<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon '+a[3]+'">'+a[1]+'</span><span class="launcher-label">'+a[2]+'</span></button>').join('');
+ const count=document.getElementById('appCount');
+ if(count)count.textContent=appCatalog.length+' разделов';
+ root.innerHTML=appCatalog.map(a=>'<button class="launcher-app" onclick="openApp(\\''+a[0]+'\\')"><span class="launcher-icon '+a[3]+'">'+a[1]+'</span><span class="launcher-label">'+a[2]+'</span></button>').join('');
 }
 function openFolder(id){
  const folder=appFolders[id];if(!folder)return;
