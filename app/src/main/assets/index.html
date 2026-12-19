@@ -495,6 +495,7 @@ const defaults={
 };
 
 let game;
+let activeJob=null;
 try{
  game=JSON.parse(localStorage.getItem('estateGame'))||{};
 }catch(e){game={};}
@@ -512,7 +513,7 @@ game.work.activeJob=game.work.activeJob||null;
 game.business={opened:false,employees:0,level:1,branches:0,lastBusinessAt:Date.now(),...(game.business||{})};
 game.business.branches=Math.max(0,Math.min(3,Number(game.business.branches)||0));
 game.construction={projects:[],...(game.construction||{})};
-initEmpire();game.construction.projects=Array.isArray(game.construction.projects)?game.construction.projects:[];
+activeJob=game.work.activeJob;initEmpire();game.construction.projects=Array.isArray(game.construction.projects)?game.construction.projects:[];
 game.daily={date:'',stats:{orders:0,income:0,rent:0},claimed:[],eventUsed:false,...(game.daily||{})};game.daily.stats={orders:0,income:0,rent:0,...(game.daily.stats||{})};game.daily.claimed=Array.isArray(game.daily.claimed)?game.daily.claimed:[];ensureDailyReset();
 game.business.level=Math.max(1,Math.min(3,Math.floor(Number(game.business.level)||1)));
 game.business.employees=Math.max(0,Math.min(10,Math.floor(Number(game.business.employees)||0)));
@@ -529,7 +530,6 @@ if(!game.districts.unlocked.includes('outskirts'))game.districts.unlocked.unshif
 game.properties.forEach(p=>{if(!p.district)p.district='outskirts';});
 game.cityLife={marketIndex:100,lastMarketUpdate:Date.now(),marketTrend:0,vipClaims:[],upkeepEnabled:false,lastUpkeepDate:'',managers:0,director:false,specialists:[],lastTenantReview:Date.now(),tenantEvents:[],...(game.cityLife||{})};game.cityLife.vipClaims=Array.isArray(game.cityLife.vipClaims)?game.cityLife.vipClaims:[];game.cityLife.specialists=Array.isArray(game.cityLife.specialists)?game.cityLife.specialists:[];game.cityLife.tenantEvents=Array.isArray(game.cityLife.tenantEvents)?game.cityLife.tenantEvents:[];game.properties.forEach(p=>{if(p.rented&&!p.tenant)p.tenant={name:'Надёжный арендатор',quality:1};});
 
-let activeJob=game.work.activeJob;
 let currentApp='home';
 
 const professions={
@@ -783,15 +783,30 @@ function appIcon(name){
  };
  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(p[name]||p.building)+'</svg>';
 }
-function appButton(a){return '<button class="launcher-app" onclick="openApp(\''+a[0]+'\')"><span class="launcher-icon">'+appIcon(a[2])+'</span><span class="launcher-label">'+a[1]+'</span></button>';}
-function renderAllApps(){const count=document.getElementById('appCount');if(count)count.textContent='6 основных · 3 папки';}
-
+function appButton(a){
+ if(!a)return '';
+ return '<button type="button" class="launcher-app" data-app="'+a[0]+'"><span class="launcher-icon">'+appIcon(a[2])+'</span><span class="launcher-label">'+a[1]+'</span></button>';
+}
+function folderButton(f){
+ return '<button type="button" class="launcher-folder" data-folder="'+f.id+'"><span class="launcher-icon">'+appIcon(f.icon)+'</span><b>'+f.title+'</b><small>'+f.subtitle+'</small><span class="folder-count">'+f.apps.length+' разделов</span></button>';
+}
+function renderAllApps(){
+ const root=document.getElementById('appLauncher');
+ if(root)root.innerHTML=appCatalog.slice(0,6).map(appButton).join('')+appFolders.map(folderButton).join('');
+ const count=document.getElementById('appCount');
+ if(count)count.textContent='6 основных · '+appFolders.length+' папки';
+ const h=document.querySelector('.section-heading');
+ if(h&&h.firstChild)h.firstChild.textContent='ОСНОВНЫЕ ПРИЛОЖЕНИЯ ';
+}
 function openFolder(id){
- const f=appFolders.find(x=>x.id===id);if(!f)return;
- const root=document.getElementById('appLauncher');if(!root)return;
- const apps=f.apps.map(id=>appButton(appCatalog.find(x=>x[0]===id))).join('');
- root.innerHTML='<div class="folder-toolbar"><button class="folder-back" data-home-launcher onclick="home()">‹ Главная</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div></div><div class="folder-app-grid">'+apps+'</div>';
- const h=document.querySelector('.section-heading');if(h)h.firstChild.textContent=f.title.toUpperCase()+' ';
+ const f=appFolders.find(x=>x.id===id);
+ if(!f)return;
+ const root=document.getElementById('appLauncher');
+ if(!root)return;
+ const apps=f.apps.map(appId=>appButton(appCatalog.find(x=>x[0]===appId))).join('');
+ root.innerHTML='<div class="folder-toolbar"><button type="button" class="folder-back" data-home-launcher>‹ Главная</button><div><b>'+f.title+'</b><small>'+f.subtitle+'</small></div></div><div class="folder-app-grid">'+apps+'</div>';
+ const h=document.querySelector('.section-heading');
+ if(h&&h.firstChild)h.firstChild.textContent=f.title.toUpperCase()+' ';
 }
 // Render launcher as soon as its functions and markup are available.
 if(document.readyState==='loading'){
@@ -801,13 +816,13 @@ if(document.readyState==='loading'){
 }
 
 document.addEventListener('click',function(e){
- const app=e.target.closest('[data-app]');
+ const target=e.target&&e.target.closest?e.target:null;
+ if(!target)return;
+ const app=target.closest('[data-app]');
  if(app){e.preventDefault();openApp(app.getAttribute('data-app'));return;}
- const folder=e.target.closest('[data-folder]');
+ const folder=target.closest('[data-folder]');
  if(folder){e.preventDefault();openFolder(folder.getAttribute('data-folder'));return;}
- if(e.target.closest('[data-home-launcher]')){e.preventDefault();home();return;}
- const dock=e.target.closest('.dock button');
- if(dock){e.preventDefault();const raw=dock.getAttribute('onclick')||'';const match=raw.match(/openApp\('([^']+)'\)/);if(match)openApp(match[1]);}
+ if(target.closest('[data-home-launcher]')){e.preventDefault();home();}
 },true);
 function home(){
  currentApp='home';
