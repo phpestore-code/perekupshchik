@@ -47,8 +47,8 @@ function content(){
  '<label>Почта<input type="email" name="email" autocomplete="email" placeholder="Электронная почта" required></label><label>Пароль<input type="password" name="password" autocomplete="'+(reg?'new':'current')+'-password" minlength="8" placeholder="Минимум 8 символов" required></label>'}
  <button class="primary">${nick?'Создать профиль':reg?'Зарегистрироваться':'Войти'}</button></form>
  ${nick?b('exit','Выйти из аккаунта'):b(reg?'login':'signup',reg?'Уже есть аккаунт':'Создать аккаунт')}<p>Онлайн-прогресс сохраняется на сервере</p>`}
- const title={desk:'Мой город',market:'Рынок жилья',mine:'Мои объекты',top:'Лучшие агенты',profile:'Мой профиль'}[page];
- const head=line('<h1>'+title+'</h1>',b('refresh','Обновить'));
+ const title={desk:'Мой город',market:'Рынок жилья',mine:'Портфель',top:'Лучшие агенты',profile:'Мой профиль'}[page];
+ const head=(page==='mine'?header51(18):'')+line('<h1>'+title+'</h1>',b('refresh','Обновить'));
  const lvl=1+Math.floor(p.jobs/10),rent=p.homes.reduce((s,h)=>s+h.rent,0);
  if(page==='desk'||page==='profile'){
  const info=`<section><div class="line"><div class="line">${face(p)}<b>${esc3(p.nick)}</b></div><small>Ур. ${lvl}</small></div>
@@ -57,12 +57,12 @@ function content(){
  }
  if(page==='top')return head+'<section><small>Топ-10 по числу показов</small>'+p.top.map((v,i)=>line('<b>'+(i+1)+'. '+esc3(v.nick)+'</b>','<b class="green48">'+v.jobs+'</b>')).join('')+'</section>';
  const balance=head+(p.battle.bonus?'<p>Бонус за районы · +'+p.battle.bonus+'% уже учтён в аренде</p>':'')+'<section>'+line('Баланс','<b>'+rub(p.cash)+'</b>')+'</section>';
- const card=(k,who,body)=>`<section>${pic46(k+5,true)}<small>${who}</small><h2>${names[k]}</h2><p>Аренда · ${rub(bonusRent(rate[k]))}/мин</p>${body}</section>`;
+ const card=(k,who,body,extra=0)=>`<section>${pic46(k+5,true)}<small>${who}</small><h2>${names[k]}</h2><p>Аренда · ${rub(bonusRent(rate[k]+extra))}/мин</p>${body}</section>`;
  if(page==='market')return balance+'<small>От игроков</small>'+(p.market.length?p.market.map((h,i)=>card(h.kind,esc3(h.nick)+' · № '+h.id,b('trade-'+i,'Купить · '+rub(h.price),true)+b('quote-'+h.id,'Предложить цену')+b('dm-'+h.owner,'Написать продавцу'))).join(''):'<p>Пока нет объявлений от других игроков.</p>')+'<small>От города</small>'+[1,2,3].map(k=>card(k,'Москва',b('buy-'+k,'Купить · '+rub(cost[k]),true))).join('');
- return balance+(p.homes.length?b('rent','Собрать аренду · '+rub(bonusRent(rent)),true)+'<p>Доход копится до 24 часов. Перед продажей собери аренду.</p>'+p.homes.map(h=>card(h.kind,'Объект № '+h.id, b('lease-'+h.id,doc(h).leased===false?'Сдать в аренду':'Снять с аренды')+(doc(h).repair?'<p>После ремонта · +5 000 ₽/мин до бонуса</p>':'')+(doc(h).cost?'<p>Вложено · '+rub(doc(h).cost+doc(h).repair)+'</p>':'')+(ownLot(h)?b('lot-'+ownLot(h).id,'Идут торги'):h.price?b('cancel-'+h.id,'Снять с рынка · '+rub(h.price)):`<label>Цена продажи, ₽<input type="number" id="price${h.id}" data-id="${h.id}" data-cost="${doc(h).cost?doc(h).cost+doc(h).repair:0}" value="${cost[h.kind]}"></label><p id="profit${h.id}">${doc(h).cost?"Прибыль при продаже · "+rub(cost[h.kind]-doc(h).cost-doc(h).repair):"Цена покупки неизвестна"}</p>${b('list-'+h.id,'Выставить на рынок',true)+b('sell-'+h.id,'На аукцион · 3 мин')}`))).join(''):'<section><h2>Начни с комнаты</h2><p>Цена 1 200 000 ₽. Проводи показы, чтобы накопить на первую покупку.</p>'+b('market','На рынок',true)+'</section>')
+ return balance+(p.homes.length?b('rent','Собрать аренду · '+rub(bonusRent(rent)),true)+'<p>Доход копится до 24 часов. Перед продажей собери аренду.</p>'+p.homes.map(h=>card(h.kind,'Объект № '+h.id, b('lease-'+h.id,doc(h).leased===false?'Сдать в аренду':'Снять с аренды')+(doc(h).repair?'<p>Ремонт учтён в ставке</p>':'')+(doc(h).cost?'<p>Вложено · '+rub(doc(h).cost+doc(h).repair)+'</p>':'')+(ownLot(h)?b('lot-'+ownLot(h).id,'Идут торги'):h.price?b('cancel-'+h.id,'Снять с рынка · '+rub(h.price)):`<label>Цена продажи, ₽<input type="number" id="price${h.id}" data-id="${h.id}" data-cost="${doc(h).cost?doc(h).cost+doc(h).repair:0}" value="${cost[h.kind]}"></label><p id="profit${h.id}">${doc(h).cost?"Прибыль при продаже · "+rub(cost[h.kind]-doc(h).cost-doc(h).repair):"Цена покупки неизвестна"}</p>${b('list-'+h.id,'Выставить на рынок',true)+b('sell-'+h.id,'На аукцион · 3 мин')}`),doc(h).repair?5000:0)).join(''):'<section><h2>Начни с комнаты</h2><p>Цена 1 200 000 ₽. Проводи показы, чтобы накопить на первую покупку.</p>'+b('market','На рынок',true)+'</section>')
 }
 let draft='';
-root.oninput=e=>{if(+e.target.dataset.cost){document.getElementById('profit'+e.target.dataset.id).textContent='Прибыль при продаже · '+rub(+e.target.value-Number(e.target.dataset.cost));return}if(e.target.id==='find51'){search=e.target.value;root.querySelector('#rows51').innerHTML=list51();return}if(e.target.matches('.send49 input'))draft=e.target.value};
+root.oninput=e=>{if(+e.target.dataset.cost){document.getElementById('profit'+e.target.dataset.id).textContent='Прибыль при продаже · '+rub(+e.target.value-Number(e.target.dataset.cost));return}if(e.target.name==='amount'&&page==='tradeform'){document.getElementById('discount51').textContent='Скидка · '+rub(listing.price-Number(e.target.value));return}if(e.target.id==='find51'){search=e.target.value;root.querySelector('#rows51').innerHTML=list51();return}if(e.target.matches('.send49 input'))draft=e.target.value};
 let tab='public',peer=null,personId=null,lotId=null,attached=null,stamp=0,revision=0,polling=false;
 const person=id=>id===p.id?p:p.people.find(x=>x.id===id)||{id,nick:'Игрок '+id,avatar:0};
 const face=x=>`<i class="av49 a${x.avatar||0} ${x.online||x.id===p.id?'live':''}"></i>`;
@@ -146,7 +146,7 @@ function desktop(){
  return `<main class="body49 phone51">
  <div class="status51"><b id="hour51"></b><span>● &nbsp;${p.online} в сети</span><b>▂▄▆ &nbsp;▰</b></div>
  <button class="glass51 money51" data-do="bank">${ico(16)}<div>Сберегай · Основной счёт<strong>${rub(p.cash)}</strong><span>Аренда +${rub(bonusRent(p.homes.reduce((s,h)=>s+(doc(h).leased===false?0:rate[h.kind]+(doc(h).repair?5000:0)),0)))}/мин</span></div></button>
- <button class="glass51 estate51" data-do="mine">${appIcon('city')} Мои объекты <span>${p.homes.length} шт.</span></button>
+ <button class="glass51 estate51" data-do="mine">${appIcon('city')} Мои объекты <span>${p.homes.length}</span></button>
  <div class="widgets51"><button class="glass51" data-do="profile"><i class="xp51" style="--p:${p.jobs%10*10}%"><b>${1+Math.floor(p.jobs/10)}</b></i><div>${esc3(p.nick)}<p>${p.jobs%10} / 10 показов</p></div></button>
  <button class="glass51" data-do="auction"><div>${ico(4)} Аукцион<strong>Лотов · ${p.lots.length}</strong><p>${p.lots.length?'До конца <span data-time="'+p.lots[0].left+'"></span>':'Открыть торги'}</p></div></button></div>
  <div class="apps51">${routes.slice(0,16).map((_,i)=>app51(i,counts[i])).join('')}</div>
@@ -184,7 +184,7 @@ function thread51(){
 }
 function trade51(){
  const l=listing;
- return header51(5,'chat')+'<h1>Торг · '+nick(peer)+'</h1><section>'+pic46(l.kind+5,true)+'<h2>'+names[l.kind]+' №'+l.home+'</h2><p>Цена продавца</p><strong>'+rub(l.price)+'</strong></section>'+`<form><label>Моё предложение, ₽<input name="amount" type="number" min="100000" max="${l.price}" value="${l.amount}" required></label><p>Деньги спишутся только после согласования цены и подтверждения покупки.</p><button class="primary">Отправить предложение</button></form>`+b('thread','Вернуться в чат')
+ return header51(5,'chat')+'<h1>Торг · '+nick(peer)+'</h1><section>'+pic46(l.kind+5,true)+'<h2>'+names[l.kind]+' №'+l.home+'</h2><p>Цена продавца</p><strong>'+rub(l.price)+'</strong></section>'+`<form><label>Моё предложение, ₽<input name="amount" type="number" min="100000" max="${l.price}" value="${l.amount}" required></label><b id="discount51" class="green48">Скидка · ${rub(l.price-l.amount)}</b><p>Деньги спишутся только после согласования цены и подтверждения покупки.</p><button class="primary">Отправить предложение</button></form>`+b('thread','Вернуться в чат')
 }
 let recordId=0,bankMode='pay';
 const doc=h=>p.docs.find(x=>x.id===h.id)||{};
@@ -243,27 +243,16 @@ function auction(){
  <section><h2>История ставок</h2>${l.bids.slice(0,4).map(x=>`<div class="line">${face(person(x.player))}<b>${nick(x.player)}</b><span>${rub(x.amount)}</span></div>`).join('')||'<p>Ставок ещё нет</p>'}</section>
  ${l.seller===p.id?'<p>Твой лот</p>':l.bidder===p.id?'<section>Твоя ставка лидирует</section>':b('bid-'+l.id+'-'+amount,'Ставка '+rub(amount),true)}`
 }
-function chat(){
- const tabs=buttonRow([['public','Общий'],['private','Личные'],['friends','Друзья']],tab);
- let html='<h1>Чаты</h1>'+tabs;
- if(tab==='friends'||(tab==='private'&&!peer)){
- const ids=[...new Set(p.messages.filter(m=>m.recipient).map(m=>m.sender===p.id?m.recipient:m.sender))].reverse();
- if(tab==='private')return html+'<section><small>Диалоги</small>'+ (ids.map(id=>b('dm-'+id,nick(id))).join('')||'<p>Выбери собеседника во вкладке «Друзья».</p>')+'</section>';
+function friends51(){
  const others=p.people.filter(x=>x.id!==p.id);
- return html+'<section><small>Друзья и заявки</small>'+(others.filter(x=>x.friend&&x.friend!=='none').map(item).join('')||'<p>Открой профиль игрока, чтобы добавить его в друзья.</p>')+'</section><section><small>Игроки города</small>'+ (others.filter(x=>!x.friend||x.friend==='none').map(item).join('')||'<p>Других игроков пока нет.</p>')+'</section>'
- }
- const msgs=p.messages.filter(m=>tab==='public'?!m.recipient:(m.sender===peer&&m.recipient===p.id)||(m.recipient===peer&&m.sender===p.id));
- return html+(peer?b('private','‹ '+nick(peer)):'')+'<div class="feed49">'+(msgs.map(m=>{
- const x=person(m.sender),h=p.market.find(y=>y.id===m.home&&y.owner===m.sender)|| (m.sender===p.id&&p.homes.find(y=>y.id===m.home&&y.price));
- return `<div class="msg49 ${m.sender===p.id?'mine49':''}">${face(x)}<div class="bubble49"><b data-do="person-${x.id}">${esc3(x.nick)}</b><p>${esc3(m.body)}</p>${h?pic46(h.kind+5,true)+b('offer-'+h.id,names[h.kind]+' · '+rub(h.price)):m.home?'<p>Объявление недоступно</p>':''}<time>${new Date(m.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time></div></div>`
- }).join('')||'<section><p>Здесь появятся сообщения. Начни разговор или прикрепи объявление кнопкой «+».</p></section>')+'</div>'+ (attached?b('detach','Объект № '+attached+' ×'):'')+`<form class="send49">${b('attach','<svg aria-label="Прикрепить объявление" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>')}<input name="body" placeholder="Написать…" autocomplete="off" maxlength="300" required><button class="primary" aria-label="Отправить">➤</button></form>`
+ return header51(6)+b('contacts','Найти игрока')+'<section><small>Друзья и заявки</small>'+(others.filter(x=>x.friend&&x.friend!=='none').map(item).join('')||'<p>Открой профиль игрока, чтобы добавить его в друзья.</p>')+'</section><section><small>Игроки города</small>'+ (others.filter(x=>!x.friend||x.friend==='none').map(item).join('')||'<p>Других игроков пока нет.</p>')+'</section>'
 }
 const ownLot=h=>p.lots.find(x=>x.home===h.id);
 function render49(){
  switch(page){
  case 'battle':case 'missions':case 'rewards':return war();
  case 'desk':return desktop();
- case 'friends':tab='friends';return '<h1>Друзья</h1>'+b('contacts','Найти игрока')+chat().split('</div>').slice(1).join('</div>');
+ case 'friends':return friends51();
  case 'thread':return thread51();
  case 'contacts':return header51(5,'chat')+'<h1>Новый чат</h1>'+search51()+'<div id="rows51">'+list51()+'</div>';
  case 'newgroup':return header51(5,'chat')+'<h1>Новая группа</h1><form><input name="title" minlength="2" maxlength="32" required placeholder="Название группы">'+(p.people.filter(x=>x.friend==='yes').map(x=>'<label class="line">'+esc3(x.nick)+'<input type="checkbox" name="member" value="'+x.id+'"></label>').join('')||'Сначала добавь друзей')+'<button class="primary">Создать</button></form>';
@@ -321,7 +310,7 @@ function socialClock(){
 }
 
 function draw(next){
- if(next==='intro'){draft='';tab='public';peer=attached=null}
+ if(next==='intro'){listing=null;channel='public';draft='';tab='public';peer=attached=null}
  const old=page;page=next;root.hidden=false;
  const auth=['intro','nick','login','signup'].includes(page);
  root.innerHTML='<article class="'+(auth?'splash':'play49 page-'+page)+'">'+(auth?content():shell())+'<div role="status" id="error48"></div></article>';
@@ -446,6 +435,7 @@ window.onlineGame={visible:()=>!root.hidden,show:()=>draw('intro'),back(){
 }};
 setInterval(clock48,500);draw('intro');
 })();
+
 
 
 

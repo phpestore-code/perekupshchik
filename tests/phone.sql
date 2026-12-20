@@ -28,15 +28,16 @@ reset role;
 do $$begin if (select cash from estate_online.players where id=2)<>843000 or (select cash from estate_online.players where id=1)<>2100000 or (select owner from estate_online.homes where id=1)<>2 then raise exception 'balance';end if;end $$;
 update estate_online.homes set paid=now()-interval '2 minutes';
 set local role authenticated;
-do $declare s jsonb;begin
+do $$declare s jsonb;begin
  s:=public.estate_phone('rent');
  if (s->>'cash')::int<>925000 then raise exception 'rent';end if;
  perform public.estate_phone('lease','{"id":1,"was":true}');
-end$;
+end$$;
 reset role;
 update estate_online.homes set paid=now()-interval '2 minutes';
 set local role authenticated;
-do $begin if public.estate_phone('state')#>>'{homes,0,rent}'<>'0' then raise exception 'vacant';end if;end$;
+do $$begin if public.estate_phone('state')#>>'{homes,0,rent}'<>'0' then raise exception 'vacant';end if;end$$;
 select 'phone OK';
 rollback;
+
 
