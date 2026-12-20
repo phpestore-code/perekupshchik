@@ -28,10 +28,25 @@ jobs:
             sed 's|<script src="online.js">|<script src="preview.js"></script><script src="online.js">|' "$tmp/world/index.html" > "$tmp/world/$view.html"
             google-chrome --headless --disable-gpu --window-size=412,884 --hide-scrollbars --virtual-time-budget=700 --screenshot="$PWD/$view.png" "file://$tmp/world/$view.html" 2>/dev/null
           done
+          test "$(sha256sum intro.png login.png desk.png profile.png market.png mine.png top.png | cut -d' ' -f1 | sort -u | wc -l)" = 7
       - uses: actions/upload-artifact@v4
         with:
           name: Online-views
           path: '*.png'
+      - name: Verify email registration settings and guest access
+        continue-on-error: true
+        run: |
+          node <<'JS'
+          const code = require('fs').readFileSync('app/src/main/assets/online.js','utf8');
+          const [,url,apikey]=code.match(/const url='([^']+)',key='([^']+)'/);
+          (async()=>{
+            const settings=await fetch(url+'/auth/v1/settings',{headers:{apikey}});
+            const data=await settings.json();
+            const r=await fetch(url+'/rest/v1/rpc/estate_play',{method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify({op:'state',args:{}})});
+            console.log('Email:',data.external?.email,'autoconfirm:',data.mailer_autoconfirm,'signup disabled:',data.disable_signup,'guest response:',r.status);
+            if(!settings.ok||!data.external?.email||data.disable_signup||![401,403].includes(r.status))process.exit(1)
+          })()
+          JS
       - name: Build preview or signed APK
         env:
           STORE_B64: ${{ secrets.CITY_KEYSTORE_BASE64 }}
@@ -55,4 +70,5 @@ jobs:
         with:
           name: Perekupshchik-APK
           path: game.apk
+
 
