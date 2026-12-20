@@ -27,6 +27,14 @@ jobs:
           timeout 35s "$tmp/Godot_v4.4.1-stable_linux.x86_64" --headless --path "$tmp/world" --quit-after 300 -- --smoke 2>&1 | tee "$tmp/test.log"
           grep -q DISTRICT_SMOKE_OK "$tmp/test.log"
           ! grep -q 'SCRIPT ERROR' "$tmp/test.log"
+          if command -v xvfb-run > /dev/null; then
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 50s xvfb-run -a "$tmp/Godot_v4.4.1-stable_linux.x86_64" --path "$tmp/world" --quit-after 140 -- --photos || echo "No graphical preview"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: District-views
+          path: '*.png'
+          if-no-files-found: ignore
       - name: Build preview or signed APK
         env:
           STORE_B64: ${{ secrets.CITY_KEYSTORE_BASE64 }}

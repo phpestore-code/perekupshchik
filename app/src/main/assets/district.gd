@@ -1,7 +1,7 @@
 extends Node3D
 const HOME = Vector3(-8.8,0,6)
 const ROOM = Vector3(250,0,0)
-const START = Vector3(-6.3,0,8.5)
+const START = Vector3(-7.45,0,8.35)
 const PARK = Vector3(-3.2,0,4)
 const PLACES = [
  [HOME,"Дом","door"],[Vector3(8.8,0,6),"Банк","bank"],
@@ -326,6 +326,7 @@ func _ready():
  restore()
  lighting()
  if testing: smoke()
+ if "--photos" in OS.get_cmdline_user_args():photos()
 
 func lighting():
  var f = smoothstep(-0.15,0.38,sin((clock-6)*TAU/24))
@@ -566,4 +567,22 @@ func smoke():
  clock=21
  lighting()
  print("DISTRICT_SMOKE_OK")
+ get_tree().quit()
+func photos():
+ for view in ["street","room","drive","river"]:
+  if view=="room":interact()
+  if view=="drive":
+   rescue()
+   player.position=PARK+Vector3.LEFT*1.7
+   context()
+   interact()
+  if view=="river":
+   rescue()
+   player.position=Vector3(38,0,9)
+   yaw=-1.24
+   clock=18.4
+   lighting()
+  for i in range(4):await get_tree().physics_frame
+  await RenderingServer.frame_post_draw
+  get_viewport().get_texture().get_image().save_png(OS.get_environment("GITHUB_WORKSPACE")+"/"+view+".png")
  get_tree().quit()
