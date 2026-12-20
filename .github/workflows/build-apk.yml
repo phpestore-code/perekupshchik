@@ -17,6 +17,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Check client and capture portrait screens
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          cp -r app/src/main/assets "$tmp/world"
+          node --check "$tmp/world/online.js"
+          cp tests/preview.js "$tmp/world"
+          for view in intro login desk profile market mine top; do
+            sed 's|<script src="online.js">|<script src="preview.js"></script><script src="online.js">|' "$tmp/world/index.html" > "$tmp/world/$view.html"
+            google-chrome --headless --disable-gpu --window-size=412,884 --hide-scrollbars --virtual-time-budget=700 --screenshot="$PWD/$view.png" "file://$tmp/world/$view.html" 2>/dev/null
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Online-views
+          path: '*.png'
       - name: Build preview or signed APK
         env:
           STORE_B64: ${{ secrets.CITY_KEYSTORE_BASE64 }}
@@ -40,3 +55,4 @@ jobs:
         with:
           name: Perekupshchik-APK
           path: game.apk
+

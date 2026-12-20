@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 4.7</title>
+<title>Перекупщик недвижимости 4.8</title>
 <style>
 .ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
 .emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
@@ -562,6 +562,46 @@ body[data-look]:not([data-look="-1"]) .face,body[data-look]:not([data-look="-1"]
 #screen .profile-metric b{font-size:clamp(12px,3.35vw,16px);white-space:normal}
 #screen .profile-metric{min-width:0}
 #screen .plastic strong{font-size:clamp(19px,6.1vw,30px)}
+#net{position:fixed;inset:0;overflow:auto;z-index:2147483640;background:#0b1322;color:#fff;font:15px/1.45 system-ui,sans-serif;overscroll-behavior:contain}
+#net[hidden]{display:none}
+#net article{margin:auto;max-width:540px;min-height:100%;padding:24px 20px 36px;background:linear-gradient(#0b132220,#0b1322 320px),var(--world) center top/100% auto no-repeat;display:flex;flex-direction:column;gap:14px}
+#net article.splash{background:linear-gradient(#11172733,#07102405 35%,#081326e8 66%,#081326 97%),var(--world) center/cover;justify-content:flex-end}
+#net h1,#net h2,#net p{margin:0;color:inherit;line-height:1.24}
+#net h1{font-size:30px;letter-spacing:-1px;text-shadow:0 2px 15px #101726}
+#net h2{font-size:18px}
+#net p{font-size:14px;color:#c1cde0;line-height:1.5}
+#net small{color:#ffdc91;font-weight:750;font-size:11px;letter-spacing:1.7px;text-transform:uppercase}
+#net .logo{margin-top:110px;margin-bottom:16px;text-shadow:0 2px 15px #070d18}
+#net .logo h1{font-size:clamp(29px,8.5vw,43px);line-height:1.03;margin:10px 0}
+#net section,#net form{border:1px solid #ffffff24;border-radius:22px;background:linear-gradient(125deg,#24334af7,#121e30fc);padding:18px;display:grid;gap:14px;box-shadow:0 8px 22px #0002}
+#net button,#net input{background:#ffffff0e;border:1px solid #ffffff24;border-radius:15px;color:white;font:650 15px system-ui;padding:13px 15px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}
+#net input{width:100%;font-size:16px;background:#0e1929;margin-top:6px}
+#net button.primary{background:linear-gradient(#ffe197,#ffba40);color:#281c09;border-color:#ffe5a7}
+#net button:active{transform:scale(.98)}
+#net button:disabled{opacity:.55}
+#net svg{width:23px;height:23px;flex-shrink:0}
+#net .line{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#net .line button{background:#121c30e6;flex:1}
+#net .line button.primary{background:#ffd47d}
+#net .line b{overflow-wrap:anywhere}
+#net .head48{margin:55px 0 0}
+#net strong{font-size:29px;letter-spacing:-.7px}
+#net .photo3{display:block;background-size:300% 300%;background-position:var(--x) var(--y);height:auto}
+#net .tile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#net .tile button{flex-direction:column;min-height:90px;color:#ffd98e}
+#net .tile svg{width:29px;height:29px}
+#net .face48{width:48px;height:48px;border-radius:50%;background:var(--face) center/cover;border:2px solid #ffdc91}
+#net .meter48{background:#081528;height:7px;border-radius:10px;overflow:hidden}
+#net .meter48 i{background:#ffcb6b;height:100%;display:block}
+#net .green48{color:#82ecc3}
+#net #error48:not(:empty){position:sticky;bottom:8px;background:#412834;padding:14px;border:1px solid #e48c82;border-radius:14px}
+#net #error48:empty{display:none}
+#net label{font-size:13px;color:#d6e0ef}
+#net .switch48{margin-bottom:auto;display:flex;justify-content:space-between;align-items:center;background:#101b30bd;padding:9px 14px;border-radius:14px}
+#net .switch48 button{min-height:32px;padding:6px 12px}
+#net .splash>button{min-height:59px;font-size:17px}
+#net .splash>p{text-align:center;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -1142,7 +1182,7 @@ function phone(){
  const x=[132,325,517,710][i%4],y=[654,896,1138,1380][Math.floor(i/4)];
  return `<button class="${marked===i?'marked41':''}" onclick="${editPhone?'arrange41('+i+')':"openApp('"+id+"')"}">${id==='chats'&&unread41()?'<sup>'+unread41()+'</sup>':''}<i style="background-position:${100*(x-76)/(843-152)}% ${100*(y-76)/(1866-152)}%"></i>${label}</button>`
  }).join('')}</div>
- <div class="row43"><button class="version32 lifeLink43" onclick="openLife43()">Красивая жизнь</button><button class="version32" onclick="editPhone=!editPhone;marked=-1;phone()">${editPhone?'Готово':'4.7 · Переставить значки'}</button></div>
+ <div class="row43"><button class="version32 lifeLink43" onclick="openLife43()">Красивая жизнь</button><button class="version32" onclick="editPhone=!editPhone;marked=-1;phone()">${editPhone?'Готово':'4.8 · Переставить значки'}</button></div>
  <div class="tray glass"><button onclick="openApp('inbox')">${appIcon('news')}События</button><button onclick="home()">${appIcon('city')}Город</button><button onclick="openApp('hub')">${appIcon('allApps')}Все разделы</button><button onclick="openApp('prefs')">${appIcon('settings')}Настройки</button></div></div>`)
 }
 const sellers41=[
@@ -1258,7 +1298,7 @@ function restore4(yes=false){
 }
 
 function prefs(){
- page('<h1>Настройки</h1>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки',lagoon:'Лагуна',plum:'Закат'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><button class="secondary" onclick="ui.calls=ui.calls===false;save();prefs()">Игровые звонки · ${ui.calls===false?'выкл':'вкл'}</button><button class="secondary" onclick="ui.order=null;save();notifyGame('Порядок значков восстановлен')">Сбросить порядок значков</button>${backupPanel()}<p class="muted">Живая империя · 4.7</p>`)
+ page('<h1>Настройки</h1><button class="action" onclick="onlineGame.show()">Сменить режим игры</button>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки',lagoon:'Лагуна',plum:'Закат'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><button class="secondary" onclick="ui.calls=ui.calls===false;save();prefs()">Игровые звонки · ${ui.calls===false?'выкл':'вкл'}</button><button class="secondary" onclick="ui.order=null;save();notifyGame('Порядок значков восстановлен')">Сбросить порядок значков</button>${backupPanel()}<p class="muted">Живая империя · 4.8</p>`)
 }
 function inbox(){
  ui.read=Date.now();save();
@@ -2883,7 +2923,7 @@ function cancelOrder(accepted=false){
 
 /* ОБНОВЛЕНИЕ ТАЙМЕРОВ И ЭНЕРГИИ */
 
-function tick(){tick45();
+function tick(){if(window.onlineGame && window.onlineGame.visible())return;tick45();
  if(currentApp==='auctions'&&byId('lotsTime46')){
   const left=Math.ceil((game.empire.lastAuction+3600000-Date.now())/1000);
   if(left<=0)lots46();else byId('lotsTime46').textContent=formatTime(left)
@@ -2995,5 +3035,5 @@ setInterval(()=>{
 },1000);
 
 </script>
-</body>
+<div id="net"></div><script src="online.js"></script></body>
 </html>
