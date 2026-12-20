@@ -9,6 +9,14 @@
     {id: 4, nick: 'Анна', avatar: 3, online: true, friend: 'incoming', jobs: 31, homes: 1}
   ];
   const at = min => new Date(2026, 11, 20, 19, min).toISOString();
+  const district = (id, owner, score, rival, counts) => ({
+    id, owner, score, counts,
+    mine: counts.reduce((sum, n, task) => sum + n * (40 + 20 * task), 0),
+    leaders: [
+      {id: 9, name: 'Высота', score},
+      {id: 10, name: 'Вектор', score: rival}
+    ].sort((a, b) => b.score - a.score)
+  });
   const state = {
     id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
     online: 4, people,
@@ -23,8 +31,20 @@
     ],
     lots: [{id: 7, home: 35, kind: 2, seller: 4, price: 2050000, bidder: 2, left: 168,
       bids: [{player: 2, amount: 2050000}, {player: 3, amount: 2000000}]}],
-    companies: [{id: 9, name: 'Высота', progress: 60, completed: 3, members: [1, 2, 3]}],
-    company: 9, contribution: 2, buildLeft: 0
+    companies: [
+      {id: 9, name: 'Высота', progress: 60, completed: 3, members: [1, 2, 3]},
+      {id: 10, name: 'Вектор', progress: 40, completed: 2, members: [4]}
+    ],
+    company: 9, contribution: 2, buildLeft: 0,
+    battle: {
+      left: 8048, prestige: 3, bonus: 10, active: null, locked: false,
+      districts: [
+        district(1, 'Высота', 1240, 1180, [8, 2, 1, 0]),
+        district(2, 'Вектор', 980, 840, [3, 1, 2, 1]),
+        district(3, 'Вектор', 760, 640, [1, 3, 0, 2])
+      ],
+      rewards: [{id: 15, district: 1, name: 'Высота', amount: 120000}]
+    }
   };
   window.fetch = async () => ({ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(state))});
   localStorage.removeItem(storage);
@@ -42,6 +62,7 @@
     await click('connect');
     if (['login','desk'].includes(view)) return;
     if (view === 'top' && !document.querySelector('#net [data-do="top"]')) await click('profile');
+    if (['missions', 'rewards'].includes(view)) await click('battle');
     await click(view);
   });
 })();

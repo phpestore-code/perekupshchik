@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Перекупщик недвижимости 4.9</title>
+<title>Перекупщик недвижимости 4.10</title>
 <style>
 .ui-icon{width:21px;height:21px;vertical-align:-5px;display:inline-block;flex:0 0 auto;color:var(--gold2)}
 .emoji .ui-icon{width:30px;height:30px;vertical-align:middle}
@@ -993,6 +993,131 @@ body[data-look]:not([data-look="-1"]) .face,body[data-look]:not([data-look="-1"]
   #net .nav49 button svg {display:none}
   #net .page-chat .body49 {padding-block:3px;gap:4px}
 }
+/* District season, 4.10. All artwork is embedded for the WebView. */
+#net {
+  --team-icon:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22white%22 stroke-linejoin=%22round%22 stroke-width=%221.8%22%3E%3Cpath d=%22M1 22h22M3 22V10l5-3v15M8 22V5l8-3v20M16 8l5 2v12M12 7v12%22/%3E%3C/svg%3E");
+  --team-blue:#7bdcff;
+  --team-glass:linear-gradient(155deg,#213c57ed,#0d1a2e 75%);
+}
+#net button.war50 {
+  min-height:40px;padding:7px 12px;color:#ffe9ae;
+  border-color:#ffdc8dbf;background:linear-gradient(130deg,#504028f5,#101b2afa 67%);
+  box-shadow:inset 0 1px 5px #ffe69022,0 3px 11px #02061b55;
+}
+#net button.war50::after {content:"›";margin-left:auto;font-size:20px;line-height:1}
+#net :is(.page-battle,.page-missions,.page-rewards) .body49 {gap:10px;padding:12px}
+#net :is(.page-battle,.page-missions,.page-rewards) .body49>.line:first-child {margin:0 3px;gap:6px}
+#net :is(.page-battle,.page-missions,.page-rewards) .line:first-child h1 {font-size:clamp(20px,6.6vw,34px)}
+#net :is(.page-battle,.page-missions,.page-rewards) .body49>.line:first-child button {
+  min-height:38px;flex:none;padding:6px 11px;font-size:13px;
+}
+#net .page-battle .tabs49 button {
+  font-size:clamp(11px,3.3vw,16px);min-height:36px;padding:4px 1px;overflow-wrap:anywhere;
+}
+#net .page-battle .body49 .zone50 {
+  position:relative;flex:1 0 auto;aspect-ratio:1.13;
+  min-height:242px;max-height:520px;isolation:isolate;
+  background:linear-gradient(#0b173455,transparent 58%,#0b132263),var(--city49) center 22.83%/100% 161.4%;
+  border-radius:17px;overflow:hidden;
+}
+#net .zone50::before {
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 150 911 1070%22 preserveAspectRatio=%22none%22%3E %3Cg stroke=%22%23ffb109%22 fill=%22none%22 stroke-linejoin=%22round%22%3E%3Cpath opacity=%22.15%22 stroke-width=%2233%22 d=%22M-10 630 56 634 57 608 146 604 172 619 222 642 222 673 268 677 270 692 285 694 285 860 290 914 229 943 223 993 125 1020 87 1012 -9 1050Z%22/%3E%3Cpath opacity=%22.3%22 stroke-width=%2216%22 d=%22M-10 630 56 634 57 608 146 604 172 619 222 642 222 673 268 677 270 692 285 694 285 860 290 914 229 943 223 993 125 1020 87 1012 -9 1050Z%22/%3E%3Cpath stroke-width=%228%22 fill=%22%23ffb109%22 fill-opacity=%22.12%22 d=%22M-10 630 56 634 57 608 146 604 172 619 222 642 222 673 268 677 270 692 285 694 285 860 290 914 229 943 223 993 125 1020 87 1012 -9 1050Z%22/%3E%3Cpath stroke=%22%23fff9dc%22 stroke-width=%223%22 d=%22M-10 630 56 634 57 608 146 604 172 619 222 642 222 673 268 677 270 692 285 694 285 860 290 914 229 943 223 993 125 1020 87 1012 -9 1050Z%22/%3E%3Cpath stroke-width=%228%22 d=%22M185 480 137 732%22/%3E%3Cpath stroke=%22white%22 stroke-width=%223%22 d=%22M185 480 137 732%22/%3E%3Ccircle fill=%22white%22 stroke-width=%225%22 cx=%22137%22 cy=%22732%22 r=%2215%22/%3E%3C/g%3E%3Cg stroke=%22%2340aeff%22 fill=%22none%22 stroke-linejoin=%22round%22%3E%3Cpath opacity=%22.15%22 stroke-width=%2233%22 d=%22M920 512 859 493 821 506 819 545 799 544 799 566 742 560 728 571 687 565 689 598 658 600 655 637 599 641 601 665 573 655 573 843 618 870 629 953 693 980 714 1002 834 1062 917 1106Z%22/%3E%3Cpath opacity=%22.3%22 stroke-width=%2216%22 d=%22M920 512 859 493 821 506 819 545 799 544 799 566 742 560 728 571 687 565 689 598 658 600 655 637 599 641 601 665 573 655 573 843 618 870 629 953 693 980 714 1002 834 1062 917 1106Z%22/%3E%3Cpath stroke-width=%228%22 fill=%22%231174ff%22 fill-opacity=%22.12%22 d=%22M920 512 859 493 821 506 819 545 799 544 799 566 742 560 728 571 687 565 689 598 658 600 655 637 599 641 601 665 573 655 573 843 618 870 629 953 693 980 714 1002 834 1062 917 1106Z%22/%3E%3Cpath stroke=%22%23fff9dc%22 stroke-width=%223%22 d=%22M920 512 859 493 821 506 819 545 799 544 799 566 742 560 728 571 687 565 689 598 658 600 655 637 599 641 601 665 573 655 573 843 618 870 629 953 693 980 714 1002 834 1062 917 1106Z%22/%3E%3Cpath stroke-width=%228%22 d=%22M708 398 761 665%22/%3E%3Cpath stroke=%22white%22 stroke-width=%223%22 d=%22M708 398 761 665%22/%3E%3Ccircle fill=%22white%22 stroke-width=%225%22 cx=%22761%22 cy=%22665%22 r=%2215%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat;
+  box-shadow:inset 0 0 0 1px #ffffff38;border-radius:inherit;
+}
+#net .zone50 b {
+  position:absolute;top:24%;left:2%;max-width:45%;
+  background:linear-gradient(#2c271eee,#140f09);
+  color:#fff9de;border:1px solid #ffdc80;
+  padding:6px 10px;border-radius:14px;box-shadow:0 0 10px #ffc63280,0 2px 6px #000b;
+  text-shadow:0 1px 4px #000;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-size:clamp(13px,3.85vw,17px);
+}
+#net .zone50 b+b {
+  top:16%;left:auto;right:2%;color:white;border-color:#98e8ff;
+  background:linear-gradient(#162944fa,#060e1a);
+  box-shadow:0 0 12px #00aaff99,0 2px 6px #000b;
+}
+#net .zone50 b::before,#net .team50 b::before {
+  content:"";display:inline-block;width:1.2em;height:1.2em;
+  vertical-align:-.22em;margin-right:5px;background:var(--gold49);
+  -webkit-mask:var(--team-icon) center/contain no-repeat;
+  mask:var(--team-icon) center/contain no-repeat;
+}
+#net .zone50 b+b::before,#net .team50+.team50 b::before {background:var(--team-blue)}
+#net .body49 section.score50 {
+  gap:10px;padding:13px 15px;
+  background:linear-gradient(158deg,#202c42,#0e1728);
+  box-shadow:inset 0 1px 10px #73b5ea29,0 4px 16px #020a1540;
+}
+#net .score50 h2 {font-size:clamp(17px,5.25vw,25px)}
+#net .score50 .line span {text-align:right;font-size:15px;font-weight:700;color:#fff4d8}
+#net .score50 p {font-size:13px}
+#net .team50 {
+  display:grid;grid-template-columns:minmax(0,36%) 1fr auto;align-items:center;
+  gap:8px;border-top:1px solid #ffffff24;padding-top:8px;
+}
+#net .team50 b {font-size:clamp(12px,3.4vw,16px)}
+#net .team50 i {
+  background:#293956;box-shadow:inset 0 1px 4px #0106199c;
+  border-radius:15px;overflow:hidden;height:14px;border:1px solid #ffffff50;
+}
+#net .team50 em {height:100%;display:block;border-radius:inherit;background:var(--metal49)}
+#net .team50+.team50 em {background:linear-gradient(#bdf8ff,#48bdff 37%,#177adc)}
+#net .team50 strong {font-size:clamp(16px,4.6vw,21px);letter-spacing:-.02em}
+#net :is(.score50,.prize50) button.primary {font-size:clamp(16px,4.6vw,21px);margin-top:4px}
+#net .page-missions .body49 section.squad50,#net button.mission50,#net .body49 section.prize50 {
+  border-color:#82c3e379;background:var(--team-glass);
+  box-shadow:inset 0 1px 10px #39a5d933,0 4px 14px #0003;
+}
+#net section.squad50 {gap:4px;padding-block:12px}
+#net .squad50 h2 {font-size:22px}
+#net .squad50 p {color:#81ffd1}
+#net .page-missions .body49>.photo3 {aspect-ratio:2.08}
+#net button.mission50 {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;
+  text-align:left;padding:10px 12px;min-height:60px;
+}
+#net .mission50 svg {width:30px;height:30px;color:var(--gold49);filter:drop-shadow(0 1px 4px #ebae222f)}
+#net .mission50 b {font-size:clamp(14px,3.75vw,18px)}
+#net .mission50 p {font-size:13px;font-weight:500;line-height:1.4;margin-top:3px}
+#net .mission50 strong {
+  font-size:16px;letter-spacing:0;border-radius:24px;
+  background:#0b1528;color:var(--gold49);padding:4px 8px;border:1px solid #ffce68;
+}
+#net .page-rewards .body49 .cup50 {
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  gap:1%;position:relative;isolation:isolate;aspect-ratio:1.25;
+  background:linear-gradient(#0b153a50,#050912b3),var(--city49) center 20%/100% auto no-repeat;
+  padding:0;border-radius:20px;overflow:hidden;
+}
+#net .cup50::before {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 320%22 preserveAspectRatio=%22none%22%3E %3Cdefs%3E %3ClinearGradient id=%22gold%22%3E %3Cstop stop-color=%22%23844009%22/%3E%3Cstop offset=%22.14%22 stop-color=%22%23f8ba47%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23fff5c8%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%23b97517%22/%3E%3Cstop offset=%22.78%22 stop-color=%22%2366340e%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffdf84%22/%3E %3C/linearGradient%3E %3ClinearGradient id=%22black%22%3E%3Cstop stop-color=%22%23060812%22/%3E%3Cstop offset=%22.16%22 stop-color=%22%232c2629%22/%3E%3Cstop offset=%22.32%22 stop-color=%22%23141322%22/%3E%3Cstop offset=%22.7%22 stop-color=%22%23070b15%22/%3E%3Cstop offset=%221%22 stop-color=%22%23262839%22/%3E%3C/linearGradient%3E %3CradialGradient id=%22ray%22%3E%3Cstop stop-color=%22%23fffceb%22/%3E%3Cstop offset=%22.21%22 stop-color=%22%23ffe1a0%22 stop-opacity=%22.85%22/%3E%3Cstop offset=%221%22 stop-color=%22%23ffb135%22 stop-opacity=%220%22/%3E%3C/radialGradient%3E %3Cpattern id=%22window%22 width=%228%22 height=%2213%22 patternUnits=%22userSpaceOnUse%22%3E%3Crect x=%221%22 y=%221%22 width=%226%22 height=%2211%22 fill=%22%23482c19%22/%3E%3Cpath d=%22M1 4h6V1H1Z%22 fill=%22%23ffc859%22/%3E%3C/pattern%3E %3Cg id=%22flare%22%3E%3Ccircle r=%2223%22 fill=%22url(%23ray)%22/%3E%3Cpath fill=%22%23fffdf3%22 d=%22M0 -28 1 0 27 0 1 1 0 28 -1 1 -27 0 -1 -1Z%22/%3E%3C/g%3E %3Cg id=%22leaf%22 fill=%22url(%23gold)%22 stroke-width=%22.5%22 stroke=%22%23ffe29d%22%3E%3Cpath d=%22M0 0Q-16 -10 -10 -24Q-1 -22 0 0M0 0Q1 -22 12 -23Q14 -9 0 0%22/%3E%3C/g%3E %3Cg id=%22branch%22%3E%3Cpath d=%22M126 300Q55 288 46 210%22 stroke=%22%23ffda8b%22 stroke-width=%221.5%22 fill=%22none%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(107 295) rotate(-63)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(91 287) rotate(-53)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(77 276) rotate(-44)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(65 261) rotate(-33)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(55 244) rotate(-22)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(49 226) rotate(-10)%22/%3E%3Cuse href=%22%23leaf%22 transform=%22translate(46 209) rotate(0)%22/%3E%3C/g%3E %3C/defs%3E %3Cellipse cx=%22198%22 cy=%22166%22 rx=%22162%22 ry=%22152%22 fill=%22url(%23ray)%22 opacity=%22.55%22/%3E %3Cpath fill=%22url(%23black)%22 stroke=%22%23d6b57d%22 d=%22M37 289Q200 259 363 289L376 320H24Z%22/%3E %3Crect x=%2260%22 y=%22183%22 width=%22280%22 height=%22112%22 rx=%2214%22 fill=%22url(%23black)%22 stroke=%22%23b48b4e%22/%3E %3Cellipse cx=%22200%22 cy=%22183%22 rx=%22138%22 ry=%2210%22 fill=%22url(%23gold)%22/%3E %3Crect x=%2283%22 y=%22167%22 width=%22234%22 height=%2213%22 rx=%224%22 fill=%22url(%23gold)%22/%3E %3Cellipse cx=%22200%22 cy=%22167%22 rx=%22117%22 ry=%228%22 fill=%22%2345260e%22 stroke=%22%23fee698%22/%3E %3Cg stroke=%22%23ffdea1%22 stroke-width=%221.2%22%3E%3Cpath fill=%22url(%23gold)%22 d=%22M136 165V89l30.55 -12 16.45 10V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 d=%22M140 165V92l23.55 -11V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 opacity=%22.66%22 d=%22M168.55 165V81l12.45 10V165Z%22/%3E%3C/g%3E%3Cg stroke=%22%23ffdea1%22 stroke-width=%221.2%22%3E%3Cpath fill=%22url(%23gold)%22 d=%22M223 165V72l31.200000000000003 -12 16.799999999999997 10V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 d=%22M227 165V75l24.200000000000003 -11V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 opacity=%22.66%22 d=%22M256.2 165V64l12.799999999999997 10V165Z%22/%3E%3C/g%3E%3Cg stroke=%22%23ffdea1%22 stroke-width=%221.2%22%3E%3Cpath fill=%22url(%23gold)%22 d=%22M171 165V34l39 -12 21 10V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 d=%22M175 165V37l32 -11V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 opacity=%22.66%22 d=%22M212 165V26l17 10V165Z%22/%3E%3C/g%3E%3Cg stroke=%22%23ffdea1%22 stroke-width=%221.2%22%3E%3Cpath fill=%22url(%23gold)%22 d=%22M111 165V121l27.95 -12 15.049999999999999 10V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 d=%22M115 165V124l20.95 -11V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 opacity=%22.66%22 d=%22M140.95 165V113l11.049999999999999 10V165Z%22/%3E%3C/g%3E%3Cg stroke=%22%23ffdea1%22 stroke-width=%221.2%22%3E%3Cpath fill=%22url(%23gold)%22 d=%22M248 165V104l27.3 -12 14.7 10V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 d=%22M252 165V107l20.3 -11V165Z%22/%3E%3Cpath fill=%22url(%23window)%22 opacity=%22.66%22 d=%22M277.3 165V96l10.7 10V165Z%22/%3E%3C/g%3E %3Cuse href=%22%23branch%22/%3E%3Cuse href=%22%23branch%22 transform=%22translate(400 0) scale(-1 1)%22/%3E %3Cuse href=%22%23flare%22 transform=%22translate(209 22) rotate(-23)%22/%3E%3Cuse href=%22%23flare%22 transform=%22translate(136 89) scale(.8)%22/%3E%3Cuse href=%22%23flare%22 transform=%22translate(248 104) scale(.8)%22/%3E %3Cellipse cx=%22196%22 cy=%22180%22 rx=%22126%22 ry=%228%22 fill=%22url(%23ray)%22/%3E %3Cellipse cx=%22200%22 cy=%22295%22 rx=%22120%22 ry=%224%22 fill=%22url(%23ray)%22/%3E %3C/svg%3E") center/100% 100% no-repeat;
+}
+#net .cup50 b,#net .cup50 span {
+  position:absolute;max-width:57%;text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+#net .cup50 b {
+  top:62%;font-size:clamp(25px,8.5vw,45px);line-height:1.2;
+  color:#ffdf92;background:linear-gradient(#fff9da 10%,#ffe8a3 48%,#dd9932 83%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  font-weight:850;filter:drop-shadow(0 0 7px #ffae2744);
+}
+#net .cup50 span {top:78%;font-size:clamp(13px,4vw,19px);font-weight:750;color:#ffe3a2}
+#net .body49 section.prize50 {gap:8px;text-align:center;padding:15px}
+#net .prize50 strong {font-size:clamp(24px,6.8vw,33px);color:#64f8b9}
+@media (max-width:360px),(max-height:725px) {
+  #net :is(.page-battle,.page-missions,.page-rewards) .body49 {padding:9px;gap:8px}
+  #net .page-battle .body49 .zone50 {aspect-ratio:1.38;min-height:195px}
+  #net .page-missions .body49>.photo3 {aspect-ratio:2.55}
+  #net .body49 section.score50,#net .body49 section.squad50 {padding:10px;gap:6px}
+  #net .team50 {padding-top:6px;gap:6px}
+  #net button.mission50 {padding:7px 9px;min-height:51px;gap:6px}
+  #net .mission50 svg {width:24px;height:24px}
+}
+
 
 #net .lots49{display:flex;gap:8px;overflow:auto}
 #net .lots49 button{flex:none}
@@ -1583,7 +1708,7 @@ function phone(){
  const x=[132,325,517,710][i%4],y=[654,896,1138,1380][Math.floor(i/4)];
  return `<button class="${marked===i?'marked41':''}" onclick="${editPhone?'arrange41('+i+')':"openApp('"+id+"')"}">${id==='chats'&&unread41()?'<sup>'+unread41()+'</sup>':''}<i style="background-position:${100*(x-76)/(843-152)}% ${100*(y-76)/(1866-152)}%"></i>${label}</button>`
  }).join('')}</div>
- <div class="row43"><button class="version32 lifeLink43" onclick="openLife43()">Красивая жизнь</button><button class="version32" onclick="editPhone=!editPhone;marked=-1;phone()">${editPhone?'Готово':'4.9 · Переставить значки'}</button></div>
+ <div class="row43"><button class="version32 lifeLink43" onclick="openLife43()">Красивая жизнь</button><button class="version32" onclick="editPhone=!editPhone;marked=-1;phone()">${editPhone?'Готово':'4.10 · Переставить значки'}</button></div>
  <div class="tray glass"><button onclick="openApp('inbox')">${appIcon('news')}События</button><button onclick="home()">${appIcon('city')}Город</button><button onclick="openApp('hub')">${appIcon('allApps')}Все разделы</button><button onclick="openApp('prefs')">${appIcon('settings')}Настройки</button></div></div>`)
 }
 const sellers41=[
@@ -1699,7 +1824,7 @@ function restore4(yes=false){
 }
 
 function prefs(){
- page('<h1>Настройки</h1><button class="action" onclick="onlineGame.show()">Сменить режим игры</button>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки',lagoon:'Лагуна',plum:'Закат'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><button class="secondary" onclick="ui.calls=ui.calls===false;save();prefs()">Игровые звонки · ${ui.calls===false?'выкл':'вкл'}</button><button class="secondary" onclick="ui.order=null;save();notifyGame('Порядок значков восстановлен')">Сбросить порядок значков</button>${backupPanel()}<p class="muted">Живая империя · 4.9</p>`)
+ page('<h1>Настройки</h1><button class="action" onclick="onlineGame.show()">Сменить режим игры</button>'+[['lights','Освещение',{auto:'По часам',day:'День',sunset:'Закат',night:'Ночь'}],['weather','Погода',{auto:'Смена погоды',clear:'Ясно',rain:'Дождь',snow:'Снег'}],['wall','Обои телефона',{city:'Город',dark:'Сумерки',lagoon:'Лагуна',plum:'Закат'}]].map(([key,title,values])=>`<div class="panel"><h3>${title}</h3>${Object.entries(values).map(([v,n])=>`<button class="${ui[key]===v?'action':'secondary'}" onclick="ui.${key}='${v}';save();prefs()">${n}</button>`).join('')}</div>`).join('')+`<button class="secondary" onclick="ui.sound=!ui.sound;save();prefs();sound3()">Звук · ${ui.sound?'вкл':'выкл'}</button><button class="secondary" onclick="ui.calls=ui.calls===false;save();prefs()">Игровые звонки · ${ui.calls===false?'выкл':'вкл'}</button><button class="secondary" onclick="ui.order=null;save();notifyGame('Порядок значков восстановлен')">Сбросить порядок значков</button>${backupPanel()}<p class="muted">Живая империя · 4.10</p>`)
 }
 function inbox(){
  ui.read=Date.now();save();

@@ -10,8 +10,8 @@ android {
         applicationId 'ru.perekupshchik.game'
         minSdk 23
         targetSdk 35
-        versionCode 49000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '4.9'
+        versionCode 50000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionName '4.10'
     }
 
     signingConfigs {
@@ -27,7 +27,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.preview49'
+            applicationIdSuffix '.preview410'
         }
         release {
             minifyEnabled false
