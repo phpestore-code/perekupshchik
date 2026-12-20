@@ -1,9 +1,47 @@
-const previewScene48=location.pathname.split('/').pop().split('.')[0];
-window.fetch=async()=>({ok:true,json:async()=>({id:1,nick:'Александр',cash:2460000,jobs:67,left:null,homes:[{id:14,kind:1,rent:54000}],market:[{id:23,kind:2,nick:'Мария',owner:2,price:2050000}],top:[{nick:'Александр',jobs:67},{nick:'Мария',jobs:30}]})});
-localStorage.removeItem('estate-online-v1');
-if(!['intro','login'].includes(previewScene48))localStorage.setItem('estate-online-v1',JSON.stringify({expires_at:4102444800}));
-onload=async()=>{
- const click=id=>document.querySelector('[data-do="'+id+'"]').click();
- if(previewScene48!=='intro'){click('connect');await new Promise(r=>setTimeout(r,25))}
- if(!['intro','login','desk'].includes(previewScene48))click(previewScene48)
-};
+// CI-only fixture injected into temporary HTML copies. No live Supabase requests.
+(() => {
+  const view = location.pathname.split('/').pop().split('.')[0];
+  const storage = 'estate-online-v1';
+  const people = [
+    {id: 1, nick: 'Александр', avatar: 0, online: true, friend: 'none', jobs: 67, homes: 1},
+    {id: 2, nick: 'Мария', avatar: 1, online: true, friend: 'yes', jobs: 52, homes: 2},
+    {id: 3, nick: 'Олег', avatar: 2, online: true, friend: 'yes', jobs: 43, homes: 3},
+    {id: 4, nick: 'Анна', avatar: 3, online: true, friend: 'incoming', jobs: 31, homes: 1}
+  ];
+  const at = min => new Date(2026, 11, 20, 19, min).toISOString();
+  const state = {
+    id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
+    online: 4, people,
+    homes: [{id: 14, kind: 1, price: null, rent: 54000}],
+    market: [{id: 23, kind: 2, nick: 'Олег', owner: 3, price: 2050000}],
+    top: people.map(({nick, jobs}) => ({nick, jobs})),
+    messages: [
+      {id: 1, sender: 2, recipient: null, body: 'Кто продаёт студию?', home: null, at: at(24)},
+      {id: 2, sender: 3, recipient: null, body: 'Есть вариант у реки.', home: 23, at: at(27)},
+      {id: 3, sender: 1, recipient: null, body: 'Покажешь сегодня?', home: null, at: at(30)},
+      {id: 4, sender: 2, recipient: 1, body: 'Когда начнём стройку?', home: null, at: at(31)}
+    ],
+    lots: [{id: 7, home: 35, kind: 2, seller: 4, price: 2050000, bidder: 2, left: 168,
+      bids: [{player: 2, amount: 2050000}, {player: 3, amount: 2000000}]}],
+    companies: [{id: 9, name: 'Высота', progress: 60, completed: 3, members: [1, 2, 3]}],
+    company: 9, contribution: 2, buildLeft: 0
+  };
+  window.fetch = async () => ({ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(state))});
+  localStorage.removeItem(storage);
+  if (!['intro','login'].includes(view)) {
+    localStorage.setItem(storage, JSON.stringify({expires_at: 4102444800}));
+  }
+  window.addEventListener('load', async () => {
+    const click = async id => {
+      const button = document.querySelector('#net [data-do="' + id + '"]');
+      if (!button) throw Error('Missing preview control: ' + id);
+      button.click();
+      await new Promise(resolve => setTimeout(resolve, 35));
+    };
+    if (view === 'intro') return;
+    await click('connect');
+    if (['login','desk'].includes(view)) return;
+    if (view === 'top' && !document.querySelector('#net [data-do="top"]')) await click('profile');
+    await click(view);
+  });
+})();
