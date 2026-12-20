@@ -558,11 +558,21 @@ func _physics_process(dt):
  context()
  hud.queue_redraw()
 func smoke():
- if hud.size.x<=hud.size.y or hud.button().intersects(hud.clock_box()) or hud.reset_box().has_point(hud.center()):
+ var width=int(ProjectSettings.get_setting("display/window/size/viewport_width"))
+ var height=int(ProjectSettings.get_setting("display/window/size/viewport_height"))
+ get_tree().root.size=Vector2i(width,height)
+ await get_tree().physics_frame
+ await get_tree().physics_frame
+ print("LANDSCAPE ",hud.size," target ",width," x ",height)
+ if width<=height or int(ProjectSettings.get_setting("display/window/handheld/orientation"))!=4:
   get_tree().quit(10)
   return
- await get_tree().physics_frame
- await get_tree().physics_frame
+ for view_size in [Vector2(864,432),Vector2(960,432),Vector2(864,648)]:
+  hud.size=view_size
+  if hud.button().intersects(hud.clock_box()) or hud.reset_box().has_point(hud.center()) or not Rect2(Vector2.ZERO,view_size).encloses(hud.button()):
+   get_tree().quit(11)
+   return
+ hud.size=Vector2(width,height)
  context()
  print("SPAWN ",player.position," ",action)
  if action!="door":get_tree().quit(4);return
