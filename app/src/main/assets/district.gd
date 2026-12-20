@@ -335,7 +335,7 @@ func _ready():
  hud.game=self
  hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
- restore()
+ if not testing:restore()
  lighting()
  if testing: smoke()
  if "--photos" in OS.get_cmdline_user_args():photos()
@@ -353,17 +353,20 @@ func lighting():
  sky_env.fog_light_color=sky_mat.sky_horizon_color
  material("ffda89").emission_energy_multiplier=1.1-f*0.85
 
+func save_name():
+ return "user://test.save" if testing else "user://district.save"
+
 func persist():
- if testing or not is_node_ready() or not is_instance_valid(auto):return
- var file=FileAccess.open("user://district.save",FileAccess.WRITE)
+ if not is_node_ready() or not is_instance_valid(auto):return
+ var file=FileAccess.open(save_name(),FileAccess.WRITE)
  if file:
   file.store_var([player.position,auto.position,auto.rotation.y,yaw,pitch,clock,driving,indoor,last_street])
 
 func restore():
  player.position=START
  auto.position=PARK
- if not FileAccess.file_exists("user://district.save"):return
- var file=FileAccess.open("user://district.save",FileAccess.READ)
+ if not FileAccess.file_exists(save_name()):return
+ var file=FileAccess.open(save_name(),FileAccess.READ)
  var data=file.get_var() if file else null
  if data is Array and data.size()==9:
   player.position=data[0]
@@ -578,6 +581,13 @@ func smoke():
  rescue()
  clock=21
  lighting()
+ persist()
+ player.position=Vector3.ZERO
+ auto.position=Vector3.ZERO
+ clock=6
+ restore()
+ if not player.position.is_equal_approx(START) or not auto.position.is_equal_approx(PARK) or clock!=21:get_tree().quit(9);return
+ print("SAVE_RESTORE_OK")
  print("DISTRICT_SMOKE_OK")
  get_tree().quit()
 func photos():
