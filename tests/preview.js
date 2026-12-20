@@ -19,15 +19,15 @@
   });
   const state = {
     id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
-    online: 4, people,
+    online: 4, people,wallet:3700,savings:0,rooms:[],mail:[{id:1,body:"Ставку перебили",channel:"lots",at:at(15)}],terms:[],docs:[{id:14,cost:1200000,repair:150000,paid:false}],
     homes: [{id: 14, kind: 1, price: null, rent: 54000}],
-    market: [{id: 23, kind: 2, nick: 'Олег', owner: 3, price: 2050000}],
+    market: [{id: 23, kind: 2, nick: 'Мария', owner: 2, price: 2050000}],
     top: people.map(({nick, jobs}) => ({nick, jobs})),
     messages: [
       {id: 1, sender: 2, recipient: null, body: 'Кто продаёт студию?', home: null, at: at(24)},
-      {id: 2, sender: 3, recipient: null, body: 'Есть вариант у реки.', home: 23, at: at(27)},
-      {id: 3, sender: 1, recipient: null, body: 'Покажешь сегодня?', home: null, at: at(30)},
-      {id: 4, sender: 2, recipient: 1, body: 'Когда начнём стройку?', home: null, at: at(31)}
+      {id: 2, sender: 2, recipient: 1, body: 'Вот моя студия', home: 23, at: at(27)},
+      {id: 3, sender: 1, recipient: 2, body: 'Торг уместен?', home: null, at: at(30)},
+      {id: 4, sender: 2, recipient: 1, body: 'Да, торг уместен', home: null, at: at(31)}
     ],
     lots: [{id: 7, home: 35, kind: 2, seller: 4, price: 2050000, bidder: 2, left: 168,
       bids: [{player: 2, amount: 2050000}, {player: 3, amount: 2000000}]}],
@@ -63,6 +63,8 @@
     if (['login','desk'].includes(view)) return;
     if (view === 'top' && !document.querySelector('#net [data-do="top"]')) await click('profile');
     if (['missions', 'rewards'].includes(view)) await click('battle');
+    if(['thread','tradeform'].includes(view)){await click('chat');await click('room-u2');if(view==='tradeform')await click('quote-23');return}
     await click(view);
   });
 })();
+

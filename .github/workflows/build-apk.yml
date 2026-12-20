@@ -24,15 +24,35 @@ jobs:
           cp -r app/src/main/assets "$tmp/world"
           node --check "$tmp/world/online.js"
           cp tests/preview.js "$tmp/world"
-          for view in intro login desk profile market mine top chat auction business battle missions rewards; do
+          for view in intro login desk profile market mine top chat auction business battle missions rewards bank bag gov thread tradeform; do
             sed 's|<script src="online.js">|<script src="preview.js"></script><script src="online.js">|' "$tmp/world/index.html" > "$tmp/world/$view.html"
             google-chrome --headless --disable-gpu --window-size=412,884 --hide-scrollbars --virtual-time-budget=700 --screenshot="$PWD/$view.png" "file://$tmp/world/$view.html" 2>/dev/null
           done
-          test "$(sha256sum intro.png login.png desk.png profile.png market.png mine.png top.png chat.png auction.png business.png battle.png missions.png rewards.png | cut -d' ' -f1 | sort -u | wc -l)" = 13
+          test "$(sha256sum intro.png login.png desk.png profile.png market.png mine.png top.png chat.png auction.png business.png battle.png missions.png rewards.png bank.png bag.png gov.png thread.png tradeform.png | cut -d' ' -f1 | sort -u | wc -l)" = 18
       - uses: actions/upload-artifact@v4
         with:
           name: Online-views
           path: '*.png'
+      - name: Test migrations on isolated PostgreSQL
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          pg=$(pg_config --bindir)
+          "$pg/initdb" -D "$tmp/db" -U postgres -A trust >/dev/null
+          "$pg/pg_ctl" -D "$tmp/db" -o "-h '' -k $tmp" -w start
+          export PGHOST="$tmp" PGUSER=postgres
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          create role anon;
+          create role authenticated;
+          create schema auth;
+          create function auth.uid() returns uuid language sql as $select current_setting('request.jwt.claim.sub',true)::uuid$;
+          SQL
+          for file in supabase/migrations/*.sql; do
+            sed 's/ references auth.users(id) on delete cascade//' "$file" | psql -v ON_ERROR_STOP=1
+          done
+          psql -v ON_ERROR_STOP=1 -f tests/phone.sql > "$tmp/results"
+          grep 'phone OK' "$tmp/results"
+          "$pg/pg_ctl" -D "$tmp/db" -w stop
       - name: Verify email registration settings and guest access
         continue-on-error: true
         run: |
@@ -42,7 +62,7 @@ jobs:
           (async()=>{
             const settings=await fetch(url+'/auth/v1/settings',{headers:{apikey}});
             const data=await settings.json();
-            const r=await fetch(url+'/rest/v1/rpc/estate_battle',{method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify({op:'state',args:{}})});
+            const r=await fetch(url+'/rest/v1/rpc/estate_phone',{method:'POST',headers:{apikey,'content-type':'application/json'},body:JSON.stringify({op:'state',args:{}})});
             console.log('Email:',data.external?.email,'autoconfirm:',data.mailer_autoconfirm,'signup disabled:',data.disable_signup,'guest response:',r.status);
             if(!settings.ok||!data.external?.email||data.disable_signup||![401,403].includes(r.status))process.exit(1)
           })()
@@ -70,6 +90,8 @@ jobs:
         with:
           name: Perekupshchik-APK
           path: game.apk
+
+
 
 
 
