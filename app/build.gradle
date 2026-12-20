@@ -8,12 +8,15 @@ android {
 
     defaultConfig {
         applicationId 'ru.perekupshchik.game'
-        minSdk 23
+        minSdk 24
         targetSdk 35
-        versionCode 47000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '4.7'
+        versionCode 50000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
+        versionName '5.0'
     }
 
+    androidResources {
+        noCompress += ['gd', 'tscn', 'godot']
+    }
     signingConfigs {
         stable {
             if (System.getenv('CITY_KEYSTORE')) {
@@ -27,7 +30,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.preview47'
+            applicationIdSuffix '.preview50'
         }
         release {
             minifyEnabled false
@@ -35,3 +38,9 @@ android {
         }
     }
 }
+
+dependencies {
+    implementation 'org.godotengine:godot:4.4.1.stable'
+    implementation 'androidx.fragment:fragment:1.8.5'
+}
+
