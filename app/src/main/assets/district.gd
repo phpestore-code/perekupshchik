@@ -327,7 +327,7 @@ func _ready():
  sun.directional_shadow_max_distance=55
  add_child(sun)
  add_child(cam)
- cam.fov=75
+ cam.fov=64
  cam.near=0.08
  var layer=CanvasLayer.new()
  add_child(layer)
@@ -459,7 +459,6 @@ func interact():
 
 func _input(e):
  if not hud.game or paused:return
- var s=hud.size
  if e is InputEventScreenTouch:
   if not e.pressed:
    if finger==e.index:
@@ -472,10 +471,10 @@ func _input(e):
    stick=((e.position-hud.center())/54).limit_length()
   elif hud.button().has_point(e.position) and action!="":
    interact()
-  elif Rect2(s.x-103,84,95,48).has_point(e.position):
+  elif hud.clock_box().has_point(e.position):
    clock=21 if clock>=6 and clock<18 else 9
    lighting()
-  elif Rect2(12,135,126,42).has_point(e.position):
+  elif hud.reset_box().has_point(e.position):
    rescue()
   elif look<0:look=e.index
  elif e is InputEventScreenDrag:
@@ -559,6 +558,9 @@ func _physics_process(dt):
  context()
  hud.queue_redraw()
 func smoke():
+ if hud.size.x<=hud.size.y or hud.button().intersects(hud.clock_box()) or hud.reset_box().has_point(hud.center()):
+  get_tree().quit(10)
+  return
  await get_tree().physics_frame
  await get_tree().physics_frame
  context()

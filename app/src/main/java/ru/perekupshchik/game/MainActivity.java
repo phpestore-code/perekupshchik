@@ -48,19 +48,20 @@ public final class MainActivity extends GodotActivity {
         settings.setBlockNetworkLoads(true);
         phone.setWebChromeClient(new WebChromeClient());
         phone.addJavascriptInterface(new Object(){
+            @JavascriptInterface public void exitToWorld(){ runOnUiThread(() -> { if(showing)closePhone(); }); }
             @JavascriptInterface public void sync(String summary){ if(summary!=null && summary.length()<120)status=summary; }
         },"DistrictState");
         phone.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView w,WebResourceRequest r){return true;}
             @Override public void onPageFinished(WebView view,String url){
                 if(!PAGE.equals(url))return;
-                view.evaluateJavascript("(()=>{const report=()=>DistrictState.sync([fmt(game.bank),game.properties.length,life.car+1].join('|'));report();setInterval(report,600);document.title='Перекупщик 5.0';})()",null);
+                view.evaluateJavascript("(()=>{const report=()=>DistrictState.sync([fmt(game.bank),game.properties.length,life.car+1].join('|'));report();setInterval(report,600);document.title='Перекупщик 5.0.1';})()",null);
                 ready=true;
                 if(showing)navigate();
             }
         });
         FrameLayout.LayoutParams web=new FrameLayout.LayoutParams(-1,-1);
-        web.topMargin=dp(62);
+        web.topMargin=0;
         layer.addView(phone,web);
         phone.setVisibility(View.GONE);
         toggle=new Button(this);
@@ -84,7 +85,7 @@ public final class MainActivity extends GodotActivity {
     }
     private void openPhone(String app){
         if(phone==null)return;
-        showing=true;destination=app;
+        showing=true;destination=app;toggle.setVisibility(View.GONE);
         toggle.setText("В город");
         layer.setBackgroundColor(Color.rgb(10,18,33));
         phone.setVisibility(View.VISIBLE);
@@ -92,8 +93,8 @@ public final class MainActivity extends GodotActivity {
         if(ready)navigate();
     }
     private void closePhone(){
-        showing=false;
-        if(ready)phone.evaluateJavascript("save();home()",null);
+        showing=false;toggle.setVisibility(View.VISIBLE);
+        if(ready)phone.evaluateJavascript("save();home(false)",null);
         phone.setVisibility(View.GONE);
         layer.setBackgroundColor(Color.TRANSPARENT);toggle.setText("Телефон");
     }

@@ -30,6 +30,11 @@ jobs:
           if command -v xvfb-run > /dev/null; then
             LIBGL_ALWAYS_SOFTWARE=1 timeout 50s xvfb-run -a "$tmp/Godot_v4.4.1-stable_linux.x86_64" --audio-driver Dummy --path "$tmp/world" --quit-after 140 -- --photos || echo "No graphical preview"
           fi
+          if command -v google-chrome > /dev/null; then
+            cp "$tmp/world/index.html" "$tmp/landscape.html"
+            echo '<script>openApp("phone")</script>' >> "$tmp/landscape.html"
+            timeout 25s google-chrome --headless --disable-gpu --window-size=800,360 --hide-scrollbars --virtual-time-budget=700 --screenshot="$PWD/phone.png" "file://$tmp/landscape.html" || echo "No phone preview"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: District-views

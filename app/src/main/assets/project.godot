@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Перекупщик 5.0"
+config/name="Перекупщик 5.0.1"
 run/main_scene="res://district.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 boot_splash/bg_color=Color(0.03,0.07,0.12,1)
@@ -9,11 +9,11 @@ boot_splash/show_image=false
 config/quit_on_go_back=false
 
 [display]
-window/size/viewport_width=432
-window/size/viewport_height=864
+window/size/viewport_width=864
+window/size/viewport_height=432
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/handheld/orientation=1
+window/handheld/orientation=4
 
 [input_devices]
 pointing/emulate_mouse_from_touch=false
