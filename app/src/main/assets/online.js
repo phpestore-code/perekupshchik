@@ -83,7 +83,7 @@ function job(){return p.left===null?b('start','Начать показ · 15 с�
 function business(){
  const c=club();
  if(c)return `<h1>Бизнес</h1><section>${pic46(1,true)}${progress(c)}<h2>Строительство ЖК</h2><p>Каждый взнос в 50 000 ₽ добавляет 10%. За каждую долю получишь 65 000 ₽ после сдачи дома. Затем начнётся новый проект.</p>${b('build','Вложить 50 000 ₽',true,'crane')}</section>
- <section><small>Участники · ${c.members.length}</small>${c.members.map(id=>id===p.id?line('Моя доля',((p.contribution||0)*10)+'%'):item(person(id))).join('')}${b('leave','Выйти из компании')}</section>`;
+ <section><small>Участники · ${c.members.length}</small>${c.members.map(id=>id===p.id?line('<b>Моя доля</b>','<span>'+((p.contribution||0)*10)+'%</span>'):item(person(id))).join('')}${b('leave','Выйти из компании')}</section>`;
  return `<h1>Бизнес</h1><form><h2>Собери команду</h2><p>Стройте жилые комплексы вместе и делите выручку по взносам.</p><input name="name" required minlength="3" maxlength="24" placeholder="Название компании"><button class="primary">Создать компанию</button></form>
  <small>Открытые компании</small>${p.companies.map(x=>`<section>${progress(x)}${b('join-'+x.id,'Вступить · '+x.members.length+' чел.')}</section>`).join('')||'<p>Стань первым основателем в городе.</p>'}`
 }
@@ -110,7 +110,7 @@ function chat(){
  return html+(peer?b('private','‹ '+nick(peer)):'')+'<div class="feed49">'+(msgs.map(m=>{
  const x=person(m.sender),h=p.market.find(y=>y.id===m.home&&y.owner===m.sender)|| (m.sender===p.id&&p.homes.find(y=>y.id===m.home&&y.price));
  return `<div class="msg49 ${m.sender===p.id?'mine49':''}">${face(x)}<div class="bubble49"><b data-do="person-${x.id}">${esc3(x.nick)}</b><p>${esc3(m.body)}</p>${h?pic46(h.kind+5,true)+b('offer-'+h.id,names[h.kind]+' · '+rub(h.price)):m.home?'<p>Объявление недоступно</p>':''}<time>${new Date(m.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time></div></div>`
- }).join('')||'<section><p>Здесь появятся сообщения. Начни разговор или прикрепи объявление кнопкой «+».</p></section>')+'</div>'+ (attached?b('detach','Объект № '+attached+' ×'):'')+`<form class="send49">${b('attach','＋')}<input name="body" placeholder="Написать…" autocomplete="off" maxlength="300" required><button class="primary" aria-label="Отправить">➤</button></form>`
+ }).join('')||'<section><p>Здесь появятся сообщения. Начни разговор или прикрепи объявление кнопкой «+».</p></section>')+'</div>'+ (attached?b('detach','Объект № '+attached+' ×'):'')+`<form class="send49">${b('attach','<svg aria-label="Прикрепить объявление" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M12 5v14"/></svg>')}<input name="body" placeholder="Написать…" autocomplete="off" maxlength="300" required><button class="primary" aria-label="Отправить">➤</button></form>`
 }
 const ownLot=h=>p.lots.find(x=>x.home===h.id);
 function render49(){
@@ -258,5 +258,6 @@ window.onlineGame={visible:()=>!root.hidden,show:()=>draw('intro'),back(){
 }};
 setInterval(clock48,500);draw('intro');
 })();
+
 
 
