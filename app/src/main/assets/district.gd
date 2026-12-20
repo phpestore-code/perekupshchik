@@ -335,7 +335,8 @@ func _ready():
  hud.game=self
  hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  hud.mouse_filter=Control.MOUSE_FILTER_IGNORE
- if not testing:restore()
+ if testing:rescue()
+ else:restore()
  lighting()
  if testing: smoke()
  if "--photos" in OS.get_cmdline_user_args():photos()
