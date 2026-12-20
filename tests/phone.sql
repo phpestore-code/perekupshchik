@@ -41,3 +41,71 @@ select 'phone OK';
 rollback;
 
 
+
+-- Run only on an isolated CI database after phone fixtures roll back.
+begin;
+do $$begin if exists(select from estate_online.players) then raise exception 'Expected empty sandbox'; end if; end$$;
+insert into estate_online.players(account,nick,cash) values
+('11111111-1111-4111-8111-111111111111','Leader',900000),
+('22222222-2222-4222-8222-222222222222','Member',900000);
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$
+declare s jsonb;
+begin
+ s:=public.estate_phone('team','{"name":"Sky"}');
+ perform set_config('qa.team',s->>'company',true);
+ if jsonb_array_length(s#>'{battle,districts}') is distinct from 7 then raise exception 'District count'; end if;
+ perform public.estate_phone('mission','{"district":7,"task":3}');
+ perform public.estate_phone('build','{"district":7}');
+end$$;
+reset role;
+update estate_online.missions set ready_at=clock_timestamp()-interval '1 second';
+set local role authenticated;
+do $$
+declare s jsonb;
+begin
+ s:=public.estate_phone('collect','{}');
+ if s#>>'{battle,districts,6,mine}' is distinct from '110' then raise exception 'District points'; end if;
+ begin
+  perform public.estate_phone('collect','{}');
+  raise exception using errcode='Q4120',message='Duplicate score';
+ exception when raise_exception then null;end;
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$
+begin
+ perform public.estate_phone('join',jsonb_build_object('id',current_setting('qa.team')::bigint));
+ begin
+  perform public.estate_phone('build','{"district":6}');
+  raise exception using errcode='Q4121',message='Conflicting site allowed';
+ exception when raise_exception then null;end;
+ perform public.estate_phone('build','{"district":7}');
+end$$;
+reset role;
+update estate_online.players set contribution=8 where nick='Leader';
+update estate_online.players set last_build=null;
+set local role authenticated;
+do $$
+declare s jsonb;
+begin
+ s:=public.estate_phone('build','{"district":7}');
+ if s#>>'{battle,districts,6,skyline,0,count}' is distinct from '1' or s#>>'{battle,site}' is not null then raise exception 'Building not recorded'; end if;
+end$$;
+reset role;
+update estate_online.battle_scores set week_start=week_start-7;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$
+declare s jsonb; prize jsonb;
+begin
+ s:=public.estate_phone('state','{}');
+ if s#>>'{battle,districts,6,history,0,name}' is distinct from 'Sky' or s#>>'{battle,rewards,0,mine}' is distinct from '110' then raise exception 'Missing victory'; end if;
+ prize:=jsonb_build_object('id',s#>>'{battle,rewards,0,id}');
+ perform public.estate_phone('claim',prize);
+ begin
+  perform public.estate_phone('claim',prize);
+  raise exception using errcode='Q4122',message='Duplicate reward';
+ exception when raise_exception then null;end;
+end$$;
+rollback;

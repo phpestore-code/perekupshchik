@@ -10,7 +10,7 @@
   ];
   const at = min => new Date(2026, 11, 20, 19, min).toISOString();
   const district = (id, owner, score, rival, counts) => ({
-    id, owner, score, counts,
+    id, owner, score, counts, ownerId:id===1?9:10, boost:[0,10,0,0], skyline:id===1?[{name:"Высота",count:2}]:[], history:[],
     mine: counts.reduce((sum, n, task) => sum + n * (40 + 20 * task), 0),
     leaders: [
       {id: 9, name: 'Высота', score},
@@ -41,7 +41,7 @@
       districts: [
         district(1, 'Высота', 1240, 1180, [8, 2, 1, 0]),
         district(2, 'Вектор', 980, 840, [3, 1, 2, 1]),
-        district(3, 'Вектор', 760, 640, [1, 3, 0, 2])
+        district(3, 'Вектор', 760, 640, [1, 3, 0, 2]), ...[4,5,6,7].map(i=>({...district(i,null,0,0,[0,0,0,0]),ownerId:null,leaders:[]}))
       ],
       rewards: [{id: 15, district: 1, name: 'Высота', amount: 120000}]
     }
