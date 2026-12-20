@@ -30,10 +30,13 @@ func _draw():
  pill(Rect2(15,136,122,36))
  line_text(30,159,"К старту  ↺",14)
  if g.help_time>0:
-  pill(Rect2(14,h-305,w-28,83))
-  line_text(32,h-279,"Слева — движение, справа — обзор",15,GOLD)
-  line_text(32,h-256,"Подойди к двери или к машине.",14)
-  line_text(32,h-236,"Коснись часов для смены дня и ночи.",14)
+  var tip="Слева движение   •   Справа обзор"
+  if g.help_time<10:tip="Подойди к двери или машине"
+  if g.help_time<5:tip="Коснись часов для смены дня и ночи"
+  if g.indoor:tip="Кровать — отдых   •   Стол — заказы"
+  if g.driving:tip="Поверни джойстик, чтобы рулить"
+  pill(Rect2(23,h-235,w-46,45))
+  draw_string(ThemeDB.fallback_font,Vector2(23,h-207),tip,HORIZONTAL_ALIGNMENT_CENTER,w-46,15,GOLD)
  var base=center()
  draw_circle(base,73,Color(0.035,0.07,0.12,0.58))
  draw_arc(base,72,0,TAU,50,Color(1,1,1,0.58),2,true)

@@ -1,7 +1,7 @@
 extends Node3D
 const HOME = Vector3(-8.8,0,6)
 const ROOM = Vector3(250,0,0)
-const START = Vector3(-7.45,0,8.35)
+const START = Vector3(-6.85,0,8.05)
 const PARK = Vector3(-3.2,0,4)
 const PLACES = [
  [HOME,"Дом","door"],[Vector3(8.8,0,6),"Банк","bank"],
@@ -28,7 +28,7 @@ var model = -1
 var paint = StandardMaterial3D.new()
 var indoor = false
 var driving = false
-var yaw = 0.0
+var yaw = -0.37
 var pitch = 0.21
 var speed = 0.0
 var walk = 0.0
@@ -108,7 +108,7 @@ func label3(pos,title):
  var sign = Label3D.new()
  sign.text = title
  sign.font_size = 60
- sign.pixel_size = 0.009
+ sign.pixel_size = 0.0058
  sign.outline_size = 15
  sign.modulate = Color("ffe4a0")
  sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -178,7 +178,7 @@ func city():
     building(x,z,rng.randi_range(3,8),palette[rng.randi_range(0,5)])
     if abs(x)==14:
      var sx = sign(x)*5.75
-     tree(sx,z+3.65)
+     if not (x==-14 and z==6):tree(sx,z+3.65)
      block(Vector3(sx,2.23,z-3),Vector3(0.13,4.46,0.13),"283a48")
      block(Vector3(sx,4.48,z-3),Vector3(0.45,0.54,0.45),"ffe7ba")
      solid(Vector3(sx,2,z-3),Vector3(0.2,4,0.2))
@@ -186,10 +186,11 @@ func city():
   var z = i*4
   block(Vector3(41.8,0.55,z),Vector3(0.13,1.1,0.13),"293d52")
   block(Vector3(41.8,1.08,z),Vector3(0.13,0.12,4.2),"293d52")
-  var h = rng.randf_range(14,69)
-  block(Vector3(rng.randf_range(84,101),h/2,z*2),Vector3(9,h,7.8),"4e6d87")
+  var h = rng.randf_range(7,40)
+  var bx = rng.randf_range(87,112)
+  block(Vector3(bx,h/2,z*2),Vector3(10,h,6.65),"4e6d87")
   for f in range(2,int(h),4):
-   block(Vector3(79.4,f,z*2),Vector3(0.1,0.38,6.6),"8da9c0")
+   block(Vector3(bx-5.04,f,z*2),Vector3(0.1,0.55,5.9),"ffda89" if f%3==0 else "8da9c0")
  for z in range(-64,67,7):
   tree(-25,z)
   tree(-29,z+2)
@@ -229,11 +230,22 @@ func apartment():
  solid(ROOM+Vector3(4,0.55,-2),Vector3(2.9,1.1,1.44))
  label3(ROOM+Vector3(-3.8,2,-2),"Отдых")
  label3(ROOM+Vector3(4,2.6,-2),"Заказы")
+ block(ROOM+Vector3(0,3.8,0),Vector3(12,0.22,10),"e9dec6")
+ for s in [-1,1]:
+  block(ROOM+Vector3(s*2.7,1.9,-4.55),Vector3(0.62,3.55,0.32),"d09762")
+  block(ROOM+Vector3(s*5.87,0.09,0),Vector3(0.07,0.18,10),"735038")
+  block(ROOM+Vector3(s*1.72,0.047,0),Vector3(0.06,0.01,4.36),"ffda89")
+ block(ROOM+Vector3(1.7,0.31,-3.6),Vector3(0.56,0.62,0.56),"ba6149")
+ for i in range(5):
+  block(ROOM+Vector3(1.7+0.29*cos(i*2),0.94+i*0.09,-3.6+0.29*sin(i*2)),Vector3(0.34,0.75,0.34),"537c52" if i%2 else "44765a")
+ block(ROOM+Vector3(0,3.48,-1.7),Vector3(0.05,0.56,0.05),"293644")
+ block(ROOM+Vector3(0,3.15,-1.7),Vector3(0.99,0.16,0.99),"a67b54")
+ block(ROOM+Vector3(0,3.05,-1.7),Vector3(0.82,0.1,0.82),"ffe7ba")
  var light = OmniLight3D.new()
  light.position = ROOM+Vector3(0,3,0)
  light.omni_range = 11
  light.light_color = Color("ffe1af")
- light.light_energy = 2.4
+ light.light_energy = 1.5
  add_child(light)
 func actors():
  add_child(player)
@@ -308,7 +320,7 @@ func _ready():
  sky_env.sky.sky_material=sky_mat
  sky_env.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR
  sky_env.fog_enabled=true
- sky_env.fog_density=0.006
+ sky_env.fog_density=0.0035
  world.environment=sky_env
  add_child(world)
  sun.shadow_enabled=true
@@ -332,12 +344,12 @@ func lighting():
  var f = smoothstep(-0.15,0.38,sin((clock-6)*TAU/24))
  var evening=sin(PI*f)
  sun.rotation=Vector3(-0.44-f*0.43,clock*0.26,0)
- sun.light_energy=0.08+f*1.12
+ sun.light_energy=0.08+f*0.79
  sun.light_color=Color("ffb07a").lerp(Color("ffedcf"),f)
  sky_mat.sky_top_color=Color("08152d").lerp(Color("3883c5"),f)
- sky_mat.sky_horizon_color=Color("334972").lerp(Color("ffddaf"),f).lerp(Color("ff9158"),evening*0.74)
+ sky_mat.sky_horizon_color=Color("334972").lerp(Color("a4ccea"),f).lerp(Color("ff9158"),evening*0.74)
  sky_env.ambient_light_color=Color("8da5d9").lerp(Color("e0edff"),f)
- sky_env.ambient_light_energy=0.46+0.29*f
+ sky_env.ambient_light_energy=0.49+0.14*f
  sky_env.fog_light_color=sky_mat.sky_horizon_color
  material("ffda89").emission_energy_multiplier=1.1-f*0.85
 
@@ -393,7 +405,7 @@ func context():
    nearest=dist
    focus_point=p[0]
    focus_label=p[1]+" · "+str(int(ceil(dist)))+" м"
-   if dist<3.35:
+   if dist<3.35 or (indoor and p[2]=="door" and dist<3.8):
     action=p[2]
     hint=p[1]
    else:
@@ -431,7 +443,7 @@ func interact():
    indoor=not indoor
    if indoor:
     last_street=player.position
-    player.position=ROOM+Vector3(0,0,2.8)
+    player.position=ROOM+Vector3(0,0,1.05)
     yaw=0
    else:
     player.position=last_street
@@ -477,7 +489,7 @@ func rescue():
  player.show()
  auto.position=PARK
  auto.rotation.y=0
- yaw=0
+ yaw=-0.37
  pitch=0.21
  indoor=false
  driving=false
@@ -538,7 +550,7 @@ func _physics_process(dt):
  var hit=get_world_3d().direct_space_state.intersect_ray(ray)
  if not hit.is_empty():reach=max(0.15,anchor.distance_to(hit.position)-0.25)
  cam.position=anchor+arm*reach
- cam.look_at(anchor)
+ cam.look_at(anchor-Vector3.UP*(0.39 if indoor else 0.25))
  if not driving:avatar.visible=reach>0.72
  context()
  hud.queue_redraw()
