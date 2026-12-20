@@ -583,8 +583,12 @@ body[data-look]:not([data-look="-1"]) .face,body[data-look]:not([data-look="-1"]
  .phone .phGrid i{width:clamp(34px,min(15vh,9vw),86px);margin-bottom:4px}
  .phone .row43{flex-wrap:wrap;gap:5px}
  .phone .row43 button.version32{font-size:clamp(10px,1.42vw,14px);padding:8px;letter-spacing:0}
- .phone .tray{align-self:start;padding:5px 0}
- .phone .tray button{height:45px;font-size:clamp(9px,1.33vw,13px);line-height:1.05;gap:4px;padding:0}
+ .phone .tray{align-self:start;padding:3px 4px;display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:20px}
+ .phone .tray button{display:flex;width:100%;height:clamp(36px,11vh,48px);font-size:clamp(10px,1.4vw,14px);line-height:1.05;gap:7px;align-items:center;justify-content:flex-start;padding:0 0 0 8px;white-space:nowrap}
+ .phone .tray button:nth-child(3){border-left:0}
+ .phone .tray button:nth-child(n+3){border-top:1px solid #ffffff26}
+ .phone .phStats button:last-child{white-space:nowrap;font-size:clamp(10px,1.3vw,13px)}
+ .phone .phStats button:last-child span{white-space:nowrap;font-size:clamp(9px,1.2vw,13px)}
  .phone .tray svg{width:21px;height:21px}
  .phone .phGrid sup{right:5%}
  #screen .job-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
