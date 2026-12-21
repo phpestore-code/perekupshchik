@@ -36,6 +36,11 @@ namespace Perekupshchik {
             status.style.whiteSpace = WhiteSpace.Normal;
             scroll.Add(status);
             string[,] entries = {{"Вход","login"},{"Недвижимость","market"},{"Мои объекты","homes"},{"Аренда","rental"},{"Работа","work"},{"Банк","bank"},{"Бизнес","business"},{"Аукционы","lots"},{"Районы","battle"},{"Чат","chat"},{"Друзья","friends"},{"Профиль","profile"}};
+            var grid = new VisualElement();
+            grid.style.flexDirection = FlexDirection.Row;
+            grid.style.flexWrap = Wrap.Wrap;
+            grid.style.justifyContent = Justify.Center;
+            scroll.Add(grid);
             for (int i=0;i<entries.GetLength(0);i++) {
                 string route = entries[i,1];
                 var button = new Button(() => {
@@ -44,9 +49,15 @@ namespace Perekupshchik {
                 }) { text = entries[i,0] };
                 button.style.backgroundColor = Surface;
                 button.style.color = Ink;
-                button.style.minHeight = 48;
+                button.style.minHeight = 112;
+                button.style.width = Length.Percent(30);
+                button.style.whiteSpace = WhiteSpace.Normal;
+                button.style.borderTopLeftRadius = 16;
+                button.style.borderTopRightRadius = 16;
+                button.style.borderBottomLeftRadius = 16;
+                button.style.borderBottomRightRadius = 16;
                 button.style.marginTop = 6;
-                scroll.Add(button);
+                grid.Add(button);
             }
         }
         public void ShowPlayer(GameState state) {
