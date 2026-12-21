@@ -9,6 +9,8 @@ namespace Perekupshchik {
 }
 [Serializable] public class EstateEconomy {
  // Original 4.11 monetary unit is 100 RUB.
+ public WorkState work=new WorkState();
+ public JobBoard board;
  public long bank=1000, cash=0, savings=0;
  public List<EstateProperty> properties=new List<EstateProperty>();
  public long Total => bank+cash+savings;
