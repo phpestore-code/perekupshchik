@@ -8,6 +8,7 @@ namespace Perekupshchik {
    public EstateEnergy energy=new EstateEnergy();
    public int[] xp=new int[5];
    public long earnings;
+   public EstateLifestyle lifestyle=new EstateLifestyle();
    public int jobs;
    public Job job;
   }
@@ -23,12 +24,13 @@ namespace Perekupshchik {
    root=parent;
    try{state=JsonUtility.FromJson<State>(PlayerPrefs.GetString(Key,""));}catch(Exception){}
    if(state==null||state.energy==null||state.xp==null||state.xp.Length!=5)state=new State();
+   if(state.lifestyle==null)state.lifestyle=new EstateLifestyle();
    body=new VisualElement();root.Add(body);Draw();
    body.schedule.Execute(Tick).Every(250);
   }
   void Save(){PlayerPrefs.SetString(Key,JsonUtility.ToJson(state));PlayerPrefs.Save();}
   void Tick(){
-   bool resting=state.energy.resting;state.energy.Update(Now(),0);
+   bool resting=state.energy.resting;state.energy.Update(Now(),state.lifestyle.Comfort);
    if(state.job!=null&&state.job.stage>=4&&Now()>=state.job.ends){
     var j=state.job;state.earnings+=EstateOfflineJobs.Reward(j.pay,j.mistakes)*100L;
     state.xp[j.profession]+=EstateOfflineJobs.Experience(j.tier,j.mistakes);state.jobs++;state.job=null;Save();Draw();return;
@@ -40,11 +42,13 @@ namespace Perekupshchik {
    body.Clear();timer=new Label();body.Add(timer);
    body.Add(new Label("Заработано: "+state.earnings+" ₽ • заказов: "+state.jobs));
    if(state.job==null){
-    body.Add(new Button(()=>{if(state.energy.resting)state.energy.StopRest(Now(),0);else state.energy.StartRest(Now(),0,false);Save();Draw();}){text=state.energy.resting?"Закончить отдых":"Отдохнуть"});
+    body.Add(new Button(()=>{if(state.energy.resting)state.energy.StopRest(Now(),state.lifestyle.Comfort);else state.energy.StartRest(Now(),state.lifestyle.Comfort,false);Save();Draw();}){text=state.energy.resting?"Закончить отдых":"Отдохнуть"});
+    body.Add(new Label("Комфорт: "+state.lifestyle.Comfort+" • баланс: "+state.earnings+" ₽"));
+    body.Add(new Button(()=>{body.Clear();state.lifestyle.Render(body,()=>state.earnings,delta=>{state.energy.Update(Now(),state.lifestyle.Comfort);state.earnings+=delta;Save();},()=>{Save();Draw();});}){text="Магазин и инвентарь"});
     for(int p=0;p<5;p++){
      int profession=p;body.Add(new Label(EstateOfflineJobs.Names[p]+" • XP "+state.xp[p]));
      for(int t=0;t<3;t++){
-      int tier=t;body.Add(new Button(()=>Start(profession,tier)){text=EstateOfflineJobs.Orders[p,t]+" • "+EstateOfflineJobs.Cost(t)+" энергии • "+EstateOfflineJobs.BasePay(p,t,state.xp[p])*100+" ₽"});
+      int tier=t;body.Add(new Button(()=>Start(profession,tier)){text=EstateOfflineJobs.Orders[p,t]+" • "+EstateOfflineJobs.Cost(t)+" энергии • "+EstateOfflineJobs.BasePay(p,t,state.xp[p],state.lifestyle.CarBoost)*100+" ₽"});
      }
     }
    }else{
@@ -56,7 +60,7 @@ namespace Perekupshchik {
    if(timer!=null)timer.text=state.job==null?"Энергия: "+state.energy.DisplayEnergy+"/100":"Осталось: "+Math.Max(0,(state.job.ends-Now()+999)/1000)+" сек.";
   }
   void Start(int p,int t){
-   if(state.job!=null||!state.energy.TrySpend(EstateOfflineJobs.Cost(t),Now(),0))return;
+   if(state.job!=null||!state.energy.TrySpend(EstateOfflineJobs.Cost(t),Now(),state.lifestyle.Comfort))return;
    state.job=new Job{profession=p,tier=t,pay=EstateOfflineJobs.BasePay(p,t,state.xp[p]),ends=Now()+1000L*EstateOfflineJobs.Duration(t),board=EstateJobBoard.Create(p,t,0,random)};
    Save();Draw();
   }
