@@ -39,7 +39,7 @@ namespace Perekupshchik {
    },error=>{busy=false;status.text=error;}));
   }
   void ConstructionScreen(){
-   var root=Screen("Строительство и новостройки");root.Add(new Button(AgencyScreen){text="Агентства недвижимости"});var status=new Label("Загрузка…");root.Add(status);busy=true;
+   var root=Screen("Строительство и новостройки");root.Add(new Button(AgencyScreen){text="Агентства недвижимости"});root.Add(new Button(()=>CompetitionScreen(true)){text="Компании и районы"});var status=new Label("Загрузка…");root.Add(status);busy=true;
    StartCoroutine(business.Execute("state","{}",raw=>{
     busy=false;ConstructionState state;
     try{state=JsonUtility.FromJson<ConstructionState>(raw);}catch(Exception){status.text="Ошибка данных";return;}
@@ -157,11 +157,14 @@ namespace Perekupshchik {
     }
    },error=>{busy=false;status.text=error;}));
   }
-  [Serializable] sealed class CompetitionState {public long id;public string halt;public Lot[] lots;public Battle battle;}
+  [Serializable] sealed class CompetitionState {public long id,company,contribution;public Team[] companies;public string halt;public Lot[] lots;public Battle battle;}
+  [Serializable] sealed class Team {public long id;public string name;public int progress;public long[] members;}
   [Serializable] sealed class Lot {public long id,home,seller,bidder,price;public int kind,left;public LotBid[] bids;}
   [Serializable] sealed class LotBid {public long player,amount;}
-  [Serializable] sealed class Battle {public int left,bonus;public long prestige;public bool locked;public District[] districts;public Mission active;public Prize[] rewards;}
-  [Serializable] sealed class District {public int id;public string owner;public long score,mine;public Leader[] leaders;public int[] boost,counts;}
+  [Serializable] sealed class Battle {public int left,bonus,site;public long prestige;public bool locked;public District[] districts;public Mission active;public Prize[] rewards;}
+  [Serializable] sealed class District {public int id;public string owner;public long score,mine;public Leader[] leaders;public int[] boost,counts;public Tower[] skyline;public Victory[] history;}
+  [Serializable] sealed class Tower {public string name;public int count;}
+  [Serializable] sealed class Victory {public string week,name;}
   [Serializable] sealed class Leader {public long id,score;public string name;}
   [Serializable] sealed class Mission {public int district,task,left;}
   [Serializable] sealed class Prize {public long id,amount;public int district;public string name;}
@@ -199,8 +202,35 @@ namespace Perekupshchik {
      if(b.active!=null){root.Add(new Label("Активное задание • район "+b.active.district));Countdown(root,b.active.left);root.Add(new Button(()=>CompetitionAction(competition.Collect,status,true)){text="Завершить задание"});}
      string[] names={"","Набережная","Центр","Окраина","Спальный район","Элитный квартал","Деловой район","Промзона"};
      string[] tasks={"Показ квартиры","Сдача в аренду","Ремонт квартиры","Продажа жилья"};
+     Team own=null;
+     foreach(var team in state.companies??Array.Empty<Team>()){
+      if(team.id==state.company&&state.company>0)own=team;
+      root.Add(new Label(team.name+" • "+team.progress+"% • участников "+(team.members?.Length??0)));
+      if(state.company==0)root.Add(new Button(()=>CompetitionAction((ok,fail)=>competition.Join(team.id,ok,fail),status,true)){text="Вступить"});
+     }
+     if(own==null&&state.company==0){
+      var name=new TextField("Название компании");root.Add(name);
+      root.Add(new Button(()=>{var n=name.value.Trim();if(n.Length>=3&&n.Length<=24)CompetitionAction((ok,fail)=>competition.Team(n,ok,fail),status,true);else status.text="Название: 3–24 символа";}){text="Создать компанию"});
+     }
+     if(own!=null){
+      root.Add(new Label("Моя доля: "+state.contribution*10+"%"));
+      var leave=new Toggle("Подтверждаю выход из компании");root.Add(leave);
+      root.Add(new Button(()=>{if(leave.value)CompetitionAction(competition.Leave,status,true);}){text="Выйти"});
+     }
+     var map=new VisualElement();map.style.height=300;map.style.backgroundColor=new Color(.09f,.18f,.24f);root.Add(map);
+     int[] px={0,44,51,18,80,22,76,82},py={0,85,44,23,85,59,23,57};
+     foreach(var d in b.districts??Array.Empty<District>()){
+      if(d.id<1||d.id>7)continue;
+      var pin=new Label(names[d.id]+(string.IsNullOrEmpty(d.owner)?"":" ⚑"));pin.style.position=Position.Absolute;pin.style.left=Length.Percent(px[d.id]);pin.style.top=Length.Percent(py[d.id]);pin.style.translate=new Translate(Length.Percent(-50),Length.Percent(-50));map.Add(pin);
+     }
      foreach(var d in b.districts??Array.Empty<District>()){
       root.Add(new Label((d.id>=1&&d.id<=7?names[d.id]:"Район "+d.id)+" • "+d.owner+" • команда "+d.score+" • мой вклад "+d.mine));
+      foreach(var tower in d.skyline??Array.Empty<Tower>())root.Add(new Label(tower.name+" • домов "+tower.count));
+      foreach(var victory in d.history??Array.Empty<Victory>())root.Add(new Label(victory.week+" • "+victory.name));
+      if(own!=null&&(b.site==0||b.site==d.id)){
+       var pledge=new Toggle("Подтверждаю взнос 50 000 ₽");root.Add(pledge);
+       root.Add(new Button(()=>{if(pledge.value)CompetitionAction((ok,fail)=>competition.Build(d.id,ok,fail),status,true);}){text="Вложить в строительство"});
+      }
       foreach(var leader in d.leaders??Array.Empty<Leader>())root.Add(new Label(leader.name+" • "+leader.score));
       if(b.active==null&&!b.locked)for(int t=0;t<4;t++){int task=t;root.Add(new Button(()=>CompetitionAction((ok,fail)=>competition.Mission(d.id,task,ok,fail),status,true)){text=tasks[t]});}
      }
