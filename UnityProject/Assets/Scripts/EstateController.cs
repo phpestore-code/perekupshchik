@@ -47,7 +47,8 @@ namespace Perekupshchik {
   }
   [Serializable] sealed class BankRecipient {public long id;public string nick;}
   [Serializable] sealed class BankEnvelope {public BankData bank52;public string halt;public int rating;}
-  [Serializable] sealed class BankData {public BankRecipient recipient;public BankCard[] cards;public BankRow[] rows;public BankDeposit deposit;}
+  [Serializable] sealed class BankData {public BankRecipient recipient;public BankCard[] cards;public BankRow[] rows;public BankDeposit deposit;public BankAsset[] assets;}
+  [Serializable] sealed class BankAsset {public long asset52,value52;}
   [Serializable] sealed class BankCard {public string num;public int kind;public bool locked;}
   [Serializable] sealed class BankRow {public string body,at;public long delta;}
   [Serializable] sealed class BankDeposit {public string due;public long principal,profit;}
@@ -62,6 +63,7 @@ namespace Perekupshchik {
     foreach(var card in data.bank52.cards??Array.Empty<BankCard>()){
      root.Add(new Label(card.num+" • "+(card.locked?"Заблокирована":"Активна")));
      root.Add(new Button(()=>BankMutation((id,ok,fail)=>bank.Block(card.num,!card.locked,id,ok,fail),status)){text=card.locked?"Разблокировать":"Заблокировать"});
+     root.Add(new Button(()=>BankMutation((id,ok,fail)=>bank.Renew(card.num,id,ok,fail),status)){text="Перевыпустить карту"});
     }
     var deposit=data.bank52.deposit;
     if(deposit!=null&&!string.IsNullOrEmpty(deposit.due)){
@@ -73,6 +75,33 @@ namespace Perekupshchik {
       if(!long.TryParse(sum.value,out var n)||n<1000||n>1000000000){status.text="Проверьте сумму";return;}
       int days=int.Parse(term.value);BankMutation((id,ok,fail)=>bank.Deposit(n,0,days,id,ok,fail),status);
      }){text="Открыть вклад"});
+    }
+    root.Add(new Label("Кредит под залог"));
+    foreach(var asset in data.bank52.assets??Array.Empty<BankAsset>()){
+     if(asset.value52<16667)continue;
+     long limit=Math.Min(100000000L,asset.value52*6/10);
+     root.Add(new Label("Объект №"+asset.asset52+" • лимит "+limit+" ₽"));
+     var creditAmount=new TextField("Сумма кредита");
+     var plan=new DropdownField("Вид",new System.Collections.Generic.List<string>{"Под залог","Кредитная карта"},0);
+     var duration=new DropdownField("Срок, дней",new System.Collections.Generic.List<string>{"10","20","30","45","60"},1);
+     root.Add(creditAmount);root.Add(plan);root.Add(duration);
+     var quote=new Label();root.Add(quote);
+     Action showQuote=()=>{
+      int k=plan.index==1?5:4;
+      int days=k==5?20:int.Parse(duration.value);
+      int bp=k==5?40:data.rating>=700?15:data.rating>=500?21:30;
+      duration.SetEnabled(k!=5);
+      if(long.TryParse(creditAmount.value,out var n)&&n>=10000&&n<=limit)
+       quote.text="К возврату: "+(n+(n*days*bp+9999)/10000)+" ₽ • "+days+" дн.";
+      else quote.text="Сумма от 10 000 до "+limit+" ₽";
+     };
+     creditAmount.RegisterValueChangedCallback(e=>showQuote());plan.RegisterValueChangedCallback(e=>showQuote());duration.RegisterValueChangedCallback(e=>showQuote());showQuote();
+     root.Add(new Button(()=>{
+      if(!long.TryParse(creditAmount.value,out var n)||n<10000||n>limit){status.text="Проверьте сумму";return;}
+      int k=plan.index==1?5:4;int days=k==5?20:int.Parse(duration.value);
+      int bp=k==5?40:data.rating>=700?15:data.rating>=500?21:30;
+      BankMutation((id,ok,fail)=>bank.Borrow(asset.asset52,n,k,days,bp,id,ok,fail),status);
+     }){text="Оформить кредит"});
     }
     root.Add(new Label("История операций"));
     var rows=data.bank52.rows??Array.Empty<BankRow>();
