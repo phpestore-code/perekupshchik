@@ -1,0 +1,49 @@
+name: Unity Android Preview
+on:
+  push:
+    branches: [unity-migration]
+    paths:
+      - 'UnityProject/**'
+      - '.github/workflows/unity-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/unity-migration'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Convert original artwork
+        run: |
+          python -m pip install Pillow==11.3.0
+          python UnityProject/Tools/import_art.py
+      - name: Check Unity license configuration
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "::error::Configure UNITY_LICENSE for the Unity preview build."
+            exit 1
+          fi
+      - name: Build Android preview
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: UnityProject
+          unityVersion: 6000.0.60f1
+          targetPlatform: Android
+          buildMethod: Perekupshchik.Editor.PreviewBuild.BuildAndroid
+          versioning: None
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Perekupshchik-Unity-preview
+          path: UnityProject/Builds/*.apk
+          if-no-files-found: error
