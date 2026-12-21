@@ -282,3 +282,69 @@ do $$begin
  if public.estate_world('state')->>'halt' is null then raise exception 'block failed';end if;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick,cash) values
+('11111111-1111-4111-8111-111111111111','Director',10000000),('22222222-2222-4222-8222-222222222222','Agent',1000000),('33333333-3333-4333-8333-333333333333','Purchaser',4000000);
+insert into estate_online.homes(owner,kind,price,leased) select id,1,2050000,false from estate_online.players where nick='Director';
+insert into estate_online.homes(owner,kind,leased) select id,2,false from estate_online.players where nick='Director';
+select set_config('qa.boss',(select id::text from estate_online.players where nick='Director'),true);
+select set_config('qa.agent',(select id::text from estate_online.players where nick='Agent'),true);
+select set_config('qa.sale',(select id::text from estate_online.homes where kind=1),true);
+select set_config('qa.flat',(select id::text from estate_online.homes where kind=2),true);
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare s jsonb;begin
+ perform public.estate_world('agency51','{"text":"Capital","id":2}');
+ perform public.estate_world('branch51','{"id":3}');
+ perform public.estate_world('ads51');
+ s:=public.estate_world('hire51','{"id":1,"amount":60000}');
+ perform set_config('qa.job',s#>>'{city51,jobs,0,id}',true);
+ s:=public.estate_world('rentad51',jsonb_build_object('id',current_setting('qa.flat'),'amount',5000));
+ perform set_config('qa.lease',s#>>'{city51,leases,0,id}',true);
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+select public.estate_world('request51',jsonb_build_object('id',current_setting('qa.job'),'kind','job','text','hire me'));
+select public.estate_world('request51',jsonb_build_object('id',current_setting('qa.lease'),'kind','lease','text','ready'));
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s#>'{city51,requests}'<>'[]' or s#>>'{city51,agencies,0,sales}' is not null then raise exception 'private data';end if;
+end$$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+select public.estate_world('offer51',jsonb_build_object('id',current_setting('qa.job'),'kind','job','person',current_setting('qa.agent')));
+select public.estate_world('offer51',jsonb_build_object('id',current_setting('qa.lease'),'kind','lease','person',current_setting('qa.agent')));
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$begin
+ begin perform public.estate_world('signjob51',jsonb_build_object('id',current_setting('qa.job')));raise exception using errcode='Q5101';exception when raise_exception then null;end;
+ begin perform public.estate_world('signlease51',jsonb_build_object('id',current_setting('qa.lease')));raise exception using errcode='Q5102';exception when raise_exception then null;end;
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+select public.estate_world('signjob51',jsonb_build_object('id',current_setting('qa.job')));
+select public.estate_world('signlease51',jsonb_build_object('id',current_setting('qa.lease')));
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$begin
+ perform public.estate_world('assign51',jsonb_build_object('id',current_setting('qa.job'),'person',current_setting('qa.sale')));
+ begin perform public.estate_play('list',jsonb_build_object('id',current_setting('qa.flat'),'price',2000000));raise exception using errcode='Q5103';exception when raise_exception then null;end;
+end$$;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+select public.estate_world('trade',jsonb_build_object('id',current_setting('qa.sale'),'price',2050000,'seller',current_setting('qa.boss')));
+reset role;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;begin
+ for i in 1..4 loop
+  perform public.estate_world('start');
+  update estate_online.players set deadline=now()-interval '1 minute' where nick='Agent';
+  s:=public.estate_world('finish');
+ end loop;
+ if s#>>'{city51,jobs,0,salary}' is distinct from '60000' or s#>>'{city51,jobs,0,fee}' is distinct from '61500' or s->>'cash' is distinct from '1321500' then raise exception 'payroll % %',s->>'cash',s#>'{city51,jobs}';end if;
+ update estate_online.leases51 set started=now()-interval '5 minutes';
+ s:=public.estate_world('closelease51',jsonb_build_object('id',current_setting('qa.lease')));
+ if s->>'cash' is distinct from '1311500' or s#>>'{city51,leases,0,returned}' is distinct from '15000' then raise exception 'lease %',s->>'cash';end if;
+end$$;
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare d jsonb:=jsonb_build_object('id',current_setting('qa.job'),'amount',10000,'previous',0);begin
+ perform public.estate_world('bonus51',d);
+ begin perform public.estate_world('bonus51',d);raise exception using errcode='Q5104';exception when raise_exception then null;end;
+end$$;
+rollback;
