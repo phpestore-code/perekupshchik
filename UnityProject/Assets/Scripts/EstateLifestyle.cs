@@ -12,16 +12,16 @@ namespace Perekupshchik {
   bool Active(int i)=>i<3?car==i:i<6?look==i:furniture[i-6];
   public int Comfort {get{int n=0;for(int i=0;i<9;i++)if(Active(i))n+=Comforts[i];return n;}}
   void Equip(int i,bool on){if(i<3)car=on?i:-1;else if(i<6)look=on?i:-1;else furniture[i-6]=on;}
-  public void Render(VisualElement root,Func<long> balance,Action<long> change,Action back){
+  public void Render(VisualElement root,Func<long> balance,Action<long> change,Action back,Action save){
    root.Clear();root.Add(new Button(back){text="Назад"});root.Add(new Label("Инвентарь • "+balance()+" ₽ • комфорт "+Comfort));
    for(int i=0;i<9;i++){
     int id=i;long price=Prices[i]*100L;
     root.Add(new Label(Names[i]+" • "+price+" ₽ • комфорт +"+Comforts[i]));
     if(!owned[i]){
-     root.Add(new Button(()=>{if(balance()<price)return;change(-price);owned[id]=true;Equip(id,true);Render(root,balance,change,back);}){text="Купить"});
+     root.Add(new Button(()=>{if(balance()<price)return;change(-price);owned[id]=true;Equip(id,true);save();Render(root,balance,change,back,save);}){text="Купить"});
     }else{
-     root.Add(new Button(()=>{change(0);Equip(id,!Active(id));Render(root,balance,change,back);}){text=Active(i)?"Снять":"Использовать"});
-     if(i<3)root.Add(new Button(()=>{change(price*7/10);if(Active(id))Equip(id,false);owned[id]=false;Render(root,balance,change,back);}){text="Продать за "+price*7/10+" ₽"});
+     root.Add(new Button(()=>{change(0);Equip(id,!Active(id));save();Render(root,balance,change,back,save);}){text=Active(i)?"Снять":"Использовать"});
+     if(i<3)root.Add(new Button(()=>{change(price*7/10);if(Active(id))Equip(id,false);owned[id]=false;save();Render(root,balance,change,back,save);}){text="Продать за "+price*7/10+" ₽"});
     }
    }
   }
