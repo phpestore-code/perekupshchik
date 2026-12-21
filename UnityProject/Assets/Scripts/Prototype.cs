@@ -32,10 +32,26 @@ public class Prototype : MonoBehaviour {
   if(GUILayout.Button("Купить объект за "+Money(800),GUILayout.Height(45))){
    status=game.BuyCash(new EstateProperty{name="Тестовая квартира",purchasePrice=800,value=1000})?"Объект куплен":"Недостаточно денег";Save();
   }
+  if(GUILayout.Button("Ипотека: взнос 20 000 ₽",GUILayout.Height(40))){
+   status=game.BuyMortgage(new EstateProperty{name="Тестовая квартира",purchasePrice=800,value=1000},10000)?"Ипотека оформлена":"Недостаточно денег или лимита";Save();
+  }
+  GUILayout.Label("Долг: "+Money(game.Debt));
   scroll=GUILayout.BeginScrollView(scroll);
   for(int i=0;i<game.properties.Count;i++){
    var p=game.properties[i];
    GUILayout.Label(p.name+" · "+Money(p.value));
+   long now=System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+   if(!p.rented && GUILayout.Button("Сдать в аренду (тестовая ставка)")){
+    game.StartRent(p,now,360);Save();
+   }
+   if(p.rented && GUILayout.Button("Получить аренду")){
+    status="Получено: "+Money(game.CollectRent(p,now));Save();
+   }
+   if(p.mortgageBalance>0){
+    GUILayout.Label("Остаток ипотеки: "+Money(p.mortgageBalance));
+    if(GUILayout.Button("Внести платёж")){status=game.PayMortgage(p,false)?"Платёж внесён":"Недостаточно денег";Save();}
+    if(GUILayout.Button("Погасить полностью")){status=game.PayMortgage(p,true)?"Долг погашен":"Недостаточно денег";Save();}
+   }
    long net=EstateEconomy.SaleNet(p);
    GUILayout.Label("Налог: "+Money(EstateEconomy.SaleTax(p)));
    if(net>=0 && GUILayout.Button("Продать за "+Money(net),GUILayout.Height(40))){
