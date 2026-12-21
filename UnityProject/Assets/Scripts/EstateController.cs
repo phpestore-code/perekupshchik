@@ -580,6 +580,16 @@ namespace Perekupshchik {
     root.Add(new Button(()=>RunProperty(career.Finish,status,WorkScreen)){text="Завершить работу и получить оплату"});
    },error=>{busy=false;status.text=error;}));
   }
+  void PropertyGallery(string title,Action back){
+   var root=Screen(title);root.Add(new Button(back){text="Назад к объектам"});
+   root.Add(new Label("Иллюстрации из оригинальной игры • не фотографии конкретного объекта"));
+   var picture=new VisualElement();root.Add(picture);
+   int selected=0;string[] labels={"Гостиная","Кухня","Ванная","Спальное место","Фасад"};
+   Action draw=()=>{picture.Clear();picture.Add(new Label(labels[selected]));EstateArt.Picture(picture,selected==4?"estate46_4":"room46_"+selected,300);};
+   var row=new VisualElement();row.style.flexDirection=FlexDirection.Row;row.style.flexWrap=Wrap.Wrap;root.Add(row);
+   for(int i=0;i<labels.Length;i++){int index=i;row.Add(new Button(()=>{selected=index;draw();}){text=labels[i]});}
+   draw();
+  }
   void MarketScreen(){
    var root=Screen("Рынок недвижимости");
    var status=new Label("Предварительные цены; сервер проверяет актуальность");root.Add(status);
@@ -588,6 +598,7 @@ namespace Perekupshchik {
    for(int i=0;i<names.Length;i++){
     int kind=i+1;long expected=prices[i];
     root.Add(new Label(names[i]+" • "+expected.ToString("N0")+" ₽"));
+    string title=names[i];root.Add(new Button(()=>PropertyGallery(title,MarketScreen)){text="Галерея"});
     root.Add(new Button(()=>RunProperty((ok,fail)=>property.Buy(kind,expected,ok,fail),status,HomesScreen)){text="Купить"});
    }
   }
@@ -599,6 +610,7 @@ namespace Perekupshchik {
     root.Add(new Button(()=>RunProperty(property.CollectRent, status, HomesScreen)){text="Получить аренду"});
     foreach(var home in state.homes??Array.Empty<EstateHome>()){
      root.Add(new Label("Объект №"+home.id+" • тип "+home.kind+" • аренда "+home.rent+" ₽"));
+     root.Add(new Button(()=>PropertyGallery("Объект №"+home.id,HomesScreen)){text="Галерея"});
      var price=new TextField("Цена продажи, ₽");root.Add(price);
      root.Add(new Button(()=>{
       if(!long.TryParse(price.value,out var amount)||amount<=0||amount>int.MaxValue){status.text="Проверьте цену";return;}
