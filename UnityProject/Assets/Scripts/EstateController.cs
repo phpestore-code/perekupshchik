@@ -239,7 +239,7 @@ namespace Perekupshchik {
     }
    },error=>{busy=false;status.text=error;}));
   }
-  [Serializable] sealed class SocialState {public long id,company,cash;public int avatar,jobs;public string nick,halt;public Person[] people;public ChatMessage[] messages,mail;public ChatRoom[] rooms;}
+  [Serializable] sealed class SocialState {public long id,company,cash;public int avatar,jobs;public bool staff,creator;public string nick,halt;public Person[] people;public ChatMessage[] messages,mail;public ChatRoom[] rooms;}
   [Serializable] sealed class Person {public long id;public int avatar,jobs,homes;public string nick,friend;public bool online;}
   [Serializable] sealed class ChatMessage {public long id,sender,recipient;public string body,channel,at;}
   [Serializable] sealed class ChatRoom {public long id;public string title;}
@@ -257,6 +257,9 @@ namespace Perekupshchik {
     if(route=="profile"){
      root.Add(new Label(state.nick+" • ID "+state.id+" • заказов "+state.jobs));
      root.Add(new Label("Баланс: "+state.cash+" ₽"));
+     if(state.staff)root.Add(new Button(AdminScreen){text="Администрация"});
+     var code=new TextField("Промокод");root.Add(code);
+     root.Add(new Button(()=>{if(!string.IsNullOrWhiteSpace(code.value))SocialAction((ok,fail)=>social.Redeem(code.value.Trim(),ok,fail),status,()=>SocialScreen(route));}){text="Активировать промокод"});
      var avatar=new IntegerField("Номер аватара"){value=state.avatar};root.Add(avatar);
      root.Add(new Button(()=>{if(avatar.value>=0)SocialAction((ok,fail)=>social.SetAvatar(avatar.value,ok,fail),status,()=>SocialScreen(route));}){text="Изменить аватар"});
      return;
@@ -288,13 +291,51 @@ namespace Perekupshchik {
     var messages=channel=="public"||peer>0?state.messages:state.mail;
     foreach(var m in messages??Array.Empty<ChatMessage>()){
      bool show=peer>0?((m.sender==state.id&&m.recipient==peer)||(m.sender==peer&&m.recipient==state.id)):channel=="public"?m.recipient==0:m.channel==channel;
-     if(show)root.Add(new Label(m.sender+" • "+m.body));
+     if(show){
+      root.Add(new Label(m.sender+" • "+m.body));
+      if(channel=="public"&&m.sender!=state.id){
+       foreach(var reason in new[]{"Спам","Оскорбление","Обман"})root.Add(new Button(()=>SocialAction((ok,fail)=>social.Flag(m.id,reason,ok,fail),status,()=>SocialScreen("chat"))){text="Жалоба: "+reason});
+      }
+     }
     }
     var body=new TextField("Сообщение"){multiline=true};root.Add(body);
     root.Add(new Button(()=>{
      var msg=body.value.Trim();if(msg.Length==0)return;
      SocialAction((ok,fail)=>channel=="public"||peer>0?social.Send(peer,msg,ok,fail):social.Say(channel,msg,ok,fail),status,()=>SocialScreen("chat",channel,peer));
     }){text="Отправить"});
+   },error=>{busy=false;status.text=error;}));
+  }
+  [Serializable] sealed class AdminEnvelope {public bool staff,creator;public AdminData admin;public string halt;}
+  [Serializable] sealed class AdminData {public Report[] queue;public Appeal[] appeals;}
+  [Serializable] sealed class Report {public long id,message,sender;public string reason,original;}
+  [Serializable] sealed class Appeal {public long id,player;public string why,appeal;}
+  [Serializable] sealed class AdminArgs {public long id;public string body,code;public bool hide,revoke,on;public int hours,amount,count,days;}
+  void AdminAction(string op,AdminArgs args,Label status){
+   SocialAction((ok,fail)=>social.Admin(op,JsonUtility.ToJson(args),ok,fail),status,AdminScreen);
+  }
+  void AdminScreen(){
+   if(busy)return;
+   var root=Screen("Администрация");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(social.Admin("panel","{}",raw=>{
+    busy=false;AdminEnvelope state;
+    try{state=JsonUtility.FromJson<AdminEnvelope>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null||!state.staff){status.text="Нет доступа";return;}
+    status.text="Жалобы и обращения";
+    foreach(var report in state.admin?.queue??Array.Empty<Report>()){
+     root.Add(new Label("Жалоба №"+report.id+" • "+report.reason+" • "+report.original));
+     var reason=new TextField("Причина решения");var hide=new Toggle("Скрыть сообщение");var hours=new IntegerField("Мут: 0, 1, 6 или 24 часа");var confirm=new Toggle("Подтверждаю решение");root.Add(reason);root.Add(hide);root.Add(hours);root.Add(confirm);
+     root.Add(new Button(()=>{if(confirm.value&&!string.IsNullOrWhiteSpace(reason.value)&&(hours.value==0||hours.value==1||hours.value==6||hours.value==24))AdminAction("judge",new AdminArgs{id=report.message,body=reason.value,hide=hide.value,hours=hours.value},status);}){text="Применить решение"});
+    }
+    foreach(var appeal in state.admin?.appeals??Array.Empty<Appeal>()){
+     root.Add(new Label("Обращение "+appeal.player+" • "+appeal.appeal));
+     var reply=new TextField("Ответ");var revoke=new Toggle("Снять ограничение");root.Add(reply);if(state.creator)root.Add(revoke);
+     root.Add(new Button(()=>{if(!string.IsNullOrWhiteSpace(reply.value))AdminAction("reply",new AdminArgs{id=appeal.id,body=reply.value,revoke=state.creator&&revoke.value},status);}){text="Ответить"});
+    }
+    if(!state.creator)return;
+    var announcement=new TextField("Системное объявление");var confirmNews=new Toggle("Подтверждаю отправку всем игрокам");root.Add(announcement);root.Add(confirmNews);
+    root.Add(new Button(()=>{if(confirmNews.value&&!string.IsNullOrWhiteSpace(announcement.value))AdminAction("announce",new AdminArgs{body=announcement.value},status);}){text="Опубликовать"});
+    var code=new TextField("Код");var amount=new IntegerField("Награда");var count=new IntegerField("Активаций");var days=new IntegerField("Дней");var confirmCode=new Toggle("Подтверждаю создание промокода");root.Add(code);root.Add(amount);root.Add(count);root.Add(days);root.Add(confirmCode);
+    root.Add(new Button(()=>{if(confirmCode.value&&amount.value>0&&count.value>0&&days.value>0&&!string.IsNullOrWhiteSpace(code.value))AdminAction("promo",new AdminArgs{code=code.value,amount=amount.value,count=count.value,days=days.value},status);}){text="Создать промокод"});
    },error=>{busy=false;status.text=error;}));
   }
   void LoginScreen(){
