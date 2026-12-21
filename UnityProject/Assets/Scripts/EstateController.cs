@@ -46,6 +46,45 @@ namespace Perekupshchik {
    StartCoroutine(operation(()=>{busy=false;refresh();},error=>{busy=false;status.text=error;}));
   }
   [Serializable] sealed class BankRecipient {public long id;public string nick;}
+  [Serializable] sealed class BankEnvelope {public BankData bank52;public string halt;public int rating;}
+  [Serializable] sealed class BankData {public BankRecipient recipient;public BankCard[] cards;public BankRow[] rows;public BankDeposit deposit;}
+  [Serializable] sealed class BankCard {public string num;public int kind;public bool locked;}
+  [Serializable] sealed class BankRow {public string body,at;public long delta;}
+  [Serializable] sealed class BankDeposit {public string due;public long principal,profit;}
+  void BankDetails(int offset=0){
+   var root=Screen("Карты, вклады и история");
+   var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(bank.History(0,offset,raw=>{
+    busy=false;BankEnvelope data;
+    try{data=JsonUtility.FromJson<BankEnvelope>(raw);}catch(Exception){status.text="Ошибка ответа";return;}
+    if(data?.bank52==null){status.text=data?.halt??"Нет банковских данных";return;}
+    status.text="Рейтинг: "+data.rating;
+    foreach(var card in data.bank52.cards??Array.Empty<BankCard>()){
+     root.Add(new Label(card.num+" • "+(card.locked?"Заблокирована":"Активна")));
+     root.Add(new Button(()=>BankMutation((id,ok,fail)=>bank.Block(card.num,!card.locked,id,ok,fail),status)){text=card.locked?"Разблокировать":"Заблокировать"});
+    }
+    var deposit=data.bank52.deposit;
+    if(deposit!=null&&!string.IsNullOrEmpty(deposit.due)){
+     root.Add(new Label("Вклад: "+deposit.principal+" ₽ • до "+deposit.due));
+     root.Add(new Button(()=>BankMutation((id,ok,fail)=>bank.CloseDeposit(deposit.due,id,ok,fail),status)){text="Закрыть вклад (досрочно без процентов)"});
+    }else{
+     var sum=new TextField("Сумма вклада");var term=new DropdownField("Дней",new System.Collections.Generic.List<string>{"7","14","30"},0);root.Add(sum);root.Add(term);
+     root.Add(new Button(()=>{
+      if(!long.TryParse(sum.value,out var n)||n<1000||n>1000000000){status.text="Проверьте сумму";return;}
+      int days=int.Parse(term.value);BankMutation((id,ok,fail)=>bank.Deposit(n,0,days,id,ok,fail),status);
+     }){text="Открыть вклад"});
+    }
+    root.Add(new Label("История операций"));
+    var rows=data.bank52.rows??Array.Empty<BankRow>();
+    for(int i=0;i<Math.Min(10,rows.Length);i++)root.Add(new Label(rows[i].body+" • "+rows[i].delta+" ₽"));
+    if(offset>0)root.Add(new Button(()=>{if(!busy)BankDetails(Math.Max(0,offset-10));}){text="Предыдущая страница"});
+    if(rows.Length>10)root.Add(new Button(()=>{if(!busy)BankDetails(offset+10);}){text="Следующая страница"});
+   },error=>{busy=false;status.text=error;}));
+  }
+  void BankMutation(Func<Guid,Action<string>,Action<string>,System.Collections.IEnumerator> operation,Label status){
+   if(busy)return;busy=true;var id=Guid.NewGuid();
+   StartCoroutine(operation(id,raw=>{busy=false;BankDetails();},error=>{busy=false;status.text=error+" • проверьте историю перед повтором";}));
+  }
   void BankScreen(){
    var root=Screen("Банк");
    var status=new Label("Переводы • тестовый сервер");status.style.whiteSpace=WhiteSpace.Normal;root.Add(status);
@@ -64,7 +103,7 @@ namespace Perekupshchik {
     busy=true;status.text="Поиск…";
     StartCoroutine(bank.Find(foundBy,foundTarget,raw=>{
      busy=false;
-     try{recipient=JsonUtility.FromJson<BankRecipient>(raw);}catch(Exception){recipient=null;}
+     try{recipient=JsonUtility.FromJson<BankEnvelope>(raw)?.bank52?.recipient;}catch(Exception){recipient=null;}
      if(recipient==null||recipient.id<=0||by.value!=foundBy||target.value.Trim()!=foundTarget){reset();status.text="Получатель не подтверждён";return;}
      status.text="Получатель: "+recipient.nick+" (ID "+recipient.id+")";send.SetEnabled(true);
     },error=>{busy=false;status.text=error;}));
@@ -80,6 +119,7 @@ namespace Perekupshchik {
     },error=>{busy=false;send.SetEnabled(true);status.text=error+" • повтор использует тот же номер операции";}));
    };
    root.Add(send);
+   root.Add(new Button(()=>{if(!busy)BankDetails();}){text="Карты, вклады и история"});
   }
   void MarketScreen(){
    var root=Screen("Рынок недвижимости");
