@@ -306,10 +306,12 @@ namespace Perekupshchik {
    },error=>{busy=false;status.text=error;}));
   }
   [Serializable] sealed class AdminEnvelope {public bool staff,creator;public AdminData admin;public string halt;}
-  [Serializable] sealed class AdminData {public Report[] queue;public Appeal[] appeals;}
+  [Serializable] sealed class AdminData {public Report[] queue;public Appeal[] appeals;public AuditEntry[] audit;public Alert[] alerts;}
+  [Serializable] sealed class AuditEntry {public long actor,target;public string at,action;}
+  [Serializable] sealed class Alert {public long id,player,amount;public string at;}
   [Serializable] sealed class Report {public long id,message,sender;public string reason,original;}
   [Serializable] sealed class Appeal {public long id,player;public string why,appeal;}
-  [Serializable] sealed class AdminArgs {public long id;public string body,code;public bool hide,revoke,on;public int hours,amount,count,days;}
+  [Serializable] sealed class AdminArgs {public long id;public string body,code,ticket,start;public string[] permissions;public bool hide,revoke,on,pause,falseAlarm;public int hours,amount,count,days;}
   void AdminAction(string op,AdminArgs args,Label status){
    SocialAction((ok,fail)=>social.Admin(op,JsonUtility.ToJson(args),ok,fail),status,AdminScreen);
   }
@@ -331,7 +333,28 @@ namespace Perekupshchik {
      var reply=new TextField("Ответ");var revoke=new Toggle("Снять ограничение");root.Add(reply);if(state.creator)root.Add(revoke);
      root.Add(new Button(()=>{if(!string.IsNullOrWhiteSpace(reply.value))AdminAction("reply",new AdminArgs{id=appeal.id,body=reply.value,revoke=state.creator&&revoke.value},status);}){text="Ответить"});
     }
+    var target=new IntegerField("ID игрока");var why=new TextField("Причина");var confirmBlock=new Toggle("Подтверждаю изменение доступа");root.Add(target);root.Add(why);root.Add(confirmBlock);
+    foreach(bool block in new[]{true,false})root.Add(new Button(()=>{if(confirmBlock.value&&target.value>0&&!string.IsNullOrWhiteSpace(why.value))AdminAction("block",new AdminArgs{id=target.value,on=block,body=why.value},status);}){text=block?"Заблокировать":"Разблокировать"});
     if(!state.creator)return;
+    var scopes=new[]{"review","hide","mute","block"};var toggles=new Toggle[scopes.Length];
+    for(int i=0;i<scopes.Length;i++){toggles[i]=new Toggle(scopes[i]);root.Add(toggles[i]);}
+    var confirmRights=new Toggle("Подтверждаю замену всех прав");root.Add(confirmRights);
+    root.Add(new Button(()=>{if(!confirmRights.value||target.value<=0)return;var rights=new System.Collections.Generic.List<string>();for(int i=0;i<scopes.Length;i++)if(toggles[i].value)rights.Add(scopes[i]);AdminAction("rights",new AdminArgs{id=target.value,permissions=rights.ToArray()},status);}){text="Сохранить права"});
+    var gift=new IntegerField("Подарок в рублях");var confirmGift=new Toggle("Подтверждаю выдачу подарка");root.Add(gift);root.Add(confirmGift);
+    string ticket=Guid.NewGuid().ToString("N");
+    root.Add(new Button(()=>{if(confirmGift.value&&target.value>0&&gift.value>=1&&gift.value<=10000000&&!string.IsNullOrWhiteSpace(why.value))AdminAction("gift",new AdminArgs{id=target.value,amount=gift.value,body=why.value,ticket=ticket},status);}){text="Выдать подарок"});
+    var index=new IntegerField("Параметр экономики 0–6");var value=new IntegerField("Новая сумма");var confirmPrice=new Toggle("Подтверждаю изменение для всех игроков");root.Add(index);root.Add(value);root.Add(confirmPrice);
+    root.Add(new Button(()=>{int i=index.value,v=value.value;if(!confirmPrice.value||i<0||i>6||v<(i==0?1000:i<4?100000:0)||v>(i==0?500000:i<4?20000000:100000))return;AdminAction("price",new AdminArgs{id=i,amount=v},status);}){text="Изменить экономику"});
+    var start=new TextField("Начало ISO 8601 с часовым поясом");var duration=new IntegerField("Минуты"){value=30};var pause=new Toggle("Приостановить игровые таймеры"){value=true};var confirmTech=new Toggle("Подтверждаю изменение техработ");root.Add(start);root.Add(duration);root.Add(pause);root.Add(confirmTech);
+    root.Add(new Button(()=>{if(confirmTech.value&&duration.value>=1&&duration.value<=240&&DateTimeOffset.TryParse(start.value,out var time)&&time>DateTimeOffset.UtcNow&&!string.IsNullOrWhiteSpace(why.value))AdminAction("maintenance",new AdminArgs{start=time.ToUniversalTime().ToString("o"),amount=duration.value,pause=pause.value,body=why.value},status);}){text="Запланировать техработы"});
+    root.Add(new Button(()=>{if(confirmTech.value)AdminAction("canceltech",new AdminArgs(),status);}){text="Отменить техработы"});
+    root.Add(new Label("Античит"));
+    foreach(var alert in state.admin?.alerts??Array.Empty<Alert>()){
+     root.Add(new Label(alert.player+" • "+alert.amount+" ₽ • "+alert.at));
+     foreach(bool falseAlarm in new[]{false,true})root.Add(new Button(()=>AdminAction("checked",new AdminArgs{id=alert.id,falseAlarm=falseAlarm},status)){text=falseAlarm?"Ложная тревога":"Проверено"});
+    }
+    root.Add(new Label("Журнал действий"));
+    foreach(var entry in state.admin?.audit??Array.Empty<AuditEntry>())root.Add(new Label(entry.at+" • "+entry.actor+" • "+entry.action+" • "+entry.target));
     var announcement=new TextField("Системное объявление");var confirmNews=new Toggle("Подтверждаю отправку всем игрокам");root.Add(announcement);root.Add(confirmNews);
     root.Add(new Button(()=>{if(confirmNews.value&&!string.IsNullOrWhiteSpace(announcement.value))AdminAction("announce",new AdminArgs{body=announcement.value},status);}){text="Опубликовать"});
     var code=new TextField("Код");var amount=new IntegerField("Награда");var count=new IntegerField("Активаций");var days=new IntegerField("Дней");var confirmCode=new Toggle("Подтверждаю создание промокода");root.Add(code);root.Add(amount);root.Add(count);root.Add(days);root.Add(confirmCode);
