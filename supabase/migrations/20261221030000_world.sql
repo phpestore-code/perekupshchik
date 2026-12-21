@@ -295,8 +295,8 @@ begin
  when 'statistics' then
   period5:=case days5 when 30 then interval '30 days' when 7 then interval '7 days' else interval '1 day' end;
   since5:=now()-period5;
-  return jsonb_build_object('peak',(select max(n) from estate_online.attendance5 where t>=date_trunc('minute',since5)),
-  'series',(select jsonb_agg(q) from (select floor(extract(epoch from (t-since5))*12/extract(epoch from period5)) as x,max(n) as y from estate_online.attendance5 where t>=since5 group by 1 order by 1)q),
+  return jsonb_build_object('peak',(select max(z.n) from estate_online.attendance5 z where t>=date_trunc('minute',since5)),
+  'series',(select jsonb_agg(q) from (select floor(extract(epoch from (t-since5))*12/extract(epoch from period5)) as x,max(z.n) as y from estate_online.attendance5 z where t>=since5 group by 1 order by 1)q),
   'new',(select count(*) from estate_online.players where joined5>=since5),
   'deals',(select count(*) from estate_online.titles5 where at>=since5 and not restored),
   'volume',(select coalesce(sum(cost),0) from estate_online.titles5 where at>=since5 and not restored),
