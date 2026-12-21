@@ -57,6 +57,8 @@ namespace Perekupshchik {
                 button.style.borderBottomLeftRadius = 16;
                 button.style.borderBottomRightRadius = 16;
                 button.style.marginTop = 6;
+                int[] icons={-1,0,18,2,1,16,7,4,8,-1,6,-1};
+                if(icons[i]>=0)EstateArt.Icon(button,icons[i]);
                 grid.Add(button);
             }
         }
