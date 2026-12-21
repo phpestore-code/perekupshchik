@@ -46,7 +46,7 @@ namespace Perekupshchik {
    if(state.job==null){
     body.Add(new Button(()=>{if(state.energy.resting)state.energy.StopRest(Now(),state.lifestyle.Comfort);else state.energy.StartRest(Now(),state.lifestyle.Comfort,false);Save();Draw();}){text=state.energy.resting?"Закончить отдых":"Отдохнуть"});
     body.Add(new Label("Комфорт: "+state.lifestyle.Comfort+" • баланс: "+state.earnings+" ₽"));
-    body.Add(new Button(()=>{body.Clear();state.lifestyle.Render(body,()=>state.earnings,delta=>{state.energy.Update(Now(),state.lifestyle.Comfort);state.earnings+=delta;Save();},()=>{Save();Draw();});}){text="Магазин и инвентарь"});
+    body.Add(new Button(()=>{body.Clear();state.lifestyle.Render(body,()=>state.earnings,delta=>{state.energy.Update(Now(),state.lifestyle.Comfort);state.earnings+=delta;},()=>{Save();Draw();},Save);}){text="Магазин и инвентарь"});
     body.Add(new Button(()=>{body.Clear();body.Add(new Button(Draw){text="Назад"});EstateRepair.Render(body);}){text="Ремонт — расчёт сметы"});
     body.Add(new Button(Portfolio){text="Офлайн-недвижимость"});
     for(int p=0;p<5;p++){
