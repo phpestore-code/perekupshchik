@@ -396,6 +396,7 @@ begin
  'loans',coalesce((select jsonb_agg(q) from (select l.*,u.num,u.price,u.kind,least(l.term,greatest(1,floor(extract(epoch from (now()-l.started))/86400)::int,floor(l.paid::numeric*l.term/l.total)::int+1)) as step,
  greatest(0,floor(extract(epoch from (now()-l.started))/86400)::int-floor(l.paid::numeric*l.term/l.total)::int) as overdue from estate_online.loans5 l join estate_online.units5 u on u.id=l.unit where l.player=me.id order by l.id desc limit 12)q),'[]'),
  'forced',coalesce((select jsonb_agg(auction) from estate_online.loans5 where auction is not null and not closed),'[]'),
+ 'flatIds',coalesce((select jsonb_agg(u.asset) from estate_online.units5 u join estate_online.homes h on h.id=u.asset where h.owner=me.id or h.price is not null or exists(select from estate_online.auctions a where a.home_id=h.id)),'[]'),
  'sites',coalesce((select jsonb_agg(q) from (select z.id,z.title,z.zone,z.floors,z.style,z.yard,z.layout,z.developer,z.stage,z.ready,z.listed,z.delivered,
  case when z.developer=me.id then z.cost end as cost,case when z.developer=me.id then z.revenue end as revenue,
  (select count(*) from estate_online.units5 u where u.site=z.id and u.buyer is null) as available from estate_online.sites5 z where z.listed or z.developer=me.id order by z.id desc)q),'[]'),

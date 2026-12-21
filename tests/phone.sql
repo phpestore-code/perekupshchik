@@ -228,3 +228,57 @@ do $$declare s jsonb;begin
  if s->>'staff' is distinct from 'false' or s#>>'{loans,0,closed}' is distinct from 'true' or s->>'cash' is distinct from '4820660' then raise exception 'settlement %',s->>'cash';end if;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick,cash) values
+('11111111-1111-4111-8111-111111111111','Host5',200000000),('22222222-2222-4222-8222-222222222222','Manager5',5000000),('33333333-3333-4333-8333-333333333333','Client5',10000000);
+insert into estate_online.controls(player,creator,staff) select id,true,true from estate_online.players where nick='Host5';
+insert into estate_online.panel5(player,rights) select id,'{review,hide}' from estate_online.players where nick='Manager5';
+insert into estate_online.messages(sender,body) select id,'Hello' from estate_online.players where nick='Client5';
+select set_config('qa.msg',(select id::text from estate_online.messages where body='Hello'),true);
+select set_config('qa.client',(select id::text from estate_online.players where nick='Client5'),true);
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+select public.estate_world('flag',jsonb_build_object('id',current_setting('qa.msg'),'choice','Спам'));
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;begin
+ begin perform public.estate_world('admjudge',jsonb_build_object('id',current_setting('qa.msg'),'hours',24,'body','Rule'));raise exception using errcode='Q5005';exception when raise_exception then null;end;
+ s:=public.estate_world('admlookup',jsonb_build_object('id',current_setting('qa.client')));
+ if s#>>'{admin,cash}' is not null then raise exception 'finance leak';end if;
+ perform public.estate_world('admjudge',jsonb_build_object('id',current_setting('qa.msg'),'hide',true,'body','Rule'));
+end$$;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ perform public.estate_world('appeal',jsonb_build_object('id',s#>>'{penalties,0,id}','body','Please review'));
+ s:=public.estate_world('unit','{"id":1,"plan":1,"price":1800000}');
+ begin perform public.estate_play('list',jsonb_build_object('id',s#>>'{loans,0,asset}','price',2000000));raise exception using errcode='Q5006';exception when raise_exception then null;end;
+end$$;
+reset role;
+update estate_online.loans5 set started=now()-interval '7 days';
+set local role authenticated;
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s#>>'{loans,0,warned}' is distinct from '7' or s#>>'{loans,0,fine}' is distinct from '540' then raise exception 'day seven';end if;
+end$$;
+reset role;
+update estate_online.loans5 set started=now()-interval '9 days';
+set local role authenticated;
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s#>>'{loans,0,warned}' is distinct from '9' or s#>>'{loans,0,fine}' is distinct from '540' then raise exception 'day nine';end if;
+ perform public.estate_world('repay',jsonb_build_object('id',s#>>'{loans,0,id}','amount',486540));
+end$$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare s jsonb;begin
+ s:=public.estate_world('admpanel');
+ perform public.estate_world('admreply',jsonb_build_object('id',s#>>'{admin,appeals,0,id}','body','Reviewed','revoke',true));
+ perform public.estate_world('admmaintenance',jsonb_build_object('start',now()+interval '1 hour','amount',30,'body','Test','pause',true));
+ perform public.estate_world('admcanceltech');
+ perform public.estate_world('admblock',jsonb_build_object('id',current_setting('qa.client'),'on',true,'body','Test'));
+end$$;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$begin
+ begin perform public.estate_career('state');raise exception using errcode='Q5007';exception when raise_exception then null;end;
+ if public.estate_world('state')->>'halt' is null then raise exception 'block failed';end if;
+end$$;
+rollback;
