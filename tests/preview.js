@@ -101,6 +101,7 @@
     if(['agency','employees','hires','adverts','branch'].includes(view)){await click('business');await click('agency');if(view!=='agency')await click(view==='hires'?'employees':view);if(view==='hires')await click('shift-5');return}
     if(view==='exchange'||view==='shift'){await click('work');await click(view==='shift'?'shift-4':'exchange');return}
     if(view==='applicants'||view==='rentdeal'){await click('rental');await click('tenants');await click(view==='applicants'?'rentdeal-8':'rentdeal-7');return}
+    if(view==='premier'){await click('bank');await click('cards52');let box=document.querySelector('#net .body49');box.scrollTop=box.scrollHeight;return}
     if(view.endsWith('52')){await click('bank');await click(view);return}
     await click(view);
   });
