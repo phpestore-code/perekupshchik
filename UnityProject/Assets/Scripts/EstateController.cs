@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Perekupshchik {
  [RequireComponent(typeof(EstateMenu),typeof(UIDocument))]
  public sealed class EstateController : MonoBehaviour {
-  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business;
+  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business; EstateCareer career;
   bool busy;
   void OnEnable(){menu=GetComponent<EstateMenu>();doc=GetComponent<UIDocument>();menu.Navigate+=Navigate;}
   void OnDisable(){if(menu!=null)menu.Navigate-=Navigate;}
@@ -15,6 +15,7 @@ namespace Perekupshchik {
    if(route=="homes"||route=="rental"){HomesScreen();return;}
    if(route=="market"){MarketScreen();return;}
    if(route=="bank"){BankScreen();return;}
+   if(route=="work"){WorkScreen();return;}
    var root=Screen("Раздел пока не подключён");root.Add(new Label(route));
   }
   VisualElement Screen(string title){
@@ -33,7 +34,7 @@ namespace Perekupshchik {
    root.Add(endpoint);root.Add(key);root.Add(email);root.Add(password);root.Add(status);
    root.Add(new Button(()=>{
     if(busy)return;
-    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);}
+    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);career=new EstateCareer(api,auth);}
     catch(ArgumentException e){status.text=e.Message;return;}
     busy=true;
     StartCoroutine(auth.Login(email.value,password.value,()=>{
@@ -169,6 +170,33 @@ namespace Perekupshchik {
    };
    root.Add(send);
    root.Add(new Button(()=>{if(!busy)BankDetails();}){text="Карты, вклады и история"});
+  }
+  void WorkScreen(){
+   var root=Screen("Работа и карьера");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(career.Refresh(()=>{
+    busy=false;var state=career.Snapshot;
+    status.text="Баланс: "+state.cash+" ₽ • работ: "+state.jobs;
+    if(state.career!=null)root.Add(new Label("Успешные контракты: "+state.career.wins+" • бонусы "+state.career.earned+" ₽"));
+    root.Add(new Button(()=>RunProperty(career.StartJob,status,WorkScreen)){text="Начать работу"});
+    for(int i=1;i<=3;i++){
+     int kind=i;root.Add(new Button(()=>RunProperty((ok,fail)=>career.StartContract(kind,ok,fail),status,WorkScreen)){text="Контракт "+kind});
+    }
+    var task=state.assignment;
+    if(task!=null&&!string.IsNullOrEmpty(task.due)){
+     root.Add(new Label("Задание "+task.kind+" • данные: "+task.a+", "+task.b));
+     var timer=new Label();root.Add(timer);
+     if(DateTimeOffset.TryParse(task.due,out var deadline)){
+      Action tick=()=>{var seconds=Math.Max(0,(long)Math.Ceiling((deadline-DateTimeOffset.UtcNow).TotalSeconds));timer.text="Осталось: "+TimeSpan.FromSeconds(seconds).ToString(@"hh\:mm\:ss");};
+      tick();timer.schedule.Execute(tick).Every(1000);
+     }
+     var answer=new TextField("Ответ");root.Add(answer);
+     root.Add(new Button(()=>{
+      if(!int.TryParse(answer.value,out var value)||value<1||value>20000000){status.text="Проверьте ответ";return;}
+      RunProperty((ok,fail)=>career.SubmitAnswer(value,task.due,ok,fail),status,WorkScreen);
+     }){text="Отправить ответ"});
+    }
+    root.Add(new Button(()=>RunProperty(career.Finish,status,WorkScreen)){text="Завершить работу и получить оплату"});
+   },error=>{busy=false;status.text=error;}));
   }
   void MarketScreen(){
    var root=Screen("Рынок недвижимости");
