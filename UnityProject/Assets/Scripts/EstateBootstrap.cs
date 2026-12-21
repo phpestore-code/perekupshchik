@@ -16,6 +16,7 @@ namespace Perekupshchik {
             var doc = host.AddComponent<UIDocument>();
             doc.panelSettings = panel;
             host.AddComponent<EstateMenu>();
+            host.AddComponent<EstateController>();
             host.SetActive(true);
         }
     }
