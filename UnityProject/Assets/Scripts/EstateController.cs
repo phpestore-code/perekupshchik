@@ -219,6 +219,7 @@ namespace Perekupshchik {
       root.Add(new Button(()=>{if(leave.value)CompetitionAction(competition.Leave,status,true);}){text="Выйти"});
      }
      var map=new VisualElement();map.style.height=300;map.style.backgroundColor=new Color(.09f,.18f,.24f);root.Add(map);
+     EstateArt.Background(map,"city49");
      int[] px={0,44,51,18,80,22,76,82},py={0,85,44,23,85,59,23,57};
      foreach(var d in b.districts??Array.Empty<District>()){
       if(d.id<1||d.id>7)continue;
@@ -255,6 +256,7 @@ namespace Perekupshchik {
     if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
     status.text="Обновлено";root.Add(new Button(()=>SocialScreen(route,channel,peer)){text="Обновить"});
     if(route=="profile"){
+     EstateArt.Picture(root,"faces49_"+state.avatar,100);
      root.Add(new Label(state.nick+" • ID "+state.id+" • заказов "+state.jobs));
      root.Add(new Label("Баланс: "+state.cash+" ₽"));
      if(state.staff)root.Add(new Button(AdminScreen){text="Администрация"});
