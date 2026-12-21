@@ -24,11 +24,11 @@ jobs:
           cp -r app/src/main/assets "$tmp/world"
           node --check "$tmp/world/online.js"
           cp tests/preview.js "$tmp/world"
-          for view in intro login desk profile market mine top chat auction business battle missions rewards bank bag gov thread tradeform work; do
+          for view in intro login desk profile market mine top chat auction business battle missions rewards bank bag gov thread tradeform work contract; do
             sed 's|<script src="online.js">|<script src="preview.js"></script><script src="online.js">|' "$tmp/world/index.html" > "$tmp/world/$view.html"
             google-chrome --headless --disable-gpu --window-size=412,884 --hide-scrollbars --virtual-time-budget=700 --screenshot="$PWD/$view.png" "file://$tmp/world/$view.html" 2>/dev/null
           done
-          test "$(sha256sum intro.png login.png desk.png profile.png market.png mine.png top.png chat.png auction.png business.png battle.png missions.png rewards.png bank.png bag.png gov.png thread.png tradeform.png work.png | cut -d' ' -f1 | sort -u | wc -l)" = 19
+          test "$(sha256sum intro.png login.png desk.png profile.png market.png mine.png top.png chat.png auction.png business.png battle.png missions.png rewards.png bank.png bag.png gov.png thread.png tradeform.png work.png contract.png | cut -d' ' -f1 | sort -u | wc -l)" = 20
       - uses: actions/upload-artifact@v4
         with:
           name: Online-views

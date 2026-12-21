@@ -48,6 +48,7 @@
       rewards: [{id: 15, district: 1, name: 'Высота', amount: 120000}]
     }
   };
+  if(view==='contract'){state.left=12;state.assignment={kind:2,a:42,b:100,due:at(55),answer:null}}
   window.fetch = async () => ({ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(state))});
   localStorage.removeItem(storage);
   if (!['intro','login'].includes(view)) {
@@ -66,6 +67,7 @@
     if (view === 'top' && !document.querySelector('#net [data-do="top"]')) await click('profile');
     if (['missions', 'rewards'].includes(view)) await click('battle');
     if(['thread','tradeform'].includes(view)){await click('chat');await click('room-u2');if(view==='tradeform')await click('quote-23');return}
+    if(view==='contract'){await click('work');return}
     await click(view);
   });
 })();

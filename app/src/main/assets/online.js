@@ -240,7 +240,7 @@ function dock51(){
  case 'transfer':return header51(16,'bank')+'<h1>'+({pay:'Перевод игроку',wallet:'Наличные',save:'Копилка'})[bankMode]+'</h1><form>'+(bankMode==='pay'?'<label>ID получателя<input type="number" name="target" min="1" required></label>':'')+'<label>Сумма, ₽<input type="number" min="1" max="1000000000" required name="amount"></label><p>На счёте · '+rub(p.cash)+'</p><button class="primary">'+(bankMode==='pay'?'К подтверждению':'Со счёта')+'</button>'+(bankMode==='pay'?'':'<button name="reverse">Вернуть на счёт</button>')+'</form>';
  case 'bag':return header51(17)+'<h1>Инвентарь</h1>'+line(b('keys','Ключи'),b('docs','Документы'))+b('items','Вещи')+'<section><small>Паспорт игрока</small>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('book','Трудовая книжка')+b('contracts','Договоры');
  case 'items':return header51(17,'bag')+'<h1>Вещи</h1><section class="green51">Сберегай · Карта игрока<strong>'+rub(p.cash)+'</strong></section>'+b('bank','В банк');
- case 'book':return header51(17,'bag')+'<h1>Трудовая книжка</h1><section><h2>Агент по недвижимости</h2><p>Уровень '+(1+Math.floor(p.jobs/10))+' · Показов '+p.jobs+'</p>'+meter(p.jobs%10*10)+line('Премии',rub(p.career?.earned||0))+p.mail.filter(m=>m.channel==='jobs').reverse().slice(0,8).map(x=>line(new Date(x.at).toLocaleDateString('ru-RU'),esc3(x.body))).join('')+'</section>'+b('work','К работе',true);
+ case 'book':return header51(17,'bag')+'<h1>Трудовая книжка</h1><section><h2>Агент по недвижимости</h2><p>Уровень '+(1+Math.floor(p.jobs/10))+' · Показов '+p.jobs+'</p>'+meter(p.jobs%10*10)+line('Премии','<b>'+rub(p.career?.earned||0)+'</b>')+p.mail.filter(m=>m.channel==='jobs').reverse().slice(0,8).map(x=>line(new Date(x.at).toLocaleDateString('ru-RU'),esc3(x.body))).join('')+'</section>'+b('work','К работе',true);
  case 'gov':return header51(19)+'<h1>Мой кабинет</h1><section>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('docs','Недвижимость · '+homes.length)+b('bag','Мои документы')+b('taxes','Налоги')+b('room-gov','Уведомления');
  case 'paper':return header51(19,'docs')+(homes.filter(h=>h.id===recordId).map(paper).join('')||empty);
  case 'fix':case 'taxes':case 'keys':case 'docs':case 'contracts':
@@ -275,7 +275,7 @@ function work414(){
  const label=v=>t.kind===1?names[v]:rub(v);
  body='<h2>'+roles414[t.kind]+'</h2><p>'+prompt+'</p>'+(t.answer?'<b class="green48">Ответ принят · '+label(t.answer)+'</b>':choices.map(v=>b('answer-'+v,label(v))).join('')+'<p>Одна попытка. За правильный ответ +'+rub(premium414[t.kind])+'.</p>');
  }
- return head+'<section>'+pic46(t?.kind===1?t.a+5:7,true)+body+'<p>Базовая оплата · 50 000 ₽</p>'+job()+'</section>'
+ return head+'<section>'+pic46(7,true)+body+'<p>Базовая оплата · 50 000 ₽</p>'+job()+'</section>'
  }
  let receipt='';
  if(result414){
@@ -288,14 +288,14 @@ function work414(){
 }
 function company414(){
  const c=club(),head=header51(7);
- const history=()=>'<h2>Мои выплаты</h2><p>Последние 10 выплат за стройку с версии 4.14</p>'+((p.receipts||[]).map(r=>'<section><small>'+esc3(r.title)+' · '+areas[r.district]+'</small><p>'+new Date(r.paid_at).toLocaleDateString('ru-RU')+' · Долей — '+r.shares+'</p>'+line('Получено',rub(r.shares*65000))+line('Чистая прибыль','<b class="green48">+'+rub(r.shares*15000)+'</b>')+'</section>').join('')||'<section>Здесь появится расчёт после сдачи дома.</section>');
+ const history=()=>'<h2>Мои выплаты</h2><p>Последние 10 выплат за стройку с версии 4.14</p>'+((p.receipts||[]).map(r=>'<section><small>'+esc3(r.title)+' · '+areas[r.district]+'</small><p>'+new Date(r.paid_at).toLocaleDateString('ru-RU')+' · Долей — '+r.shares+'</p>'+line('Получено','<b>'+rub(r.shares*65000)+'</b>')+line('Чистая прибыль','<b class="green48">+'+rub(r.shares*15000)+'</b>')+'</section>').join('')||'<section>Здесь появится расчёт после сдачи дома.</section>');
  if(!c)return head+business()+history();
  const shares=p.contribution||0,site=p.battle.site;
  const tabs=buttonRow([['project','Стройка'],['crew','Команда'],['receipts','Выплаты']],companyTab);
  const hero='<div class="hero414">'+pic46(1,true)+'<div><small>Сдано домов · '+c.completed+'</small><h2>'+esc3(c.name)+'</h2>'+(site?areas[site]:'Новый проект')+'</div></div>';
  if(companyTab==='crew')return head+hero+tabs+'<section><small>Участники · '+c.members.length+'</small>'+c.members.map(id=>'<div class="worker414">'+line('<span>'+nick(id)+(id===p.id?' · ты':'')+'</span>','<b>'+((p.crew?.[id]||0)*10)+'%</b>')+meter((p.crew?.[id]||0)*10)+'</div>').join('')+'</section>'+b('room-c'+c.id,'Чат компании',true)+b('leave','Выйти из компании');
  if(companyTab==='receipts')return head+tabs+history();
- return head+hero+tabs+'<section class="summary413">'+line('<small>Готовность ЖК</small>','<b>'+c.progress+'%</b>')+'<div class="blocks414">'+Array.from({length:10},(_,i)=>'<i class="'+(i<c.progress/10?'done':'')+'"></i>').join('')+'</div>'+line('До сдачи',rub((10-c.progress/10)*50000))+line('Моя доля',shares*10+'%')+line('Вложено',rub(shares*50000))+line('Выплата при сдаче',rub(shares*65000))+line('Чистая прибыль','<b class="green48">+'+rub(shares*15000)+'</b>')+'</section>'+b('build',site?'Внести 50 000 ₽':'Выбрать район',true)+
+ return head+hero+tabs+'<section class="summary413">'+line('<small>Готовность ЖК</small>','<b>'+c.progress+'%</b>')+'<div class="blocks414">'+Array.from({length:10},(_,i)=>'<i class="'+(i<c.progress/10?'done':'')+'"></i>').join('')+'</div>'+line('До сдачи','<b>'+rub((10-c.progress/10)*50000)+'</b>')+line('Моя доля','<b>'+shares*10+'%</b>')+line('Вложено','<b>'+rub(shares*50000)+'</b>')+line('Выплата при сдаче','<b>'+rub(shares*65000)+'</b>')+line('Чистая прибыль','<b class="green48">+'+rub(shares*15000)+'</b>')+'</section>'+b('build',site?'Внести 50 000 ₽':'Выбрать район',true)+
  '<p>Один взнос даёт 10% проекта. После десятого взноса каждый получит по 65 000 ₽ за долю.</p>'+b('battle','На карту районов')
 }
 const style414=document.createElement('style');
@@ -304,7 +304,7 @@ style414.textContent=`
 #net .hero414>div:last-child{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;padding:18px;background:linear-gradient(transparent,#07101af5);font-size:14px}
 #net .hero414 h2{margin:5px 0;font-size:23px}
 #net .hero414 small,#net .order414 small{color:#ffdc81}
-#net .hero414>:first-child{display:block;width:100%;height:174px;margin:0;object-fit:cover;background-size:cover}
+#net .hero414>:first-child{display:block;width:100%;height:174px;margin:0;object-fit:cover}
 #net .body49 .order414{justify-content:space-between;gap:6px;min-height:56px;padding:12px;font-size:clamp(12px,3.55vw,16px);background:linear-gradient(110deg,#223149,#101725);text-align:left}
 #net .order414 b{white-space:nowrap;color:#8ef6c4}
 #net .order414 small{margin-right:6px}
