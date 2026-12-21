@@ -69,9 +69,9 @@ namespace Perekupshchik {
    },error=>{busy=false;status.text=error;}));
   }
   [Serializable] sealed class AgencyEnvelope {public long id;public string halt;public CityData city51;}
-  [Serializable] sealed class CityData {public Agency[] agencies;public AgencyJob[] jobs;public AgencyRequest[] requests;}
+  [Serializable] sealed class CityData {public Agency[] agencies;public AgencyJob[] jobs;public AgencyRequest[] requests;public Lease[] leases;}
   [Serializable] sealed class Agency {public long boss,spend,sales;public string title,promoted;public int[] zones;public bool ad;}
-  [Serializable] sealed class AgencyJob {public long id,boss,worker,wage,bonus;public int role51,progress;public string phase,ends;}
+  [Serializable] sealed class AgencyJob {public long id,boss,worker,wage,bonus,asset;public int role51,progress;public string phase,ends;}
   [Serializable] sealed class AgencyRequest {public string kind,text;public long ad,player;}
   [Serializable] sealed class AgencyArgs {public long id,person,amount,previous;public string text,kind;}
   void AgencyAction(string op,AgencyArgs args,Label status){
@@ -79,7 +79,7 @@ namespace Perekupshchik {
    StartCoroutine(business.Execute(op,JsonUtility.ToJson(args),raw=>{busy=false;AgencyScreen();},error=>{busy=false;status.text=error;}));
   }
   void AgencyScreen(){
-   var root=Screen("Агентства недвижимости");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   var root=Screen("Агентства недвижимости");root.Add(new Button(LeaseScreen){text="Аренда между игроками"});var status=new Label("Загрузка…");root.Add(status);busy=true;
    StartCoroutine(business.Execute("state","{}",raw=>{
     busy=false;AgencyEnvelope state;
     try{state=JsonUtility.FromJson<AgencyEnvelope>(raw);}catch(Exception){status.text="Ошибка данных";return;}
@@ -111,8 +111,47 @@ namespace Perekupshchik {
      if(job.boss==state.id&&job.phase=="open"){
       foreach(var req in state.city51.requests??Array.Empty<AgencyRequest>())if(req.kind=="job"&&req.ad==job.id)root.Add(new Button(()=>AgencyAction("offer51",new AgencyArgs{id=job.id,kind="job",person=req.player},status)){text="Предложить договор игроку "+req.player});
      }
+     if(job.boss==state.id&&job.phase=="active"&&job.role51==1&&job.asset==0){
+      var asset=new IntegerField("ID выставленного объекта");root.Add(asset);
+      root.Add(new Button(()=>{if(asset.value>0)AgencyAction("assign51",new AgencyArgs{id=job.id,person=asset.value},status);}){text="Поручить продажу"});
+     }
+     if(job.worker==state.id&&job.phase=="active"&&job.asset>0)root.Add(new Button(()=>AgencyAction("advertise51",new AgencyArgs{id=job.id},status)){text="Рекламировать объект"});
+     if(job.boss==state.id&&(job.phase=="active"||job.phase=="done")&&!string.IsNullOrEmpty(job.ends)){
+      var bonus=new IntegerField("Премия");root.Add(bonus);
+      root.Add(new Button(()=>{if(bonus.value>=1&&bonus.value<=1000000)AgencyAction("bonus51",new AgencyArgs{id=job.id,amount=bonus.value,previous=job.bonus},status);}){text="Выплатить премию"});
+     }
      if(job.worker==state.id&&job.phase=="offer")root.Add(new Button(()=>AgencyAction("signjob51",new AgencyArgs{id=job.id},status)){text="Подписать договор"});
      if((job.boss==state.id||job.worker==state.id)&&job.phase!="done"&&(job.phase!="active"||(job.worker==state.id&&job.progress>=3)))root.Add(new Button(()=>AgencyAction("closejob51",new AgencyArgs{id=job.id},status)){text="Закрыть договор"});
+    }
+   },error=>{busy=false;status.text=error;}));
+  }
+  [Serializable] sealed class Lease {public long id,landlord,tenant,asset,rate51,deposit,paid,owed;public int minutes;public string phase,ends;}
+  void LeaseAction(string op,AgencyArgs args,Label status){
+   if(busy)return;busy=true;
+   StartCoroutine(business.Execute(op,JsonUtility.ToJson(args),raw=>{busy=false;LeaseScreen();},error=>{busy=false;status.text=error;}));
+  }
+  void LeaseScreen(){
+   var root=Screen("Аренда между игроками");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(business.Execute("state","{}",raw=>{
+    busy=false;AgencyEnvelope state;
+    try{state=JsonUtility.FromJson<AgencyEnvelope>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null||state.city51==null){status.text="Нет данных";return;}
+    if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
+    status.text="Объявления и договоры";
+    var asset=new IntegerField("ID свободного объекта");var rate=new IntegerField("Ставка за минуту"){value=1000};root.Add(asset);root.Add(rate);
+    root.Add(new Button(()=>{if(asset.value>0&&rate.value>=1000&&rate.value<=50000)LeaseAction("rentad51",new AgencyArgs{id=asset.value,amount=rate.value},status);else status.text="Проверьте объект и ставку";}){text="Разместить объявление"});
+    foreach(var l in state.city51.leases??Array.Empty<Lease>()){
+     root.Add(new Label("Объект №"+l.asset+" • "+l.rate51+" ₽/мин • "+l.phase));
+     if(l.phase=="open"&&l.landlord!=state.id){
+      var msg=new TextField("Сообщение владельцу");root.Add(msg);
+      root.Add(new Button(()=>{if(msg.value.Trim().Length>=2&&msg.value.Trim().Length<=120)LeaseAction("request51",new AgencyArgs{id=l.id,kind="lease",text=msg.value.Trim()},status);}){text="Подать заявку"});
+     }
+     if(l.phase=="open"&&l.landlord==state.id){
+      foreach(var req in state.city51.requests??Array.Empty<AgencyRequest>())if(req.kind=="lease"&&req.ad==l.id)root.Add(new Button(()=>LeaseAction("offer51",new AgencyArgs{id=l.id,kind="lease",person=req.player},status)){text="Предложить договор игроку "+req.player});
+     }
+     if(l.phase=="offer"&&l.tenant==state.id)root.Add(new Button(()=>LeaseAction("signlease51",new AgencyArgs{id=l.id},status)){text="Подписать • "+(4*l.rate51)+" ₽"});
+     if(l.phase=="active")root.Add(new Label("Залог: "+l.deposit+" ₽ • оплачено: "+l.paid+" ₽ • долг: "+l.owed+" ₽ • до "+l.ends));
+     if(l.phase!="done"&&(l.tenant==state.id||(l.landlord==state.id&&(l.phase!="active"||l.owed>0))))root.Add(new Button(()=>LeaseAction("closelease51",new AgencyArgs{id=l.id},status)){text="Закрыть договор"});
     }
    },error=>{busy=false;status.text=error;}));
   }
