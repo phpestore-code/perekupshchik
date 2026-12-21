@@ -11,7 +11,7 @@ android {
         minSdk 23
         targetSdk 35
         versionCode 51000 + (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
-        versionName '4.12'
+        versionName '4.13'
     }
 
     signingConfigs {
@@ -27,7 +27,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.preview412'
+            applicationIdSuffix '.preview413'
         }
         release {
             minifyEnabled false

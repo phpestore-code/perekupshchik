@@ -109,3 +109,36 @@ begin
  exception when raise_exception then null;end;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick) values
+('11111111-1111-4111-8111-111111111111','Host'),('22222222-2222-4222-8222-222222222222','Author'),('33333333-3333-4333-8333-333333333333','Reader');
+insert into estate_online.controls(player,staff) select id,true from estate_online.players where nick='Host';
+set local role authenticated;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+select public.estate_hub('send','{"body":"hello"}');
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$declare s jsonb; mid bigint;begin
+ s:=public.estate_hub('state');
+ mid:=(s#>>'{messages,0,id}')::bigint;
+ s:=public.estate_hub('flag',jsonb_build_object('id',mid,'choice','Спам'));
+ if s->'flags'<>'[]' then raise exception 'privacy';end if;
+ begin perform public.estate_hub('resolve',jsonb_build_object('id',mid,'choice','mute'));raise exception using errcode='Q4131';exception when raise_exception then null;end;
+ s:=public.estate_hub('daily');
+ if s->>'cash'<>'110000' then raise exception 'bad payout';end if;
+ begin perform public.estate_hub('daily');raise exception using errcode='Q4132';exception when raise_exception then null;end;
+ perform public.estate_hub('privacy','{"enabled":true}');
+end$$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare s jsonb;begin
+ s:=public.estate_hub('state');
+ if s#>>'{flags,0,original}' is distinct from 'hello' then raise exception 'missing report';end if;
+ perform public.estate_hub('resolve',jsonb_build_object('id',s#>>'{flags,0,message}','choice','mute'));
+end$$;
+reset role;
+do $$declare a bigint; r bigint;begin
+ select id into a from estate_online.players where nick='Author';
+ select id into r from estate_online.players where nick='Reader';
+ begin insert into estate_online.messages(sender,body) values(a,'test');raise exception using errcode='Q4133';exception when raise_exception then null;end;
+ begin insert into estate_online.messages(sender,recipient,body) values(a,r,'test');raise exception using errcode='Q4134';exception when raise_exception then null;end;
+end$$;
+rollback;

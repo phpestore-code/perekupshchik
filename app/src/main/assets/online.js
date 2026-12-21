@@ -29,14 +29,14 @@ async function request(path,data,token){
 async function sync(op='state',args={},next=page){
  if(!session)return draw('login');
  if(session.expires_at*1000<Date.now()+60000)saveAuth(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}));
- p=await request('/rest/v1/rpc/estate_phone',{op,args},session.access_token);
+ p=await request('/rest/v1/rpc/estate_hub',{op,args},session.access_token);
  lastSync=stamp=Date.now();end=stamp+p.left*1000;
  draw(p.new?'nick':next)
 }
 const b=(id,title,main=false,icon='')=>`<button type="button" data-do="${id}" class="${main?'primary':''}">${icon?appIcon(icon):''}${title}</button>`;
 const line=(a,c)=>`<div class="line">${a}${c}</div>`;
 function content(){
- if(page==='intro')return `<div class="switch48"><small>Москва</small><b>4.12</b></div>
+ if(page==='intro')return `<div class="switch48"><small>Москва</small><b>4.13</b></div>
  <div class="logo"><small>Империя недвижимости</small><h1>Перекупщик</h1><p>Один город. Тысячи возможностей.</p></div>
  ${b('connect',session?'Продолжить онлайн':'Играть онлайн',true,'city')}${b('offline','Играть офлайн',false,'home')}<p>У каждого режима свой прогресс</p>`;
  if(['login','signup','nick'].includes(page)){
@@ -47,7 +47,7 @@ function content(){
  '<label>Почта<input type="email" name="email" autocomplete="email" placeholder="Электронная почта" required></label><label>Пароль<input type="password" name="password" autocomplete="'+(reg?'new':'current')+'-password" minlength="8" placeholder="Минимум 8 символов" required></label>'}
  <button class="primary">${nick?'Создать профиль':reg?'Зарегистрироваться':'Войти'}</button></form>
  ${nick?b('exit','Выйти из аккаунта'):b(reg?'login':'signup',reg?'Уже есть аккаунт':'Создать аккаунт')}<p>Онлайн-прогресс сохраняется на сервере</p>`}
- const title={desk:'Мой город',market:'Рынок жилья',mine:'Портфель',top:'Лучшие агенты',profile:'Мой профиль'}[page];
+ const title={desk:'Мой город',market:'Рынок жилья',mine:'Портфель',top:'Рейтинг',profile:'Мой профиль'}[page];
  const head=(page==='mine'?header51(18):'')+line('<h1>'+title+'</h1>',b('refresh','Обновить'));
  const lvl=1+Math.floor(p.jobs/10),rent=p.homes.reduce((s,h)=>s+h.rent,0);
  if(page==='desk'||page==='profile'){
@@ -55,10 +55,12 @@ function content(){
  <div><p>На счёте</p><strong>${rub(p.cash)}</strong></div><div class="line">В портфеле · ${p.homes.length}<b class="green48">+${rub(bonusRent(p.homes.reduce((s,h)=>s+(doc(h).leased===false?0:rate[h.kind]+(doc(h).repair?5000:0)),0)))}/мин</b></div></section>`;
  return head+info+`<section><small>Карьера</small>${line('Проведено показов','<b>'+p.jobs+'</b>')}<div class="meter48"><i style="width:${p.jobs%10*10}%"></i></div><p>Показов до нового уровня · ${10-p.jobs%10}</p><hr><b class="green48">✓ Прогресс сохранён</b><p>Войди с этой же почтой на другом устройстве, чтобы продолжить игру.</p></section>`
  }
- if(page==='top')return head+'<section><small>Топ-10 по числу показов</small>'+p.top.map((v,i)=>line('<b>'+(i+1)+'. '+esc3(v.nick)+'</b>','<b class="green48">'+v.jobs+'</b>')).join('')+'</section>';
+ if(page==='top')return head+buttonRow([['agents','Агенты'],['teams','Компании']],rankTab)+(rankTab==='teams'?teams413():'<section><small>Топ-10 по числу показов</small>'+p.top.map((v,i)=>line('<b>'+(i+1)+'. '+esc3(v.nick)+'</b>','<b class="green48">'+v.jobs+'</b>')).join('')+'</section>');
  const balance=head+(p.battle.bonus?'<p>Бонус за районы · +'+p.battle.bonus+'% уже учтён в аренде</p>':'')+'<section>'+line('Баланс','<b>'+rub(p.cash)+'</b>')+'</section>';
  const card=(k,who,body,extra=0)=>`<section>${pic46(k+5,true)}<small>${who}</small><h2>${names[k]}</h2><p>Аренда · ${rub(bonusRent(rate[k]+extra))}/мин</p>${body}</section>`;
- if(page==='market')return balance+'<small>От игроков</small>'+(p.market.length?p.market.map((h,i)=>card(h.kind,esc3(h.nick)+' · № '+h.id,b('trade-'+i,'Купить · '+rub(h.price),true)+b('quote-'+h.id,'Предложить цену')+b('dm-'+h.owner,'Написать продавцу'))).join(''):'<p>Пока нет объявлений от других игроков.</p>')+'<small>От города</small>'+[1,2,3].map(k=>card(k,'Москва',b('buy-'+k,'Купить · '+rub(cost[k]),true))).join('');
+ if(page==='market'){
+ const rows=p.market.map((h,i)=>({h,i})).filter(({h})=>marketTab==='allhomes'||(marketTab==='saved'?favorite(h):h.price<=p.cash)).sort((a,b)=>a.h.price-b.h.price);
+ return balance+buttonRow([['allhomes','Все'],['budget','По бюджету'],['saved','Избранное']],marketTab)+'<small>От игроков</small>'+(rows.length?rows.map(({h,i})=>card(h.kind,esc3(h.nick)+' · № '+h.id,b('fav-'+h.id,favorite(h)?'★ В избранном':'☆ В избранное')+b('trade-'+i,'Купить · '+rub(h.price),true)+b('quote-'+h.id,'Предложить цену')+b('dm-'+h.owner,'Написать продавцу'))).join(''):'<p>Нет подходящих объявлений игроков.</p>')+(marketTab==='saved'?'':'<small>От города</small>'+[1,2,3].filter(k=>marketTab!=='budget'||cost[k]<=p.cash).map(k=>card(k,'Москва',b('buy-'+k,'Купить · '+rub(cost[k]),true))).join(''))}
  return balance+(p.homes.length?b('rent','Собрать аренду · '+rub(bonusRent(rent)),true)+'<p>Доход копится до 24 часов. Перед продажей собери аренду.</p>'+p.homes.map(h=>card(h.kind,'Объект № '+h.id, b('lease-'+h.id,doc(h).leased===false?'Сдать в аренду':'Снять с аренды')+(doc(h).repair?'<p>Ремонт учтён в ставке</p>':'')+(doc(h).cost?'<p>Вложено · '+rub(doc(h).cost+doc(h).repair)+'</p>':'')+(ownLot(h)?b('lot-'+ownLot(h).id,'Идут торги'):h.price?b('cancel-'+h.id,'Снять с рынка · '+rub(h.price)):`<label>Цена продажи, ₽<input type="number" id="price${h.id}" data-id="${h.id}" data-cost="${doc(h).cost?doc(h).cost+doc(h).repair:0}" value="${cost[h.kind]}"></label><p id="profit${h.id}">${doc(h).cost?"Прибыль при продаже · "+rub(cost[h.kind]-doc(h).cost-doc(h).repair):"Цена покупки неизвестна"}</p>${b('list-'+h.id,'Выставить на рынок',true)+b('sell-'+h.id,'На аукцион · 3 мин')}`),doc(h).repair?5000:0)).join(''):'<section><h2>Начни с комнаты</h2><p>Цена 1 200 000 ₽. Проводи показы, чтобы накопить на первую покупку.</p>'+b('market','На рынок',true)+'</section>')
 }
 let draft='';
@@ -108,7 +110,7 @@ function war(){
  const x=p.battle,d=x.districts[district-1],teams=d.leaders,a=x.active;
  const title=page==='battle'?'Карта города':page==='missions'?'Задания района':'Итоги недели';
  const header=header51(8,page==="battle"?"desk":"battle")+line('<h1>'+title+'</h1>',page==='battle'?b('rewards','Итоги'+(x.rewards.length?' · '+x.rewards.length:'')):b('battle','‹ Карта'));
- if(page==='rewards')return header+`<div class="cup50"><b>${x.rewards.length?'1 место':'Престиж'}</b><span>${x.rewards.length?esc3(x.rewards[0].name):x.prestige+' ★'}</span></div>
+ if(page==='rewards')return header+daily413()+`<div class="cup50"><b>${x.rewards.length?'1 место':'Престиж'}</b><span>${x.rewards.length?esc3(x.rewards[0].name):x.prestige+' ★'}</span></div>
  ${x.rewards.map(r=>`<section class="prize50"><small>${areas[r.district]} · ${esc3(r.name)}</small>${r.mine?'<p>Твой вклад · '+num50(r.mine)+' очков</p>':''}<strong>+${rub(r.amount)}</strong>${b('claim-'+r.id,'Забрать награду',true)}</section>`).join('')}
  <section><h2>Победители прошлой недели</h2>${x.districts.map(v=>line('<span>'+areas[v.id]+'</span>','<b>'+esc3(v.owner||'—')+'</b>')).join('')}
  <p>Престиж · ${x.prestige} ★ &nbsp; Аренда · +${x.bonus}%</p></section>
@@ -144,7 +146,7 @@ function timer50(){
 
 let channel='public',filter='all',search='',listing=null,folder=0;
 const apps=['Рынок','Работа','Аренда','Ремонт','Торги','Телега','Друзья','Бизнес','Районы','Рейтинг','Награды','Настройки','Сделки','Компания','События','Сервисы','Сберегай','Инвентарь','Мои объекты','Госслуги'];
-const routes=['market','work','mine','fix','auction','chat','friends','business','battle','top','rewards','settings','folder-12','folder-13','folder-14','folder-15','bank','bag','mine','gov'];
+const routes=['market','work','rental','fix','auction','chat','friends','business','battle','top','rewards','settings','folder-12','folder-13','folder-14','folder-15','bank','bag','mine','gov'];
 const folders=[[0,4,18,16],[7,6,8,5],[8,9,10,4],[19,17,11,16]];
 function ico(i){
  const k=i%4,r=Math.floor(i/4),size=r===4?146:144;
@@ -170,14 +172,14 @@ function app51(i,n=0){
  return `<button aria-label="${apps[i]}" data-do="${routes[i]}"><span>${ico(i)}${badge(n)}</span>${i<16?apps[i]:''}</button>`
 }
 function desktop(){
- const all=threads().reduce((s,c)=>s+unread(c[0]),0),counts={5:all,6:p.people.filter(x=>x.friend==='incoming').length,10:p.battle.rewards.length,13:p.company?unread('c'+p.company):0};
+ const all=threads().reduce((s,c)=>s+unread(c[0]),0),counts={5:all,6:p.people.filter(x=>x.friend==='incoming').length,10:p.battle.rewards.length+Number(!!p.dailyReady),13:p.company?unread('c'+p.company):0};
  return `<main class="body49 phone51">
- <div class="status51"><b id="hour51"></b><span>● &nbsp;${p.online} в сети</span><b>▂▄▆ &nbsp;▰</b></div>
+ <div class="status51"><b id="hour51"></b><span>● &nbsp;${p.online} в сети</span>${status413}</div>
  <button class="glass51 money51" data-do="bank">${ico(16)}<div>Сберегай · Основной счёт<strong>${rub(p.cash)}</strong><span>Аренда +${rub(bonusRent(p.homes.reduce((s,h)=>s+(doc(h).leased===false?0:rate[h.kind]+(doc(h).repair?5000:0)),0)))}/мин</span></div></button>
  <button class="glass51 estate51" data-do="mine">${appIcon('city')} Мои объекты <span>${p.homes.length}</span></button>
  <div class="widgets51"><button class="glass51" data-do="profile"><i class="xp51" style="--p:${p.jobs%10*10}%"><b>${1+Math.floor(p.jobs/10)}</b></i><div>${esc3(p.nick)}<p>${p.jobs%10} / 10 показов</p></div></button>
  <button class="glass51" data-do="auction"><div>${ico(4)} Аукцион<strong>Лотов · ${p.lots.length}</strong><p>${p.lots.length?'До конца <span data-time="'+p.lots[0].left+'"></span>':'Открыть торги'}</p></div></button></div>
- <div class="apps51">${routes.slice(0,16).map((_,i)=>app51(i,counts[i])).join('')}</div>
+ <div class="apps51">${routes.slice(0,12).map((_,i)=>app51(i,counts[i])).join('')}</div>
  <button class="find51" data-do="search">⌕ &nbsp; Поиск</button>
  <div class="dock51">${[16,17,18,19].map(i=>app51(i)).join('')}</div></main>`
 }
@@ -186,14 +188,14 @@ const search51=()=>'<input id="find51" placeholder="Поиск по имени �
 function list51(){
  const q=search.toLowerCase(),match=(name,id)=>name.toLowerCase().includes(q)||String(id).includes(q);
  const others=p.people.filter(x=>x.id!==p.id&&match(x.nick,x.id));
- if(page==='search')return apps.map((n,i)=>n.toLowerCase().includes(q)?b(routes[i],n):'').join('')||'<p>Ничего не найдено</p>';
- if(page==='contacts')return others.map(x=>b('dm-'+x.id,face(x)+esc3(x.nick)+' · ID '+x.id)).join('')||'<p>Игроков пока нет</p>';
+ if(page==='search')return apps.map((n,i)=>(i<12||i>=16)&&n.toLowerCase().includes(q)?b(routes[i],n):'').join('')||'<p>Ничего не найдено</p>';
+ if(page==='contacts')return others.map(x=>b('person-'+x.id,face(x)+esc3(x.nick)+' · ID '+x.id)).join('')||'<p>Игроков пока нет</p>';
  const rows=threads().filter(([k,name])=>match(name,k.slice(1))&&(filter==='all'||(filter==='direct'?k.startsWith('u'):/^(public|c|g)/.test(k))));
  const tail=k=>history51(k).slice(-1)[0];
  return rows.sort((a,b)=>Date.parse(tail(b[0])?.at||'1970')-Date.parse(tail(a[0])?.at||'1970')).map(([k,name,i])=>`<button class="row51" data-do="room-${k}">${i<0?face(person(+k.slice(1))):ico(i)}<div><b>${esc3(name)}</b><p>${esc3(tail(k)?.body||'Пока нет сообщений')}</p></div>${badge(unread(k))} ›</button>`).join('')||'<p>Начни новый чат</p>'
 }
 function inbox(){
- return header51(5)+'<h1>Чаты</h1>'+search51()+buttonRow([['all','Все'],['direct','Личные'],['groups','Группы']],filter)+'<div id="rows51">'+list51()+'</div>'+b('contacts','Новый чат',true)+b('newgroup','Создать группу')
+ return header51(5)+'<h1>Чаты</h1>'+(p.staff?b('reports','Жалобы · '+p.flags.length):'')+search51()+buttonRow([['all','Все'],['direct','Личные'],['groups','Группы']],filter)+'<div id="rows51">'+list51()+'</div>'+b('contacts','Новый чат',true)+b('newgroup','Создать группу')
 }
 function thread51(){
  const direct=channel.startsWith('u'),who=direct?person(peer):null,meta=threads().find(c=>c[0]===channel);
@@ -206,9 +208,9 @@ function thread51(){
  }).join('');
  const rows=lines.map(m=>{
  const h=p.market.find(y=>y.id===m.home&&y.owner===m.sender)|| (m.sender===p.id&&p.homes.find(y=>y.id===m.home&&y.price));
- return `<div class="msg49 ${m.sender===p.id?'mine49':''}">${m.sender?face(person(m.sender)):''}<div class="bubble49">${m.sender&&!direct?'<b data-do="person-'+m.sender+'">'+nick(m.sender)+'</b>':''}<p>${esc3(m.body)}${m.delta?' · '+rub(m.delta):''}</p>${h?pic46(h.kind+5,true)+b('offer-'+h.id,names[h.kind]+' · '+rub(h.price))+(h.owner?b('quote-'+h.id,'Предложить цену',true):''):''}<time>${new Date(m.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time></div></div>`
+ return `<div class="msg49 ${m.sender===p.id?'mine49':''}">${m.sender?face(person(m.sender)):''}<div class="bubble49">${m.sender&&!direct?'<b data-do="person-'+m.sender+'">'+nick(m.sender)+'</b>':''}<p>${esc3(m.body)}${m.delta?' · '+rub(m.delta):''}</p>${h?pic46(h.kind+5,true)+b('offer-'+h.id,names[h.kind]+' · '+rub(h.price))+(h.owner?b('quote-'+h.id,'Предложить цену',true):''):''}<time>${new Date(m.at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</time>${channel==='public'&&m.sender!==p.id&&m.body!=='[Сообщение скрыто]'?'<button class="report413" data-do="report-'+m.id+'">Пожаловаться</button>':''}</div></div>`
  }).join('');
- return header51(5,'chat')+(direct?b('person-'+peer,face(who)+esc3(who.nick)+(who.online?' · В сети':'')):'<h2>'+esc3(meta?.[1]||'Чат')+'</h2>')+'<div class="feed49">'+((rows+terms)||'<p>Сообщений пока нет</p>')+'</div>'+(system?b({gov:'gov',jobs:'work',bank:'bank',lots:'auction'}[channel],'Открыть раздел'):(attached?b('detach','Объект № '+attached+' ×'):'')+`<form class="send49">${direct||channel==='public'?b('attach','+'):''}<input name="body" placeholder="Сообщение" autocomplete="off" maxlength="300" required><button class="primary" aria-label="Отправить">➤</button></form>`)
+ return header51(5,'chat')+(direct?b('person-'+peer,face(who)+esc3(who.nick)+(who.online?' · В сети':'')):'<h2>'+esc3(meta?.[1]||'Чат')+'</h2>')+'<div class="feed49">'+((rows+terms)||'<p>Сообщений пока нет</p>')+'</div>'+(channel==='public'&&Date.parse(p.mutedUntil)>Date.now()?'<p>Отправка ограничена до '+new Date(p.mutedUntil).toLocaleTimeString('ru-RU')+'</p>':system?b({gov:'gov',jobs:'work',bank:'bank',lots:'auction'}[channel],'Открыть раздел'):(attached?b('detach','Объект № '+attached+' ×'):'')+`<form class="send49">${direct||channel==='public'?b('attach','+'):''}<input name="body" placeholder="Сообщение" autocomplete="off" maxlength="300" required><button class="primary" aria-label="Отправить">➤</button></form>`)
 }
 function trade51(){
  const l=listing;
@@ -223,7 +225,7 @@ function paper(h){
 }
 function bank51(){
  const ops=p.mail.filter(m=>m.channel==='bank').reverse();
- return header51(16)+'<h1>Мой счёт</h1><section class="green51"><p>Игровой баланс</p><strong>'+rub(p.cash)+'</strong><b>'+esc3(p.nick)+' · ID '+p.id+'</b></section>'+line(b('wallet','Наличные · '+rub(p.wallet)),b('save','Копилка · '+rub(p.savings)))+b('pay','Перевести игроку',true)+buttonRow([['ledger','Все'],['income','Доходы'],['expense','Расходы']],ledger)+'<section><h2>История операций</h2>'+ (ops.filter(x=>ledger==='ledger'||(ledger==='income'?x.delta>0:x.delta<0)).map(x=>line('<div>'+esc3(x.body)+'<p>'+new Date(x.at).toLocaleDateString('ru-RU')+'</p></div>','<b style="color:'+(x.delta>0?'#84f6bb':'#ff9494')+'">'+(x.delta>0?'+':'')+rub(x.delta)+'</b>')).join('')||'<p>Операций пока нет</p>')+'</section>'
+ return header51(16)+'<h1>Мой счёт</h1><section class="green51"><p>Игровой баланс</p><strong>'+rub(p.cash)+'</strong><b>'+esc3(p.nick)+' · ID '+p.id+'</b></section>'+line(b('wallet','Наличные · '+rub(p.wallet)),b('save','Копилка · '+rub(p.savings)))+b('pay','Перевести игроку',true)+flow413(ops)+buttonRow([['ledger','Все'],['income','Доходы'],['expense','Расходы']],ledger)+'<section><h2>История операций</h2>'+ (ops.filter(x=>ledger==='ledger'||(ledger==='income'?x.delta>0:x.delta<0)).map(x=>line('<div>'+esc3(x.body)+'<p>'+new Date(x.at).toLocaleDateString('ru-RU')+'</p></div>','<b style="color:'+(x.delta>0?'#84f6bb':'#ff9494')+'">'+(x.delta>0?'+':'')+rub(x.delta)+'</b>')).join('')||'<p>Операций пока нет</p>')+'</section>'
 }
 let ledger='ledger';
 function dock51(){
@@ -232,7 +234,7 @@ function dock51(){
  switch(page){
  case 'folder':return header51(folder)+'<div class="apps51">'+folders[folder-12].map(i=>app51(i)).join('')+'</div>';
  case 'search':return '<h1>Поиск</h1><input id="find51" placeholder="Название приложения"><div id="rows51">'+list51()+'</div>';
- case 'settings':return header51(11)+b('profile','Мой профиль')+b('intro','Сменить режим')+b('exit','Выйти из аккаунта');
+ case 'settings':return header51(11)+'<section><small>Конфиденциальность</small><p>Кто может писать лично? Уведомления о сделках приходят всегда.</p>'+b('privacy',p.friendsOnly?'Только друзья · изменить':'Все игроки · изменить')+'</section>'+(p.staff?b('reports','Модерация · '+p.flags.length):'')+b('profile','Мой профиль')+b('intro','Сменить режим')+b('exit','Выйти из аккаунта');
  case 'bank':return bank51();
  case 'transfer':return header51(16,'bank')+'<h1>'+({pay:'Перевод игроку',wallet:'Наличные',save:'Копилка'})[bankMode]+'</h1><form>'+(bankMode==='pay'?'<label>ID получателя<input type="number" name="target" min="1" required></label>':'')+'<label>Сумма, ₽<input type="number" min="1" max="1000000000" required name="amount"></label><p>На счёте · '+rub(p.cash)+'</p><button class="primary">'+(bankMode==='pay'?'К подтверждению':'Со счёта')+'</button>'+(bankMode==='pay'?'':'<button name="reverse">Вернуть на счёт</button>')+'</form>';
  case 'bag':return header51(17)+'<h1>Инвентарь</h1>'+line(b('keys','Ключи'),b('docs','Документы'))+b('items','Вещи')+'<section><small>Паспорт игрока</small>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('book','Трудовая книжка')+b('contracts','Договоры');
@@ -241,9 +243,9 @@ function dock51(){
  case 'gov':return header51(19)+'<h1>Мой кабинет</h1><section>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('docs','Недвижимость · '+homes.length)+b('bag','Мои документы')+b('taxes','Налоги')+b('room-gov','Уведомления');
  case 'paper':return header51(19,'docs')+(homes.filter(h=>h.id===recordId).map(paper).join('')||empty);
  case 'fix':case 'taxes':case 'keys':case 'docs':case 'contracts':
- return header51(page==='fix'?3:['taxes','docs'].includes(page)?19:17)+'<h1>'+({fix:'Ремонт',taxes:'Мои налоги',keys:'Мои ключи',docs:'Мои документы',contracts:'Договоры'})[page]+'</h1>'+(page==='taxes'?'<p>Игровой налог за день. Смена даты в 00:00 UTC.</p>':'')+(homes.map(h=>{
+ return header51(page==='fix'?3:['taxes','docs'].includes(page)?19:17)+'<h1>'+({fix:'Мои объекты',taxes:'Мои налоги',keys:'Мои ключи',docs:'Мои документы',contracts:'Договоры'})[page]+'</h1>'+(page==='taxes'?'<p>Игровой налог за день. Смена даты в 00:00 UTC.</p>':'')+(homes.map(h=>{
  const v=doc(h);
- return '<section>'+line(ico(page==='keys'?2:18),'<b>'+property(h)+'</b>')+(page==='fix'?(v.repair?'Ремонт завершён':b('repair-'+h.id,'Сделать ремонт · 150 000 ₽')):page==='taxes'?(v.paid?'Оплачено':b('tax-'+h.id,'Оплатить '+rub([0,2000,6000,4500][h.kind]),true)):b('paper-'+h.id,page==='keys'?'Открыть объект':'Открыть выписку'))+'</section>'
+ return '<section>'+(page==='fix'?pic46(h.kind+5,true)+'<h2>'+property(h)+'</h2><p>Ставка после ремонта · '+rub(bonusRent(rate[h.kind]+5000))+'/мин</p>':line(ico(page==='keys'?2:18),'<b>'+property(h)+'</b>'))+(page==='fix'?(v.repair?'Ремонт завершён':(h.price||ownLot(h)?'<p>Сначала заверши продажу или сними объявление.</p>':b('repair-'+h.id,'Сделать ремонт · 150 000 ₽',true))):page==='taxes'?(v.paid?'Оплачено':b('tax-'+h.id,'Оплатить '+rub([0,2000,6000,4500][h.kind]),true)):b('paper-'+h.id,page==='keys'?'Открыть объект':'Открыть выписку'))+'</section>'
  }).join('')||empty)
  default:return '<h1>Раздел</h1>'
  }}
@@ -262,10 +264,13 @@ function business(){
  <small>Открытые компании</small>${p.companies.map(x=>`<section>${progress(x)}${b('join-'+x.id,'Вступить · '+x.members.length+' чел.')}</section>`).join('')||'<p>Стань первым основателем в городе.</p>'}`
 }
 function auction(){
- if(!p.lots.length)return '<h1>Аукцион</h1><section><h2>Открытых торгов пока нет</h2><p>Открой свои объекты и выбери стартовую цену. Торги идут 3 минуты. Если ставок нет, объект останется у тебя.</p>'+b('mine','Мои объекты',true)+'</section>';
- const l=p.lots.find(x=>x.id===lotId)||p.lots[0],amount=l.price+(l.bidder?50000:0);
+ const tabs='<h1>Аукцион</h1>'+buttonRow([['live','Все'],['mylots','Мои лоты'],['archive','История']],lotTab);
+ if(lotTab==='archive')return tabs+(p.mail.filter(m=>m.channel==='lots').reverse().map(m=>'<section>'+esc3(m.body)+'<p>'+new Date(m.at).toLocaleString('ru-RU')+'</p></section>').join('')||'<section>Событий торгов пока нет</section>');
+ const lots=p.lots.filter(l=>lotTab==='live'||l.seller===p.id||l.bidder===p.id);
+ if(!lots.length)return tabs+'<section><h2>Открытых торгов пока нет</h2><p>Открой свои объекты и выбери стартовую цену. Торги идут 3 минуты. Если ставок нет, объект останется у тебя.</p>'+b('mine','Мои объекты',true)+'</section>';
+ const l=lots.find(x=>x.id===lotId)||lots[0],amount=l.price+(l.bidder?50000:0);
  lotId=l.id;
- return `<h1>Аукцион</h1>${p.lots.length>1?'<div class="lots49">'+p.lots.map(x=>b('lot-'+x.id,'№ '+x.id,x.id===l.id)).join('')+'</div>':''}
+ return tabs+`<p>После ставки останется не меньше 10 секунд для ответа.</p>${lots.length>1?'<div class="lots49">'+lots.map(x=>b('lot-'+x.id,'№ '+x.id,x.id===l.id)).join('')+'</div>':''}
  <div class="hero49">${pic46(l.kind+5,true)}<span class="time49" data-time="${l.left}"></span></div>
  <h2>${names[l.kind]} · ${nick(l.seller)}</h2><section class="price49"><p>${l.bidder?'Текущая ставка':'Стартовая цена'}</p><strong>${rub(l.price)}</strong></section>
  <section><h2>История ставок</h2>${l.bids.slice(0,4).map(x=>`<div class="line">${face(person(x.player))}<b>${nick(x.player)}</b><span>${rub(x.amount)}</span></div>`).join('')||'<p>Ставок ещё нет</p>'}</section>
@@ -273,14 +278,81 @@ function auction(){
 }
 function friends51(){
  const others=p.people.filter(x=>x.id!==p.id);
- return header51(6)+b('contacts','Найти игрока')+'<section><small>Друзья и заявки</small>'+(others.filter(x=>x.friend&&x.friend!=='none').map(item).join('')||'<p>Открой профиль игрока, чтобы добавить его в друзья.</p>')+'</section><section><small>Игроки города</small>'+ (others.filter(x=>!x.friend||x.friend==='none').map(item).join('')||'<p>Других игроков пока нет.</p>')+'</section>'
+ return header51(6)+'<section class="summary413"><small>Друзья в сети</small><strong>'+others.filter(x=>x.friend==='yes'&&x.online).length+' из '+others.filter(x=>x.friend==='yes').length+'</strong>'+others.filter(x=>x.friend==='yes'&&x.online).map(x=>b('dm-'+x.id,esc3(x.nick)+' · Написать')).join('')+'</section>'+b('contacts','Найти игрока')+'<section><small>Друзья и заявки</small>'+(others.filter(x=>x.friend&&x.friend!=='none').map(item).join('')||'<p>Открой профиль игрока, чтобы добавить его в друзья.</p>')+'</section><section><small>Игроки города</small>'+ (others.filter(x=>!x.friend||x.friend==='none').map(item).join('')||'<p>Других игроков пока нет.</p>')+'</section>'
 }
 const ownLot=h=>p.lots.find(x=>x.home===h.id);
+let marketTab='allhomes',rankTab='agents',lotTab='live',reportId=0,close413=null;
+const status413='<svg class="signal413" aria-hidden="true" viewBox="0 0 74 16" fill="currentColor"><rect y="10" width="3" height="5" rx="1"/><rect x="5" y="7" width="3" height="8" rx="1"/><rect x="10" y="4" width="3" height="11" rx="1"/><rect x="15" y="1" width="3" height="14" rx="1"/><path d="M25 5Q34 -2 43 5M28 8Q34 3.5 40 8M31 11Q34 8.5 37 11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="34" cy="14" r="1.4"/><rect x="50" y="2" width="20" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="72" y="6" width="2" height="4" rx="1"/><rect x="52" y="4" width="13" height="8" rx="1.5"/></svg>';
+const css413=document.createElement('style');
+css413.textContent=`
+#net .status51{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
+#net .status51 .signal413{width:min(19vw,78px);height:auto;justify-self:end;color:white}
+#net .phone51 .apps51{row-gap:2.1vh}
+#net.wait413:after{content:'';position:fixed;top:0;left:0;height:3px;z-index:10001;width:35%;background:#75e3b1;animation:wait413 1.1s infinite ease-in-out}
+@keyframes wait413{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+#net .sheet413{position:fixed;inset:0;display:grid;place-items:end center;background:#0009;z-index:9999;padding:16px;backdrop-filter:blur(5px)}
+#net .sheet413 section{width:min(100%,440px);padding:22px;border-radius:26px;background:linear-gradient(145deg,#23324b,#101726);border:1px solid #ffffff36;box-shadow:0 12px 40px #0008;margin:0 auto max(8px,env(safe-area-inset-bottom))}
+#net .sheet413 p{color:#d8e2f6;font-size:16px;line-height:1.55;white-space:pre-line}
+#net .sheet413 button{width:100%;margin-top:10px;min-height:48px}
+#net .sheet413 .primary{background:#307ef5;color:white}
+#net .summary413{background:linear-gradient(125deg,#203f52,#102431 75%);border:1px solid #71e9c33d;display:grid;gap:10px}
+#net .summary413 strong{color:#91f5c2;font-size:clamp(20px,6.6vw,32px)}
+#net .bubble49 button.report413{font-size:12px;padding:4px 8px;min-height:28px;width:auto;background:transparent;color:#bdcbee}
+#net .body49 .line{gap:10px}
+#net .body49 section p{overflow-wrap:anywhere}
+#net .body49 .tabs49{flex-wrap:wrap}
+#net .body49 .tabs49 button{white-space:normal;min-width:76px}
+#net .page-friends section button{justify-content:flex-start;gap:10px;margin-top:8px}
+#net .page-top .line{padding-block:9px}
+#net .page-top .line:first-of-type{color:#ffd47c}
+`;
+document.head.appendChild(css413);
+function ask413(message,yes='Подтвердить'){
+ return new Promise(resolve=>{
+ const node=document.createElement('div');node.className='sheet413';
+ node.innerHTML='<section role="dialog" aria-modal="true" aria-label="Подтверждение"><small>Перекупщик</small><h2>Подтвердить действие?</h2><p></p><button class="primary" type="button"></button><button type="button">Отмена</button></section>';
+ node.querySelector('p').textContent=message;
+ const ok=node.querySelector('button');ok.textContent=yes;
+ const close=value=>{node.remove();close413=null;resolve(value)};
+ close413=()=>close(false);
+ node.onclick=e=>{e.stopPropagation();if(e.target===node||e.target.tagName==='BUTTON')close(e.target===ok)};
+ node.onkeydown=e=>{if(e.key==='Escape')close(false)};
+ root.appendChild(node);node.querySelector('button:last-child').focus()
+ })
+}
+const favoriteKey=h=>'estate-fav:'+p.id+':'+h.owner+':'+h.id;
+const favorite=h=>!!localStorage.getItem(favoriteKey(h));
+function rent413(){
+ const active=p.homes.filter(h=>doc(h).leased!==false);
+ const income=h=>rate[h.kind]+(doc(h).repair?5000:0);
+ const total=bonusRent(p.homes.reduce((s,h)=>s+h.rent,0));
+ return header51(2)+'<section class="summary413"><small>Доход от аренды</small><strong>+'+rub(bonusRent(active.reduce((s,h)=>s+income(h),0)))+'/мин</strong>'+line('Сдано объектов',active.length+' из '+p.homes.length)+(total?b('rent','Собрать · '+rub(total),true):'<p>Начисления каждую минуту. Лимит накопления — 24 часа.</p>')+'</section>'+
+ (p.homes.map(h=>'<section>'+pic46(h.kind+5,true)+'<h2>'+property(h)+'</h2>'+line(active.includes(h)?'Сдано':'Свободно',rub(bonusRent(income(h)))+'/мин')+'<p>Накоплено · '+rub(bonusRent(h.rent))+'</p>'+b('lease-'+h.id,active.includes(h)?'Снять с аренды':'Сдать в аренду',!active.includes(h))+'</section>').join('')||b('market','Выбрать жильё',true))
+}
+function reports413(){
+ return '<h1>Модерация</h1><p>Жалобы из общего чата</p>'+((p.flags||[]).map(f=>'<section><small>'+esc3(f.reason)+' · '+nick(f.sender)+'</small><p>'+esc3(f.original)+'</p>'+b('hide-'+f.message,'Скрыть сообщение')+b('mute-'+f.message,'Скрыть и ограничить на 15 мин',true)+b('dismiss-'+f.message,'Отклонить жалобу')+'</section>').join('')||'<section>Открытых жалоб нет</section>')
+}
+function daily413(){
+ return '<section class="summary413"><small>Ежедневная награда</small><strong>10 000 ₽</strong>'+(p.dailyReady?b('daily','Забрать награду',true):'<p>Получено · следующая в 00:00 UTC</p>')+'</section>'
+}
+function teams413(){
+ const all=new Map();
+ for(const d of p.battle.districts)if(d.owner)all.set(d.owner,(all.get(d.owner)||0)+1);
+ return '<section><small>Компании · районы под контролем</small>'+([...all].sort((a,b)=>b[1]-a[1]).map(([name,n],i)=>line((i+1)+'. '+esc3(name),'<b>'+n+' / '+p.battle.districts.length+'</b>')).join('')||'<p>Районы ещё свободны</p>')+'</section>'+b('battle','Карта районов')
+}
+function flow413(ops){
+ const sum=sign=>ops.reduce((s,m)=>s+Math.max(0,sign*m.delta||0),0);
+ return '<section><small>По загруженным операциям</small>'+line('Поступления','<b class="green48">+'+rub(sum(1))+'</b>')+line('Списания','<b>−'+rub(sum(-1))+'</b>')+'</section>'
+}
+
 function render49(){
  switch(page){
  case 'battle':case 'missions':case 'rewards':return war();
  case 'desk':return desktop();
+ case 'rental':return rent413();
+ case 'reports':return p.staff?reports413():'Нет доступа';
  case 'friends':return friends51();
+ case 'report':return header51(5,'thread')+'<h1>Причина жалобы</h1><p>Модератор увидит это сообщение из общего чата.</p>'+['Спам','Оскорбление','Обман'].map((v,i)=>b('reason-'+i,v)).join('')+b('thread','Отмена');
  case 'thread':return thread51();
  case 'contacts':return header51(5,'chat')+'<h1>Новый чат</h1>'+search51()+'<div id="rows51">'+list51()+'</div>';
  case 'newgroup':return header51(5,'chat')+'<h1>Новая группа</h1><form><input name="title" minlength="2" maxlength="32" required placeholder="Название группы">'+(p.people.filter(x=>x.friend==='yes').map(x=>'<label class="line">'+esc3(x.nick)+'<input type="checkbox" name="member" value="'+x.id+'"></label>').join('')||'Сначала добавь друзей')+'<button class="primary">Создать</button></form>';
@@ -299,7 +371,7 @@ function render49(){
  }}
 function shell(){
  if(page==='desk')return desktop();
- const parent=['tradeform','attach'].includes(page)?'thread':['thread','contacts','newgroup'].includes(page)?'chat':'desk';
+ const parent=['tradeform','attach','report'].includes(page)?'thread':['thread','contacts','newgroup'].includes(page)?'chat':'desk';
  return '<main class="body49">'+render49()+'</main><div class="back51">'+(parent!=='desk'?b(parent,'‹ Назад'):'')+b('desk','Домой',false,'building')+'</div>'
 }
 function renderLive(){
@@ -318,7 +390,7 @@ setInterval(async()=>{
  if(session.expires_at*1000<Date.now()+60000){if(!root.querySelector('input:focus'))run(()=>sync());return}
  const seq=revision;polling=true;lastSync=Date.now();
  try{
- const state=await request('/rest/v1/rpc/estate_phone',{op:'state',args:{}},session.access_token);
+ const state=await request('/rest/v1/rpc/estate_hub',{op:'state',args:{}},session.access_token);
  if(seq!==revision||busy||state.new||root.hidden)return;
  if(document.getElementById('error48').textContent.startsWith('Нет связи'))note('');
  if(root.querySelector('input')&&!root.querySelector('.feed49')&&page!=='chat')return;
@@ -353,9 +425,9 @@ function clock48(){const hr=root.querySelector('#hour51');if(hr)hr.textContent=n
 function note(msg){document.getElementById('error48').textContent=msg}
 async function run(fn){
  if(busy)return;
- busy=true;revision++;note('Подключение…');
+ busy=true;revision++;note('');const loading=setTimeout(()=>{if(!close413)root.classList?.add('wait413')},450);
  try{await fn()}catch(e){note(/[а-яё]/i.test(e.message)?e.message:'Нет ответа от сервера. Проверь интернет и обнови экран.')}
- finally{busy=false}
+ finally{clearTimeout(loading);root.classList?.remove('wait413');busy=false}
 }
 root.onsubmit=e=>{
  e.preventDefault();const data=Object.fromEntries(new FormData(e.target));
@@ -367,7 +439,7 @@ root.onsubmit=e=>{
  const id=Number(data.target),amount=Number(data.amount)*(e.submitter?.name==='reverse'?-1:1);
  const x=p.people.find(v=>v.id===id);
  if(bankMode==='pay'&&(!x||id===p.id))throw Error('Проверь ID получателя');
- if(confirm(bankMode==='pay'?'Перевести '+rub(amount)+' игроку '+x.nick+' (ID '+id+')?':'Подтвердить операцию на '+rub(Math.abs(amount))+'?'))return sync(bankMode,{id:id||null,amount},'bank');
+ if(await ask413(bankMode==='pay'?'Перевести '+rub(amount)+' игроку '+x.nick+' (ID '+id+')?':'Подтвердить операцию на '+rub(Math.abs(amount))+'?'))return sync(bankMode,{id:id||null,amount},'bank');
  return note('')
  }
  if(page==='tradeform'){
@@ -390,6 +462,18 @@ root.onclick=e=>{
  const [op,n]=el.dataset.do.split('-'),id=Number(n);
  run(async()=>{
  switch(op){
+ case 'report':reportId=id;return draw('report');
+ case 'reason':await sync('flag',{id:reportId,choice:['Спам','Оскорбление','Обман'][id]},'thread');return;
+ case 'hide':case 'dismiss':case 'mute':
+ if(await ask413({hide:'Скрыть сообщение?',dismiss:'Отклонить жалобы на сообщение?',mute:'Скрыть сообщение и закрыть отправку в общий чат на 15 минут?'}[op]))return sync('resolve',{id,choice:op});return;
+ case 'privacy':return sync('privacy',{enabled:!p.friendsOnly});
+ case 'daily':return sync('daily');
+ case 'agents':case 'teams':rankTab=op;return draw('top');
+ case 'allhomes':case 'saved':case 'budget':marketTab=op;return draw('market');
+ case 'fav':{const h=p.market.find(x=>x.id===id);if(!h)return sync();if(favorite(h))localStorage.removeItem(favoriteKey(h));else localStorage.setItem(favoriteKey(h),'1');return draw('market')}
+ case 'live':case 'mylots':case 'archive':lotTab=op;lotId=null;return draw('auction');
+ case 'rental':case 'reports':return sync('state',{},op);
+ 
  case 'battle':case 'missions':case 'rewards':return sync('state',{},op);
  case 'area':district=id;return draw('battle');
  case 'pledge':{
@@ -406,8 +490,8 @@ root.onclick=e=>{
  case 'ledger':case 'income':case 'expense':ledger=op;return draw('bank');
  case 'lease':{
  const was=doc({id}).leased!==false;
- if(confirm(was?'Снять с аренды? Несобранный доход пропадёт.':'Сдать объект в аренду?'))return sync(op,{id,was});break}
- case 'tax':case 'repair':if(confirm(op==='tax'?'Оплатить налог за объект №'+id+'?':'Потратить 150 000 ₽ на ремонт объекта №'+id+'? Доход вырастет на 5 000 ₽/мин.'))return sync(op,{id});break;
+ if(await ask413(was?'Снять с аренды? Несобранный доход пропадёт.':'Сдать объект в аренду?'))return sync(op,{id,was});break}
+ case 'tax':case 'repair':if(await ask413(op==='tax'?'Оплатить налог за объект №'+id+'?':'Потратить 150 000 ₽ на ремонт объекта №'+id+'? Доход вырастет на 5 000 ₽/мин.'))return sync(op,{id});break;
  case 'chat':filter='all';search='';return sync('state',{},'chat');
  case 'contacts':case 'search':case 'newgroup':search='';return draw(op);
  case 'all':case 'direct':case 'groups':filter=op;search='';return draw('chat');
@@ -420,26 +504,26 @@ root.onclick=e=>{
  case 'counter':listing=p.terms.find(x=>x.id===id);return draw('tradeform');
  case 'deal':case 'agree':case 'reject':{
  const d=p.terms.find(x=>x.id===id);if(!d)throw Error('Условия изменились');
- if(confirm((op==='deal'?'Купить объект №'+d.home+' за ':op==='agree'?'Согласовать цену ':'Отменить предложение ')+rub(d.amount)+'?'))return sync(op,{id,expected:d.amount});break}
+ if(await ask413((op==='deal'?'Купить объект №'+d.home+' за ':op==='agree'?'Согласовать цену ':'Отменить предложение ')+rub(d.amount)+'?'))return sync(op,{id,expected:d.amount});break}
  case 'person':personId=id;return draw(id===p.id?'profile':'person');
  case 'avatar':return sync(op,{avatar:id});
  case 'friend':case 'unfriend':case 'join':return sync(op,{id});
- case 'leave':if(confirm('Выйти из компании? Активное задание отменится. После набора очков сменить команду в турнире можно только со следующей недели.'))return sync(op);break;
- case 'build':if(!p.battle.districts[0].skyline){if(confirm('Вложить 50 000 ₽?'))return sync(op);return}district=p.battle.site||district;draw('battle');root.querySelector('[data-do^="pledge-"]')?.scrollIntoView({block:'center'});return;
+ case 'leave':if(await ask413('Выйти из компании? Активное задание отменится. После набора очков сменить команду в турнире можно только со следующей недели.'))return sync(op);break;
+ case 'build':if(!p.battle.districts[0].skyline){if(await ask413('Вложить 50 000 ₽?'))return sync(op);return}district=p.battle.site||district;draw('battle');root.querySelector('[data-do^="pledge-"]')?.scrollIntoView({block:'center'});return;
  case 'link':attached=id;return draw('thread');
  case 'detach':attached=null;return draw('thread');
  case 'offer':{
  const ix=p.market.findIndex(x=>x.id===id);
  if(ix<0)return draw('mine');
- draw('market');root.querySelector('[data-do="trade-'+ix+'"]')?.closest('section').scrollIntoView();return}
+ marketTab='allhomes';draw('market');root.querySelector('[data-do="trade-'+ix+'"]')?.closest('section').scrollIntoView();return}
  case 'lot':lotId=id;return draw('auction');
  case 'bid':{
  const price=Number(el.dataset.do.split('-')[2]);
- if(confirm('Сделать ставку '+rub(price)+'? Деньги резервируются до конца торгов или более высокой ставки.'))return sync('bid',{id,price});break}
+ if(await ask413('Сделать ставку '+rub(price)+'? Деньги резервируются до конца торгов или более высокой ставки.'))return sync('bid',{id,price});break}
  case 'sell':{
  const price=Number(document.getElementById('price'+id).value);
  if(!Number.isInteger(price)||price<100000||price>20000000)return note('Цена от 100 тысяч до 20 млн ₽');
- if(confirm('Открыть торги на 3 минуты от '+rub(price)+'? Отменить торги нельзя. Собери аренду до продажи.')){lotId=null;await sync('auction',{id,price},'auction');lotId=ownLot({id})?.id;draw('auction');return}break}
+ if(await ask413('Открыть торги на 3 минуты от '+rub(price)+'? Отменить торги нельзя. Собери аренду до продажи.')){lotId=null;await sync('auction',{id,price},'auction');lotId=ownLot({id})?.id;draw('auction');return}break}
  case 'auction':case 'business':case 'work':return sync('state',{},op);
  case 'offline':root.hidden=true;home();return;
  case 'exit':try{await request('/auth/v1/logout?scope=local',{},session.access_token)}finally{saveAuth(null);p=null;draft='';attached=peer=lotId=null;tab='public';draw('intro')}return;
@@ -450,11 +534,11 @@ root.onclick=e=>{
  case 'list':{
  const price=Number(document.getElementById('price'+id).value);
  if(!Number.isInteger(price)||price<100000||price>20000000)return note('Цена от 100 тысяч до 20 млн ₽');
- if(confirm('Выставить за '+rub(price)+'? После продажи несобранная аренда сгорит.'))return sync(op,{id,price});
+ if(await ask413('Выставить за '+rub(price)+'? После продажи несобранная аренда сгорит.'))return sync(op,{id,price});
  break}
- case 'buy':if(confirm('Купить за '+rub(cost[id])+'?'))return sync(op,{kind:id},'mine');break;
+ case 'buy':if(await ask413('Купить за '+rub(cost[id])+'?'))return sync(op,{kind:id},'mine');break;
  case 'trade':{
- const h=p.market[id];if(confirm('Купить у '+h.nick+' за '+rub(h.price)+'?'))return sync(op,{id:h.id,price:h.price,seller:h.owner},'mine');break}
+ const h=p.market[id];if(await ask413('Купить у '+h.nick+' за '+rub(h.price)+'?'))return sync(op,{id:h.id,price:h.price,seller:h.owner},'mine');break}
  case 'market':case 'mine':case 'top':case 'profile':case 'desk':return sync('state',{},op);
  default:return draw(op)
  }
@@ -462,8 +546,8 @@ root.onclick=e=>{
  })
 };
 window.onlineGame={visible:()=>!root.hidden,show:()=>draw('intro'),back(){
- if(root.hidden)return false;
- if(!busy)draw(['missions','rewards'].includes(page)?'battle':['tradeform','attach'].includes(page)?'thread':['thread','contacts','newgroup'].includes(page)?'chat':root.querySelector('.play49')&&page!=='desk'?'desk':'intro');
+ if(root.hidden)return false;if(close413){close413();return true}
+ if(!busy)draw(['missions','rewards'].includes(page)?'battle':['tradeform','attach','report'].includes(page)?'thread':['thread','contacts','newgroup'].includes(page)?'chat':root.querySelector('.play49')&&page!=='desk'?'desk':'intro');
  return true
 }};
 setInterval(clock48,500);draw('intro');
