@@ -29,14 +29,15 @@ async function request(path,data,token){
 async function sync(op='state',args={},next=page){
  if(!session)return draw('login');
  if(session.expires_at*1000<Date.now()+60000)saveAuth(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}));
- p=await request('/rest/v1/rpc/estate_hub',{op,args},session.access_token);
+ p=await request('/rest/v1/rpc/estate_career',{op,args},session.access_token);
+ if(op==='finish')result414=p.result414;
  lastSync=stamp=Date.now();end=stamp+p.left*1000;
  draw(p.new?'nick':next)
 }
 const b=(id,title,main=false,icon='')=>`<button type="button" data-do="${id}" class="${main?'primary':''}">${icon?appIcon(icon):''}${title}</button>`;
 const line=(a,c)=>`<div class="line">${a}${c}</div>`;
 function content(){
- if(page==='intro')return `<div class="switch48"><small>Москва</small><b>4.13</b></div>
+ if(page==='intro')return `<div class="switch48"><small>Москва</small><b>4.14</b></div>
  <div class="logo"><small>Империя недвижимости</small><h1>Перекупщик</h1><p>Один город. Тысячи возможностей.</p></div>
  ${b('connect',session?'Продолжить онлайн':'Играть онлайн',true,'city')}${b('offline','Играть офлайн',false,'home')}<p>У каждого режима свой прогресс</p>`;
  if(['login','signup','nick'].includes(page)){
@@ -239,7 +240,7 @@ function dock51(){
  case 'transfer':return header51(16,'bank')+'<h1>'+({pay:'Перевод игроку',wallet:'Наличные',save:'Копилка'})[bankMode]+'</h1><form>'+(bankMode==='pay'?'<label>ID получателя<input type="number" name="target" min="1" required></label>':'')+'<label>Сумма, ₽<input type="number" min="1" max="1000000000" required name="amount"></label><p>На счёте · '+rub(p.cash)+'</p><button class="primary">'+(bankMode==='pay'?'К подтверждению':'Со счёта')+'</button>'+(bankMode==='pay'?'':'<button name="reverse">Вернуть на счёт</button>')+'</form>';
  case 'bag':return header51(17)+'<h1>Инвентарь</h1>'+line(b('keys','Ключи'),b('docs','Документы'))+b('items','Вещи')+'<section><small>Паспорт игрока</small>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('book','Трудовая книжка')+b('contracts','Договоры');
  case 'items':return header51(17,'bag')+'<h1>Вещи</h1><section class="green51">Сберегай · Карта игрока<strong>'+rub(p.cash)+'</strong></section>'+b('bank','В банк');
- case 'book':return header51(17,'bag')+'<h1>Трудовая книжка</h1><section><h2>Агент по недвижимости</h2><p>Уровень '+(1+Math.floor(p.jobs/10))+' · Показов '+p.jobs+'</p>'+meter(p.jobs%10*10)+p.mail.filter(m=>m.channel==='jobs').reverse().slice(0,8).map(x=>line(new Date(x.at).toLocaleDateString('ru-RU'),'+50 000 ₽')).join('')+'</section>'+b('work','К работе',true);
+ case 'book':return header51(17,'bag')+'<h1>Трудовая книжка</h1><section><h2>Агент по недвижимости</h2><p>Уровень '+(1+Math.floor(p.jobs/10))+' · Показов '+p.jobs+'</p>'+meter(p.jobs%10*10)+line('Премии',rub(p.career?.earned||0))+p.mail.filter(m=>m.channel==='jobs').reverse().slice(0,8).map(x=>line(new Date(x.at).toLocaleDateString('ru-RU'),esc3(x.body))).join('')+'</section>'+b('work','К работе',true);
  case 'gov':return header51(19)+'<h1>Мой кабинет</h1><section>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('docs','Недвижимость · '+homes.length)+b('bag','Мои документы')+b('taxes','Налоги')+b('room-gov','Уведомления');
  case 'paper':return header51(19,'docs')+(homes.filter(h=>h.id===recordId).map(paper).join('')||empty);
  case 'fix':case 'taxes':case 'keys':case 'docs':case 'contracts':
@@ -254,6 +255,65 @@ function openThread(k){
  channel=k;peer=k.startsWith('u')?Number(k.slice(1)):null;
  tab=peer?'private':'public';seen(k);draw('thread')
 }
+
+const roles414=['Обычный показ','Подбор жилья','Оценка квартиры','Переговоры'];
+const premium414=[0,5000,10000,15000];
+let result414=null,companyTab='project';
+function work414(){
+ const t=p.assignment,stats=p.career||{wins:0,earned:0};
+ const head=header51(1)+ '<section class="summary413">'+line('<small>Агент · ур. '+(1+Math.floor(p.jobs/10))+'</small>','<b>'+p.jobs+' показов</b>')+meter(p.jobs%10*10)+line('Успешные задания · '+stats.wins,'<b>+'+rub(stats.earned)+'</b>')+'</section>';
+ if(p.left!==null){
+ let body='';
+ if(t){
+ const value=t.kind===1?t.a:t.kind===2?t.a*t.b*1000:(t.a-t.b)*100000;
+ const step=100000;
+ const choices=t.kind===1?[1,2,3]:[value-step,value,value+step];
+ if(t.kind!==1)choices.push(...choices.splice(0,(t.a+t.b)%3));
+ const prompt=t.kind===1?['','Клиент хочет отдельную комнату до 1 200 000 ₽.','Клиент хочет своё жильё с кухней в жилой зоне за 2 200 000 ₽.','Семье нужны две отдельные комнаты в квартире.'][t.a]:
+ t.kind===2?'Площадь квартиры — '+t.a+' м². Цена за квадратный метр — '+rub(t.b*1000)+'. Сколько стоит квартира?':
+ 'Продавец просит '+rub(t.a*100000)+'. Он согласился уступить '+rub(t.b*100000)+'. Какая цена пойдёт в договор?';
+ const label=v=>t.kind===1?names[v]:rub(v);
+ body='<h2>'+roles414[t.kind]+'</h2><p>'+prompt+'</p>'+(t.answer?'<b class="green48">Ответ принят · '+label(t.answer)+'</b>':choices.map(v=>b('answer-'+v,label(v))).join('')+'<p>Одна попытка. За правильный ответ +'+rub(premium414[t.kind])+'.</p>');
+ }
+ return head+'<section>'+pic46(t?.kind===1?t.a+5:7,true)+body+'<p>Базовая оплата · 50 000 ₽</p>'+job()+'</section>'
+ }
+ let receipt='';
+ if(result414){
+ const r=result414;
+ receipt='<section class="summary413"><small>Показ завершён</small><strong>+'+rub(50000+r.bonus)+'</strong>'+(r.bonus?'Премия включена · '+rub(r.bonus):r.expected?'Верный ответ · '+(r.kind===1?names[r.expected]:rub(r.expected)):'Базовая оплата')+'</section>'
+ }
+ return head+receipt+'<div class="hero414">'+pic46(7,true)+'<div><small>Заказы агентства</small><h2>Показы квартир</h2>15 секунд · 50 000 ₽ за показ</div></div><p>Выбери задание и заработай премию. При ошибке базовая оплата сохраняется.</p>'+
+ [1,2,3].map((k)=>'<button class="order414" data-do="contract-'+k+'"><span><small>0'+k+'</small> '+roles414[k]+'</span><b>+'+rub(premium414[k])+' ›</b></button>').join('')+
+ b('start','Обычный показ · 50 000 ₽',true)+line(b('book','Трудовая книжка'),b('top','Рейтинг'))
+}
+function company414(){
+ const c=club(),head=header51(7);
+ const history=()=>'<h2>Мои выплаты</h2><p>Последние 10 выплат за стройку с версии 4.14</p>'+((p.receipts||[]).map(r=>'<section><small>'+esc3(r.title)+' · '+areas[r.district]+'</small><p>'+new Date(r.paid_at).toLocaleDateString('ru-RU')+' · Долей — '+r.shares+'</p>'+line('Получено',rub(r.shares*65000))+line('Чистая прибыль','<b class="green48">+'+rub(r.shares*15000)+'</b>')+'</section>').join('')||'<section>Здесь появится расчёт после сдачи дома.</section>');
+ if(!c)return head+business()+history();
+ const shares=p.contribution||0,site=p.battle.site;
+ const tabs=buttonRow([['project','Стройка'],['crew','Команда'],['receipts','Выплаты']],companyTab);
+ const hero='<div class="hero414">'+pic46(1,true)+'<div><small>Сдано домов · '+c.completed+'</small><h2>'+esc3(c.name)+'</h2>'+(site?areas[site]:'Новый проект')+'</div></div>';
+ if(companyTab==='crew')return head+hero+tabs+'<section><small>Участники · '+c.members.length+'</small>'+c.members.map(id=>'<div class="worker414">'+line('<span>'+nick(id)+(id===p.id?' · ты':'')+'</span>','<b>'+((p.crew?.[id]||0)*10)+'%</b>')+meter((p.crew?.[id]||0)*10)+'</div>').join('')+'</section>'+b('room-c'+c.id,'Чат компании',true)+b('leave','Выйти из компании');
+ if(companyTab==='receipts')return head+tabs+history();
+ return head+hero+tabs+'<section class="summary413">'+line('<small>Готовность ЖК</small>','<b>'+c.progress+'%</b>')+'<div class="blocks414">'+Array.from({length:10},(_,i)=>'<i class="'+(i<c.progress/10?'done':'')+'"></i>').join('')+'</div>'+line('До сдачи',rub((10-c.progress/10)*50000))+line('Моя доля',shares*10+'%')+line('Вложено',rub(shares*50000))+line('Выплата при сдаче',rub(shares*65000))+line('Чистая прибыль','<b class="green48">+'+rub(shares*15000)+'</b>')+'</section>'+b('build',site?'Внести 50 000 ₽':'Выбрать район',true)+
+ '<p>Один взнос даёт 10% проекта. После десятого взноса каждый получит по 65 000 ₽ за долю.</p>'+b('battle','На карту районов')
+}
+const style414=document.createElement('style');
+style414.textContent=`
+#net .hero414{position:relative;overflow:hidden;border-radius:22px;isolation:isolate;min-height:160px;flex:none;background:#132434}
+#net .hero414>div:last-child{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:end;padding:18px;background:linear-gradient(transparent,#07101af5);font-size:14px}
+#net .hero414 h2{margin:5px 0;font-size:23px}
+#net .hero414 small,#net .order414 small{color:#ffdc81}
+#net .hero414>:first-child{display:block;width:100%;height:174px;margin:0;object-fit:cover;background-size:cover}
+#net .body49 .order414{justify-content:space-between;gap:6px;min-height:56px;padding:12px;font-size:clamp(12px,3.55vw,16px);background:linear-gradient(110deg,#223149,#101725);text-align:left}
+#net .order414 b{white-space:nowrap;color:#8ef6c4}
+#net .order414 small{margin-right:6px}
+#net .blocks414{display:flex;gap:4px;margin:4px 0}
+#net .blocks414 i{height:13px;border-radius:4px;background:#ffffff24;flex:1}
+#net .blocks414 .done{background:linear-gradient(#a7f6d4,#4abb95)}
+#net .worker414{margin:18px 0}
+`;
+document.head.appendChild(style414);
 
 function job(){return p.left===null?b('start','Начать показ · 15 сек',true,'clock'):b('finish','Идёт показ',true)}
 function business(){
@@ -362,13 +422,13 @@ function render49(){
  case 'tradeform':return trade51();
  case 'auction':return auction();
  case 'chat':return inbox();
- case 'business':return business();
+ case 'business':return company414();
  case 'attach':return '<h1>Объявления</h1>'+ (p.homes.filter(h=>h.price).map(h=>b('link-'+h.id,names[h.kind]+' · '+rub(h.price))).join('')||'<section>Сначала выстави объект на рынок.'+b('mine','Мои объекты')+'</section>')+b('thread','Вернуться в чат');
  case 'person':{
  const x=person(personId),f=x.friend;
  return `<h1>Игрок</h1><section>${line(face(x),'<h2>'+esc3(x.nick)+'</h2>')}${line('Показы',x.jobs)}${line('Объекты',x.homes)}${b('dm-'+x.id,'Написать',true)}${f==='sent'||f==='yes'?b('unfriend-'+x.id,f==='yes'?'Удалить из друзей':'Отменить заявку'):b('friend-'+x.id,f==='incoming'?'Принять заявку':'Добавить в друзья')}${f==='incoming'?b('unfriend-'+x.id,'Отклонить'):''}</section>`
  }
- case 'work':return '<h1>Работа</h1><section>'+pic46(7,true)+'<h2>Показ квартиры</h2><p>За успешный показ ты получишь 50 000 ₽.</p>'+job()+'</section>'+b('top','Рейтинг',false,'trophy');
+ case 'work':return work414();
  case 'profile':return creator413()+content()+`<section><small>Выбери портрет</small><div class="line">${[0,1,2,3].map(i=>`<button class="pick49" aria-label="Портрет ${i+1}" data-do="avatar-${i}">${face({avatar:i})}</button>`).join('')}</div></section>`+b('top','Рейтинг')+b('intro','Режимы игры')+b('exit','Выйти из аккаунта')
  case 'market':case 'mine':case 'top':return content();default:return dock51()
  }}
@@ -393,7 +453,7 @@ setInterval(async()=>{
  if(session.expires_at*1000<Date.now()+60000){if(!root.querySelector('input:focus'))run(()=>sync());return}
  const seq=revision;polling=true;lastSync=Date.now();
  try{
- const state=await request('/rest/v1/rpc/estate_hub',{op:'state',args:{}},session.access_token);
+ const state=await request('/rest/v1/rpc/estate_career',{op:'state',args:{}},session.access_token);
  if(seq!==revision||busy||state.new||root.hidden)return;
  if(document.getElementById('error48').textContent.startsWith('Нет связи'))note('');
  if(root.querySelector('input')&&!root.querySelector('.feed49')&&page!=='chat')return;
@@ -409,11 +469,11 @@ function socialClock(){
  const bid=root.querySelector('[data-do^="bid-"]');if(bid)bid.disabled=!s
  }
  const build=root.querySelector('[data-do="build"]');
- if(build&&p){const n=p.buildLeft-elapsed;build.disabled=n>0;build.textContent=n>0?'Следующий взнос · '+n+' с':p.battle.site?'Стройка · '+areas[p.battle.site]:'Выбрать район стройки'}
+ if(build&&p){const n=p.buildLeft-elapsed;build.disabled=n>0;build.textContent=n>0?'Следующий взнос · '+n+' с':p.battle.site?'Внести 50 000 ₽':'Выбрать район стройки'}
 }
 
 function draw(next){
- if(next==='intro'){listing=null;channel='public';draft='';tab='public';peer=attached=null}
+ if(next==='intro'){result414=null;companyTab='project';listing=null;channel='public';draft='';tab='public';peer=attached=null}
  const old=page;page=next;root.hidden=false;
  const auth=['intro','nick','login','signup'].includes(page);
  root.innerHTML='<article class="'+(auth?'splash':'play49 page-'+page)+'">'+(auth?content():shell())+'<div role="status" id="error48"></div></article>';
@@ -512,7 +572,7 @@ root.onclick=e=>{
  case 'avatar':return sync(op,{avatar:id});
  case 'friend':case 'unfriend':case 'join':return sync(op,{id});
  case 'leave':if(await ask413('Выйти из компании? Активное задание отменится. После набора очков сменить команду в турнире можно только со следующей недели.'))return sync(op);break;
- case 'build':if(!p.battle.districts[0].skyline){if(await ask413('Вложить 50 000 ₽?'))return sync(op);return}district=p.battle.site||district;draw('battle');root.querySelector('[data-do^="pledge-"]')?.scrollIntoView({block:'center'});return;
+ case 'build':if(p.battle.site){if(await ask413('Внести 50 000 ₽ в проект «'+club().name+'»? Район — '+areas[p.battle.site]+'. После сдачи получишь 65 000 ₽ за долю.','Внести 50 000 ₽'))return sync('build',{district:p.battle.site});return}if(!p.battle.districts[0].skyline){if(await ask413('Вложить 50 000 ₽?'))return sync(op);return}district=p.battle.site||district;draw('battle');root.querySelector('[data-do^="pledge-"]')?.scrollIntoView({block:'center'});return;
  case 'link':attached=id;return draw('thread');
  case 'detach':attached=null;return draw('thread');
  case 'offer':{
@@ -532,7 +592,14 @@ root.onclick=e=>{
  case 'exit':try{await request('/auth/v1/logout?scope=local',{},session.access_token)}finally{saveAuth(null);p=null;draft='';attached=peer=lotId=null;tab='public';draw('intro')}return;
  case 'connect':return sync('state',{},'desk');
  case 'refresh':return sync();
- case 'start':case 'finish':case 'rent':return sync(op);
+ case 'project':case 'crew':case 'receipts':companyTab=op;return draw('business');
+ case 'contract':result414=null;return sync('contract',{kind:id});
+ case 'answer':return sync('answer',{value:id,due:p.assignment.due});
+ case 'finish':
+ if(p.assignment&&!p.assignment.answer&&!await ask413('Завершить показ без ответа? Ты получишь 50 000 ₽ без премии.'))return;
+ return sync(op);
+ case 'start':result414=null;return sync(op);
+ case 'rent':return sync(op);
  case 'cancel':return sync(op,{id});
  case 'list':{
  const price=Number(document.getElementById('price'+id).value);

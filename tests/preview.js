@@ -18,6 +18,7 @@
     ].sort((a, b) => b.score - a.score)
   });
   const state = {
+    career:{wins:12,earned:115000},crew:{1:2,2:3,3:1},receipts:[],
     creator:true,dailyReady:true,staff:true,flags:[],
     id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
     online: 4, people,wallet:3700,savings:0,rooms:[],mail:[{id:1,body:"Ставку перебили",channel:"lots",at:at(15)}],terms:[],docs:[{id:14,cost:1200000,repair:150000,paid:false}],
@@ -38,7 +39,7 @@
     ],
     company: 9, contribution: 2, buildLeft: 0,
     battle: {
-      left: 8048, prestige: 3, bonus: 10, active: null, locked: false,
+      site:2,left: 8048, prestige: 3, bonus: 10, active: null, locked: false,
       districts: [
         district(1, 'Высота', 1240, 1180, [8, 2, 1, 0]),
         district(2, 'Вектор', 980, 840, [3, 1, 2, 1]),

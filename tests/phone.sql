@@ -142,3 +142,32 @@ do $$declare a bigint; r bigint;begin
  begin insert into estate_online.messages(sender,recipient,body) values(a,r,'test');raise exception using errcode='Q4134';exception when raise_exception then null;end;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick,cash) values('11111111-1111-4111-8111-111111111111','Broker',1000000);
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare s jsonb; ans jsonb; begin
+ s:=public.estate_career('contract','{"kind":2}');
+ ans:=jsonb_build_object('due',s#>>'{assignment,due}','value',(s#>>'{assignment,a}')::int*(s#>>'{assignment,b}')::int*1000);
+ perform public.estate_career('answer',ans);
+ begin perform public.estate_career('answer',ans);raise exception using errcode='Q4141';exception when raise_exception then null;end;
+ begin perform public.estate_career('finish');raise exception using errcode='Q4142';exception when raise_exception then null;end;
+end$$;
+reset role;
+update estate_online.players set deadline=now()-interval '1 second';
+update estate_online.assignments set due=now()-interval '1 second';
+set local role authenticated;
+do $$declare s jsonb;begin
+ s:=public.estate_career('finish');
+ if s->>'cash' is distinct from '1060000' or s#>>'{career,wins}' is distinct from '1' then raise exception 'bonus error';end if;
+ begin perform public.estate_career('finish');raise exception using errcode='Q4143';exception when raise_exception then null;end;
+ perform public.estate_career('team','{"name":"Skyline"}');
+end$$;
+reset role;
+update estate_online.players set contribution=9;
+set local role authenticated;
+do $$declare s jsonb;begin
+ s:=public.estate_career('build','{"district":3}');
+ if s#>>'{receipts,0,shares}' is distinct from '10' or s#>>'{receipts,0,district}' is distinct from '3' then raise exception 'receipt missing';end if;
+end$$;
+rollback;
