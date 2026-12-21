@@ -18,11 +18,15 @@ namespace Perekupshchik {
   [Serializable] sealed class SayArgs {public string channel,body;}
   public IEnumerator Room(long[] ids,string title,Action<string> ok,Action<string> fail)=>Call("room",JsonUtility.ToJson(new RoomArgs{ids=ids,body=title}),ok,fail);
   public IEnumerator Say(string channel,string body,Action<string> ok,Action<string> fail)=>Call("say",JsonUtility.ToJson(new SayArgs{channel=channel,body=body}),ok,fail);
+  [Serializable] sealed class FlagArgs {public long id;public string choice;}
+  [Serializable] sealed class CodeArgs {public string code;}
+  public IEnumerator Flag(long id,string reason,Action<string> ok,Action<string> fail)=>Call("flag",JsonUtility.ToJson(new FlagArgs{id=id,choice=reason}),ok,fail);
+  public IEnumerator Redeem(string code,Action<string> ok,Action<string> fail)=>Call("redeem",JsonUtility.ToJson(new CodeArgs{code=code}),ok,fail);
   public IEnumerator Refresh(Action<string> ok,Action<string> fail)=>Call("state","{}",ok,fail);
   // Server must enforce administrative permissions; no privileged key is used.
   public IEnumerator Admin(string op,string args,Action<string> ok,Action<string> fail){
    if(!AdminOps.Contains(op)){fail("Неизвестная команда");yield break;}
-   yield return Call(op,args,ok,fail);
+   yield return Call("adm"+op,args,ok,fail);
   }
   IEnumerator Call(string op,string args,Action<string> ok,Action<string> fail){
    if(auth.Session==null){fail("Войдите в аккаунт");yield break;}
