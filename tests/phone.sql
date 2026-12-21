@@ -348,3 +348,42 @@ do $$declare d jsonb:=jsonb_build_object('id',current_setting('qa.job'),'amount'
  begin perform public.estate_world('bonus51',d);raise exception using errcode='Q5104';exception when raise_exception then null;end;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick,cash,jobs) values
+('11111111-1111-4111-8111-111111111111','BankA',5000000,60),('22222222-2222-4222-8222-222222222222','BankB',100000,1);
+insert into estate_online.homes(owner,kind) select id,1 from estate_online.players where nick='BankA';
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+set local role authenticated;
+do $$declare s jsonb; a bigint; n text; j jsonb;begin
+ s:=public.estate_world('debit52','{}');
+ a:=s#>>'{bank52,assets,0,asset52}';
+ n:=s#>>'{bank52,cards,0,num}';
+ if a is null or n is null then raise exception 'missing card';end if;
+ perform set_config('qa.num',n,true);
+ perform set_config('qa.me',s->>'id',true);
+ perform public.estate_world('premium52',jsonb_build_object('token',gen_random_uuid()));
+ s:=public.estate_world('repair',jsonb_build_object('id',a));
+ if (s->>'cash')::bigint is distinct from 4804500 then raise exception 'cashback %',s->>'cash';end if;
+ j:=jsonb_build_object('asset',a,'amount',720000,'term',10,'kind',4,'bp',15,'token',gen_random_uuid());
+ begin perform public.estate_world('borrow52',j||'{"amount":720001}');raise exception using errcode='Q5201';exception when raise_exception then null;end;
+ s:=public.estate_world('borrow52',j);
+ if s#>>'{loans,0,total}' is distinct from '730800' then raise exception 'debt';end if;
+ begin perform public.estate_play('list',jsonb_build_object('id',a,'price',1200000));raise exception using errcode='Q5202';exception when raise_exception then null;end;
+ s:=public.estate_world('repay',jsonb_build_object('id',s#>>'{loans,0,id}','amount',730800,'plan',1));
+ if s->>'rating' is distinct from '742' then raise exception 'rating';end if;
+ s:=public.estate_world('borrow52',j||jsonb_build_object('term',20,'kind',5,'bp',40,'token',gen_random_uuid()));
+ if s#>>'{loans,0,total}' is distinct from '777600' then raise exception 'credit card';end if;
+ s:=public.estate_world('deposit52',jsonb_build_object('term',7,'amount',100000,'token',gen_random_uuid()));
+ if s#>>'{bank52,deposit,profit}' is distinct from '420' then raise exception 'deposit';end if;
+ perform public.estate_world('close52',jsonb_build_object('due',s#>>'{bank52,deposit,due}','token',gen_random_uuid()));
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;j jsonb:=jsonb_build_object('by','card','target',current_setting('qa.num'),'amount',500,'id',current_setting('qa.me'),'token',gen_random_uuid());begin
+ perform public.estate_world('debit52','{}');
+ begin perform public.estate_world('borrow52',jsonb_build_object('kind',4,'asset',1,'amount',10000,'term',10,'bp',15,'token',gen_random_uuid()));raise exception using errcode='Q5203';exception when raise_exception then null;end;
+ perform public.estate_world('send52',j);
+ begin perform public.estate_world('send52',j);raise exception using errcode='Q5204';exception when raise_exception then null;end;
+ s:=public.estate_world('page52','{"filter":3}');
+ if s#>>'{bank52,rows,0,delta}' is distinct from '-500' then raise exception 'ledger';end if;
+end$$;
+rollback;

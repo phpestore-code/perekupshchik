@@ -17,7 +17,9 @@
       {id: 10, name: 'Вектор', score: rival}
     ].sort((a, b) => b.score - a.score)
   });
+  const sample=[{body:'Аренда',delta:98000,at:at(15)},{body:'Ремонт',delta:-150000,at:at(12)},{body:'Перевод · Мария',delta:32000,at:at(10)}];
   const state = {
+    bank52:{cards:[{kind:1,num:'710000006695'}],assets:[{asset52:14,kind52:1,value52:1200000}],recent:sample,rows:sample,transfers:sample.slice(-1)},
     career:{wins:12,earned:115000},crew:{1:2,2:3,3:1},receipts:[],
     creator:view!=='guest',dailyReady:true,staff:view!=='guest',pending:1,rating:740,loans:[],forced:[],
     rates:{wage:50000,active:50000,prices:[1200000,2200000,3900000],taxes:[2000,6000,4500]},
@@ -99,6 +101,7 @@
     if(['agency','employees','hires','adverts','branch'].includes(view)){await click('business');await click('agency');if(view!=='agency')await click(view==='hires'?'employees':view);if(view==='hires')await click('shift-5');return}
     if(view==='exchange'||view==='shift'){await click('work');await click(view==='shift'?'shift-4':'exchange');return}
     if(view==='applicants'||view==='rentdeal'){await click('rental');await click('tenants');await click(view==='applicants'?'rentdeal-8':'rentdeal-7');return}
+    if(view.endsWith('52')){await click('bank');await click(view);return}
     await click(view);
   });
 })();
