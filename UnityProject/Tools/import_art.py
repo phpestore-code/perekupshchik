@@ -40,7 +40,7 @@ if atlas.exists():
             image.crop((x,y,x+size,y+size)).save(dest / f"app_{i}.png")
 
 # CSS atlas grids: faces49 2x2, room46 4x4.
-for name, columns, rows in (("faces49",2,2),("room46",4,4)):
+for name, columns, rows in (("faces49",2,2),("room46",4,4),("estate46",3,3)):
     path = dest / (name + ".png")
     if not path.exists():
         continue
