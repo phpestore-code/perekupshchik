@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Perekupshchik {
  [RequireComponent(typeof(EstateMenu),typeof(UIDocument))]
  public sealed class EstateController : MonoBehaviour {
-  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business; EstateCareer career;
+  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business; EstateCareer career; EstateCompetition competition;
   bool busy;
   void OnEnable(){menu=GetComponent<EstateMenu>();doc=GetComponent<UIDocument>();menu.Navigate+=Navigate;}
   void OnDisable(){if(menu!=null)menu.Navigate-=Navigate;}
@@ -18,6 +18,8 @@ namespace Perekupshchik {
    if(route=="bank"){BankScreen();return;}
    if(route=="work"){WorkScreen();return;}
    if(route=="business"){ConstructionScreen();return;}
+   if(route=="lots"){CompetitionScreen(false);return;}
+   if(route=="battle"){CompetitionScreen(true);return;}
    var root=Screen("Раздел пока не подключён");root.Add(new Label(route));
   }
   VisualElement Screen(string title){
@@ -155,6 +157,57 @@ namespace Perekupshchik {
     }
    },error=>{busy=false;status.text=error;}));
   }
+  [Serializable] sealed class CompetitionState {public long id;public string halt;public Lot[] lots;public Battle battle;}
+  [Serializable] sealed class Lot {public long id,home,seller,bidder,price;public int kind,left;public LotBid[] bids;}
+  [Serializable] sealed class LotBid {public long player,amount;}
+  [Serializable] sealed class Battle {public int left,bonus;public long prestige;public bool locked;public District[] districts;public Mission active;public Prize[] rewards;}
+  [Serializable] sealed class District {public int id;public string owner;public long score,mine;public Leader[] leaders;public int[] boost,counts;}
+  [Serializable] sealed class Leader {public long id,score;public string name;}
+  [Serializable] sealed class Mission {public int district,task,left;}
+  [Serializable] sealed class Prize {public long id,amount;public int district;public string name;}
+  void CompetitionAction(Func<Action<string>,Action<string>,System.Collections.IEnumerator> op,Label status,bool battle){
+   if(busy)return;busy=true;StartCoroutine(op(raw=>{busy=false;CompetitionScreen(battle);},error=>{busy=false;status.text=error;}));
+  }
+  void Countdown(VisualElement root,int seconds){
+   var label=new Label();root.Add(label);var end=DateTimeOffset.UtcNow.AddSeconds(Math.Max(0,seconds));
+   Action tick=()=>label.text="Осталось: "+Math.Max(0,(long)Math.Ceiling((end-DateTimeOffset.UtcNow).TotalSeconds))+" сек.";
+   tick();label.schedule.Execute(tick).Every(1000);
+  }
+  void CompetitionScreen(bool battle){
+   var root=Screen(battle?"Районы и соревнования":"Аукцион");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(competition.Refresh(raw=>{
+    busy=false;CompetitionState state;
+    try{state=JsonUtility.FromJson<CompetitionState>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null){status.text="Нет данных";return;}
+    if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
+    status.text="Обновлено";root.Add(new Button(()=>CompetitionScreen(battle)){text="Обновить"});
+    if(!battle){
+     var home=new IntegerField("ID своего объекта");var price=new IntegerField("Стартовая цена"){value=100000};root.Add(home);root.Add(price);
+     var confirm=new Toggle("Подтверждаю: торги нельзя отменить");root.Add(confirm);
+     root.Add(new Button(()=>{if(!confirm.value||home.value<=0||price.value<100000||price.value>20000000){status.text="Проверьте цену, объект и подтверждение";return;}CompetitionAction((ok,fail)=>competition.Auction(home.value,price.value,ok,fail),status,false);}){text="Открыть торги"});
+     foreach(var lot in state.lots??Array.Empty<Lot>()){
+      root.Add(new Label("Лот №"+lot.id+" • объект "+lot.home+" • "+lot.price+" ₽"));Countdown(root,lot.left);
+      foreach(var bid in lot.bids??Array.Empty<LotBid>())root.Add(new Label("Игрок "+bid.player+" • "+bid.amount+" ₽"));
+      if(lot.seller!=state.id&&lot.bidder!=state.id){
+       long amount=lot.price+(lot.bidder>0?50000:0);
+       var agree=new Toggle("Подтверждаю резервирование "+amount+" ₽");root.Add(agree);
+       root.Add(new Button(()=>{if(agree.value)CompetitionAction((ok,fail)=>competition.Bid(lot.id,amount,ok,fail),status,false);}){text="Сделать ставку"});
+      }
+     }
+    }else if(state.battle!=null){
+     var b=state.battle;root.Add(new Label("Престиж: "+b.prestige+" • бонус аренды "+b.bonus+"%"));Countdown(root,b.left);
+     if(b.active!=null){root.Add(new Label("Активное задание • район "+b.active.district));Countdown(root,b.active.left);root.Add(new Button(()=>CompetitionAction(competition.Collect,status,true)){text="Завершить задание"});}
+     string[] names={"","Набережная","Центр","Окраина","Спальный район","Элитный квартал","Деловой район","Промзона"};
+     string[] tasks={"Показ квартиры","Сдача в аренду","Ремонт квартиры","Продажа жилья"};
+     foreach(var d in b.districts??Array.Empty<District>()){
+      root.Add(new Label((d.id>=1&&d.id<=7?names[d.id]:"Район "+d.id)+" • "+d.owner+" • команда "+d.score+" • мой вклад "+d.mine));
+      foreach(var leader in d.leaders??Array.Empty<Leader>())root.Add(new Label(leader.name+" • "+leader.score));
+      if(b.active==null&&!b.locked)for(int t=0;t<4;t++){int task=t;root.Add(new Button(()=>CompetitionAction((ok,fail)=>competition.Mission(d.id,task,ok,fail),status,true)){text=tasks[t]});}
+     }
+     foreach(var prize in b.rewards??Array.Empty<Prize>())root.Add(new Button(()=>CompetitionAction((ok,fail)=>competition.Claim(prize.id,ok,fail),status,true)){text="Забрать "+prize.amount+" ₽ • "+prize.name});
+    }
+   },error=>{busy=false;status.text=error;}));
+  }
   void LoginScreen(){
    var root=Screen("Вход в тестовую версию");
    var endpoint=new TextField("HTTPS тестового сервера");
@@ -165,7 +218,7 @@ namespace Perekupshchik {
    root.Add(endpoint);root.Add(key);root.Add(email);root.Add(password);root.Add(status);
    root.Add(new Button(()=>{
     if(busy)return;
-    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);career=new EstateCareer(api,auth);}
+    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);career=new EstateCareer(api,auth);competition=new EstateCompetition(api,auth);}
     catch(ArgumentException e){status.text=e.Message;return;}
     busy=true;
     StartCoroutine(auth.Login(email.value,password.value,()=>{
