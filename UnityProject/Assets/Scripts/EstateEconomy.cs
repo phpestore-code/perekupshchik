@@ -14,6 +14,7 @@ namespace Perekupshchik {
  public WorkState work=new WorkState();
  public JobBoard board;
  public Expansion expansion=new Expansion();
+ public Empire empire=new Empire();
  public long bank=1000, cash=0, savings=0;
  public List<EstateProperty> properties=new List<EstateProperty>();
  public long Total => bank+cash+savings;
