@@ -19,7 +19,11 @@
   });
   const state = {
     career:{wins:12,earned:115000},crew:{1:2,2:3,3:1},receipts:[],
-    creator:true,dailyReady:true,staff:true,flags:[],
+    creator:view!=='guest',dailyReady:true,staff:view!=='guest',pending:1,rating:740,loans:[],forced:[],
+    rates:{wage:50000,active:50000,prices:[1200000,2200000,3900000],taxes:[2000,6000,4500]},
+    admin:{queue:[{id:12,message:1,sender:2,reason:'Спам',original:'Кто продаёт студию?',strikes:1}],appeals:[],team:[{player:3,rights:['review']}],alerts:[],audit:[],codes:[]},
+    sites:[{id:1,title:'ЖК «Речной»',zone:1,developer:null,delivered:true,listed:true,available:48},{id:2,title:'Высота',zone:2,developer:1,floors:8,style:2,yard:3,stage:1,ready:new Date(Date.now()+780000).toISOString(),available:42,cost:80000000,revenue:12000000,listed:true}],
+    units:[{id:1,num:7,site:1,kind:1,price:1800000},{id:2,num:8,site:1,kind:2,price:2400000}],
     id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
     online: 4, people,wallet:3700,savings:0,rooms:[],mail:[{id:1,body:"Ставку перебили",channel:"lots",at:at(15)}],terms:[],docs:[{id:14,cost:1200000,repair:150000,paid:false}],
     homes: [{id: 14, kind: 1, price: null, rent: 54000}],
@@ -68,6 +72,10 @@
     if (['missions', 'rewards'].includes(view)) await click('battle');
     if(['thread','tradeform'].includes(view)){await click('chat');await click('room-u2');if(view==='tradeform')await click('quote-23');return}
     if(view==='contract'){await click('work');return}
+    if(view==='guest'){if(document.querySelector('#net [data-do="office"]'))throw Error('staff leak');return}
+    if(view==='loan'){await click('market');await click('newbuild');await click('building5-1');await click('flat-1');await click('plan5-1');return}
+    if(view==='site'){await click('business');await click('developer');await click('site-2');return}
+    if(view==='reviewcase'){await click('office');await click('reports');await click('reviewcase-12');return}
     await click(view);
   });
 })();
