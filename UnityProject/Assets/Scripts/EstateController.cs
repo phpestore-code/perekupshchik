@@ -17,6 +17,7 @@ namespace Perekupshchik {
    if(route=="market"){MarketScreen();return;}
    if(route=="bank"){BankScreen();return;}
    if(route=="work"){WorkScreen();return;}
+   if(route=="business"){ConstructionScreen();return;}
    var root=Screen("Раздел пока не подключён");root.Add(new Label(route));
   }
   VisualElement Screen(string title){
@@ -24,6 +25,48 @@ namespace Perekupshchik {
    var scroll=new ScrollView();root.Add(scroll);
    scroll.Add(new Button(()=>{if(!busy){menu.enabled=false;menu.enabled=true;}}){text="Назад"});
    scroll.Add(new Label(title));return scroll;
+  }
+  [Serializable] sealed class ConstructionState {public long id,cash;public string halt;public Site[] sites;public Unit[] units;}
+  [Serializable] sealed class Site {public long id,developer,cost,revenue;public int zone,floors,stage,available;public string title,ready;public bool listed,delivered;}
+  [Serializable] sealed class Unit {public long id,site,price;public int num,kind;public bool mine;}
+  [Serializable] sealed class BuildArgs {public long id,price;public int floors,style,yard,layout,plan;public string title;}
+  void BuildAction(string op,BuildArgs args,Label status){
+   if(busy)return;busy=true;
+   StartCoroutine(business.Execute(op,JsonUtility.ToJson(args),raw=>{
+    busy=false;ConstructionScreen();
+   },error=>{busy=false;status.text=error;}));
+  }
+  void ConstructionScreen(){
+   var root=Screen("Строительство и новостройки");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(business.Execute("state","{}",raw=>{
+    busy=false;ConstructionState state;
+    try{state=JsonUtility.FromJson<ConstructionState>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null){status.text="Нет данных";return;}
+    if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
+    status.text="Баланс: "+state.cash+" ₽";
+    var title=new TextField("Название ЖК");var zone=new IntegerField("Участок 1–7"){value=1};root.Add(title);root.Add(zone);
+    root.Add(new Button(()=>{if(zone.value<1||zone.value>7||title.value.Trim().Length<3||title.value.Trim().Length>28){status.text="Проверьте участок и название";return;}BuildAction("land",new BuildArgs{id=zone.value,title=title.value.Trim()},status);}){text="Купить землю • 8 000 000 ₽"});
+    foreach(var site in state.sites??Array.Empty<Site>()){
+     root.Add(new Label(site.title+" • этажей "+site.floors+" • свободно "+site.available));
+     if(site.delivered)root.Add(new Label("Дом сдан"));else if(!string.IsNullOrEmpty(site.ready))root.Add(new Label("Готовность: "+site.ready));
+     if(site.developer==state.id&&state.id>0){
+      root.Add(new Label("Затраты: "+site.cost+" ₽ • выручка: "+site.revenue+" ₽"));
+      if(site.stage==0){
+       var floors=new IntegerField("Этажи 3–8"){value=3};var style=new IntegerField("Стиль 1–3"){value=1};var yard=new IntegerField("Двор 1–3"){value=1};var layout=new IntegerField("Планировка 1–3"){value=1};
+       root.Add(floors);root.Add(style);root.Add(yard);root.Add(layout);
+       root.Add(new Button(()=>{
+        if(floors.value<3||floors.value>8||style.value<1||style.value>3||yard.value<1||yard.value>3||layout.value<1||layout.value>3){status.text="Проверьте проект";return;}
+        BuildAction("design",new BuildArgs{id=site.id,floors=floors.value,style=style.value,yard=yard.value,layout=layout.value},status);
+       }){text="Утвердить проект"});
+      }else if(!site.listed)root.Add(new Button(()=>BuildAction("publish",new BuildArgs{id=site.id},status)){text="Открыть продажи"});
+     }else if(site.listed){
+      foreach(var unit in state.units??Array.Empty<Unit>()){
+       if(unit.site!=site.id||unit.mine)continue;
+       root.Add(new Button(()=>BuildAction("unit",new BuildArgs{id=unit.id,price=unit.price,plan=0},status)){text="Квартира №"+unit.num+" • "+unit.price+" ₽"});
+      }
+     }
+    }
+   },error=>{busy=false;status.text=error;}));
   }
   void LoginScreen(){
    var root=Screen("Вход в тестовую версию");
