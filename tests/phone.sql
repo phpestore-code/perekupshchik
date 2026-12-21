@@ -112,7 +112,7 @@ rollback;
 begin;
 insert into estate_online.players(account,nick) values
 ('11111111-1111-4111-8111-111111111111','Host'),('22222222-2222-4222-8222-222222222222','Author'),('33333333-3333-4333-8333-333333333333','Reader');
-insert into estate_online.controls(player,staff) select id,true from estate_online.players where nick='Host';
+insert into estate_online.controls(player,staff,creator) select id,true,true from estate_online.players where nick='Host';
 set local role authenticated;
 set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
 select public.estate_hub('send','{"body":"hello"}');
@@ -131,7 +131,7 @@ end$$;
 set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
 do $$declare s jsonb;begin
  s:=public.estate_hub('state');
- if s#>>'{flags,0,original}' is distinct from 'hello' then raise exception 'missing report';end if;
+ if s->>'creator' is distinct from 'true' or s#>>'{flags,0,original}' is distinct from 'hello' then raise exception 'missing report';end if;
  perform public.estate_hub('resolve',jsonb_build_object('id',s#>>'{flags,0,message}','choice','mute'));
 end$$;
 reset role;

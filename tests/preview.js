@@ -18,7 +18,7 @@
     ].sort((a, b) => b.score - a.score)
   });
   const state = {
-    dailyReady:true,staff:true,flags:[],
+    creator:true,dailyReady:true,staff:true,flags:[],
     id: 1, nick: 'Александр', avatar: 0, cash: 2460000, jobs: 67, left: null,
     online: 4, people,wallet:3700,savings:0,rooms:[],mail:[{id:1,body:"Ставку перебили",channel:"lots",at:at(15)}],terms:[],docs:[{id:14,cost:1200000,repair:150000,paid:false}],
     homes: [{id: 14, kind: 1, price: null, rent: 54000}],

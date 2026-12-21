@@ -1,8 +1,9 @@
 -- 4.13. No automatic assignment of staff privileges.
 create table estate_online.controls(
  player bigint primary key references estate_online.players on delete cascade,
- staff boolean not null default false, muted_until timestamptz, daily date,
+ staff boolean not null default false, creator boolean not null default false check(not creator or staff), muted_until timestamptz, daily date,
  friends_only boolean not null default false);
+create unique index one_creator413 on estate_online.controls(creator) where creator;
 create table estate_online.flags(
  id bigint generated always as identity primary key,
  reporter bigint not null references estate_online.players on delete cascade,
@@ -80,8 +81,8 @@ begin
  select id into strict uid from estate_online.players where account=auth.uid();
  select * into cfg from estate_online.controls where player=uid;
  return s||jsonb_build_object('dailyReady',cfg.daily is distinct from today,'friendsOnly',coalesce(cfg.friends_only,false),'mutedUntil',cfg.muted_until,
- 'staff',coalesce(cfg.staff,false),'flags',case when cfg.staff then coalesce((select jsonb_agg(q) from
- (select f.message,f.reason,f.original,m.sender from estate_online.flags f join estate_online.messages m on m.id=f.message where f.verdict is null and m.recipient is null and m.sender<>uid order by f.id limit 50) q),'[]'::jsonb) else '[]'::jsonb end);
+ 'creator',coalesce(cfg.creator,false),'staff',coalesce(cfg.staff,false),'flags',case when cfg.staff then coalesce((select jsonb_agg(q) from
+ (select f.message,f.reason,f.original,msg.sender from estate_online.flags f join estate_online.messages msg on msg.id=f.message where f.verdict is null and msg.recipient is null and msg.sender<>uid order by f.id limit 50) q),'[]'::jsonb) else '[]'::jsonb end);
 end$$;
 create function public.estate_hub(op text,args jsonb default '{}') returns jsonb language sql security invoker set search_path='' as $$select estate_online.hub(op,args)$$;
 revoke all on function estate_online.hub(text,jsonb),public.estate_hub(text,jsonb) from public,anon;

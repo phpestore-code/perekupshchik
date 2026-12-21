@@ -234,7 +234,7 @@ function dock51(){
  switch(page){
  case 'folder':return header51(folder)+'<div class="apps51">'+folders[folder-12].map(i=>app51(i)).join('')+'</div>';
  case 'search':return '<h1>Поиск</h1><input id="find51" placeholder="Название приложения"><div id="rows51">'+list51()+'</div>';
- case 'settings':return header51(11)+'<section><small>Конфиденциальность</small><p>Кто может писать лично? Уведомления о сделках приходят всегда.</p>'+b('privacy',p.friendsOnly?'Только друзья · изменить':'Все игроки · изменить')+'</section>'+(p.staff?b('reports','Модерация · '+p.flags.length):'')+b('profile','Мой профиль')+b('intro','Сменить режим')+b('exit','Выйти из аккаунта');
+ case 'settings':return header51(11)+creator413()+'<section><small>Конфиденциальность</small><p>Кто может писать лично? Уведомления о сделках приходят всегда.</p>'+b('privacy',p.friendsOnly?'Только друзья · изменить':'Все игроки · изменить')+'</section>'+(p.staff&&!p.creator?b('reports','Модерация · '+p.flags.length):'')+b('profile','Мой профиль')+b('intro','Сменить режим')+b('exit','Выйти из аккаунта');
  case 'bank':return bank51();
  case 'transfer':return header51(16,'bank')+'<h1>'+({pay:'Перевод игроку',wallet:'Наличные',save:'Копилка'})[bankMode]+'</h1><form>'+(bankMode==='pay'?'<label>ID получателя<input type="number" name="target" min="1" required></label>':'')+'<label>Сумма, ₽<input type="number" min="1" max="1000000000" required name="amount"></label><p>На счёте · '+rub(p.cash)+'</p><button class="primary">'+(bankMode==='pay'?'К подтверждению':'Со счёта')+'</button>'+(bankMode==='pay'?'':'<button name="reverse">Вернуть на счёт</button>')+'</form>';
  case 'bag':return header51(17)+'<h1>Инвентарь</h1>'+line(b('keys','Ключи'),b('docs','Документы'))+b('items','Вещи')+'<section><small>Паспорт игрока</small>'+line(face(p),'<b>'+esc3(p.nick)+' · ID '+p.id+'</b>')+'</section>'+b('book','Трудовая книжка')+b('contracts','Договоры');
@@ -329,6 +329,9 @@ function rent413(){
  return header51(2)+'<section class="summary413"><small>Доход от аренды</small><strong>+'+rub(bonusRent(active.reduce((s,h)=>s+income(h),0)))+'/мин</strong>'+line('Сдано объектов',active.length+' из '+p.homes.length)+(total?b('rent','Собрать · '+rub(total),true):'<p>Начисления каждую минуту. Лимит накопления — 24 часа.</p>')+'</section>'+
  (p.homes.map(h=>'<section>'+pic46(h.kind+5,true)+'<h2>'+property(h)+'</h2>'+line(active.includes(h)?'Сдано':'Свободно',rub(bonusRent(income(h)))+'/мин')+'<p>Накоплено · '+rub(bonusRent(h.rent))+'</p>'+b('lease-'+h.id,active.includes(h)?'Снять с аренды':'Сдать в аренду',!active.includes(h))+'</section>').join('')||b('market','Выбрать жильё',true))
 }
+function creator413(){
+ return p.creator?'<section class="summary413"><small>Права аккаунта · ID '+p.id+'</small><h2 style="color:#ffdc81">♛ Создатель</h2>'+b('reports','Модерация общего чата · '+p.flags.length,true)+'</section>':''
+}
 function reports413(){
  return '<h1>Модерация</h1><p>Жалобы из общего чата</p>'+((p.flags||[]).map(f=>'<section><small>'+esc3(f.reason)+' · '+nick(f.sender)+'</small><p>'+esc3(f.original)+'</p>'+b('hide-'+f.message,'Скрыть сообщение')+b('mute-'+f.message,'Скрыть и ограничить на 15 мин',true)+b('dismiss-'+f.message,'Отклонить жалобу')+'</section>').join('')||'<section>Открытых жалоб нет</section>')
 }
@@ -366,7 +369,7 @@ function render49(){
  return `<h1>Игрок</h1><section>${line(face(x),'<h2>'+esc3(x.nick)+'</h2>')}${line('Показы',x.jobs)}${line('Объекты',x.homes)}${b('dm-'+x.id,'Написать',true)}${f==='sent'||f==='yes'?b('unfriend-'+x.id,f==='yes'?'Удалить из друзей':'Отменить заявку'):b('friend-'+x.id,f==='incoming'?'Принять заявку':'Добавить в друзья')}${f==='incoming'?b('unfriend-'+x.id,'Отклонить'):''}</section>`
  }
  case 'work':return '<h1>Работа</h1><section>'+pic46(7,true)+'<h2>Показ квартиры</h2><p>За успешный показ ты получишь 50 000 ₽.</p>'+job()+'</section>'+b('top','Рейтинг',false,'trophy');
- case 'profile':return content()+`<section><small>Выбери портрет</small><div class="line">${[0,1,2,3].map(i=>`<button class="pick49" aria-label="Портрет ${i+1}" data-do="avatar-${i}">${face({avatar:i})}</button>`).join('')}</div></section>`+b('top','Рейтинг')+b('intro','Режимы игры')+b('exit','Выйти из аккаунта')
+ case 'profile':return creator413()+content()+`<section><small>Выбери портрет</small><div class="line">${[0,1,2,3].map(i=>`<button class="pick49" aria-label="Портрет ${i+1}" data-do="avatar-${i}">${face({avatar:i})}</button>`).join('')}</div></section>`+b('top','Рейтинг')+b('intro','Режимы игры')+b('exit','Выйти из аккаунта')
  case 'market':case 'mine':case 'top':return content();default:return dock51()
  }}
 function shell(){
