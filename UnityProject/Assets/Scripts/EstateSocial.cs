@@ -14,6 +14,10 @@ namespace Perekupshchik {
   public IEnumerator Unfriend(long id,Action<string> ok,Action<string> fail)=>Call("unfriend",JsonUtility.ToJson(new Target{id=id}),ok,fail);
   public IEnumerator SetAvatar(int avatar,Action<string> ok,Action<string> fail)=>Call("avatar",JsonUtility.ToJson(new Avatar{avatar=avatar}),ok,fail);
   public IEnumerator Send(long recipient,string body,Action<string> ok,Action<string> fail)=>Call("send",JsonUtility.ToJson(new Message{recipient=recipient,body=body}),ok,fail);
+  [Serializable] sealed class RoomArgs {public long[] ids;public string body;}
+  [Serializable] sealed class SayArgs {public string channel,body;}
+  public IEnumerator Room(long[] ids,string title,Action<string> ok,Action<string> fail)=>Call("room",JsonUtility.ToJson(new RoomArgs{ids=ids,body=title}),ok,fail);
+  public IEnumerator Say(string channel,string body,Action<string> ok,Action<string> fail)=>Call("say",JsonUtility.ToJson(new SayArgs{channel=channel,body=body}),ok,fail);
   public IEnumerator Refresh(Action<string> ok,Action<string> fail)=>Call("state","{}",ok,fail);
   // Server must enforce administrative permissions; no privileged key is used.
   public IEnumerator Admin(string op,string args,Action<string> ok,Action<string> fail){
