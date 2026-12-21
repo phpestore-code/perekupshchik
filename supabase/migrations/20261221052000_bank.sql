@@ -81,7 +81,7 @@ begin
   insert into estate_online.panel5(player) values(uid) on conflict do nothing;
   select rating into score from estate_online.panel5 where player=uid;
   select value52 into val from estate_online.assets52(uid) where asset52=(j->>'asset')::bigint;
-  if val is null or coalesce(n,0) not between 10000 and least(100000000,val*6/10) then raise exception 'Нужен свободный объект. Лимит до 60% оценки';end if;
+  if val is null or coalesce(n,0) not between 10000 and least(100000000,val*6/10) then raise exception 'Нужен свободный объект. Лимит до 60%% оценки';end if;
   if exists(select from estate_online.loans5 where player=uid and not closed) then raise exception 'Сначала погаси долг';end if;
   if coalesce(k,0) not in (4,5) or coalesce(t,0) not in (10,20,30,45,60) or (k=5 and t<>20) then raise exception 'Проверь срок';end if;
   bp:=case when k=5 then 40 when score>=700 then 15 when score>=500 then 21 else 30 end;
