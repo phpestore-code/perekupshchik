@@ -171,3 +171,60 @@ do $$declare s jsonb;begin
  if s#>>'{receipts,0,shares}' is distinct from '10' or s#>>'{receipts,0,district}' is distinct from '3' then raise exception 'receipt missing';end if;
 end$$;
 rollback;
+begin;
+insert into estate_online.players(account,nick,cash) values
+('11111111-1111-4111-8111-111111111111','Boss',200000000),('22222222-2222-4222-8222-222222222222','Mod',5000000),('33333333-3333-4333-8333-333333333333','Client',10000000);
+insert into estate_online.controls(player,creator,staff) select id,true,true from estate_online.players where nick='Boss';
+select set_config('qa.mod',(select id::text from estate_online.players where nick='Mod'),true);
+set local role authenticated;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s->>'staff' is distinct from 'false' or s->>'admin' is not null then raise exception 'Leak';end if;
+ begin perform public.estate_world('admpanel');raise exception using errcode='Q5001';exception when raise_exception then null;end;
+ begin perform estate_online.hub('state','{}');raise exception using errcode='Q5002';exception when insufficient_privilege then null;end;
+end$$;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+do $$declare s jsonb;z bigint;begin
+ s:=public.estate_world('admrights',jsonb_build_object('id',current_setting('qa.mod'),'permissions','["review","hide"]'::jsonb));
+ perform public.estate_world('admstatistics','{"days":7}');
+ perform public.estate_world('admgift',jsonb_build_object('id',current_setting('qa.mod'),'amount',500,'body','Prize','ticket','test'));
+ perform public.estate_world('admpromo','{"code":"CITY","amount":700,"count":5,"days":1}');
+ perform public.estate_world('admprice','{"id":0,"amount":51000}');
+ s:=public.estate_world('land','{"title":"Test","id":2}');
+ z:=(s#>>'{sites,0,id}')::bigint;
+ perform public.estate_world('design',jsonb_build_object('id',z,'floors',8,'yard',3,'style',2,'layout',1));
+ perform public.estate_world('publish',jsonb_build_object('id',z));
+end$$;
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;begin
+ s:=public.estate_world('admpanel');
+ if s->>'staff' is distinct from 'true' or s#>>'{admin,audit}' is not null then raise exception 'Permission error';end if;
+ begin perform public.estate_world('admprice','{"id":0,"amount":1}');raise exception using errcode='Q5003';exception when raise_exception then null;end;
+ s:=public.estate_world('redeem','{"code":"CITY"}');
+ if s->>'cash' is distinct from '5001200' then raise exception 'gift mismatch';end if;
+ begin perform public.estate_world('redeem','{"code":"CITY"}');raise exception using errcode='Q5004';exception when raise_exception then null;end;
+ s:=public.estate_world('unit','{"id":1,"plan":1,"price":1800000}');
+ if s#>>'{loans,0,total}' is distinct from '1620000' then raise exception 'loan mismatch';end if;
+ perform public.estate_world('repay',jsonb_build_object('id',s#>>'{loans,0,id}','amount',54000));
+end$$;
+reset role;
+update estate_online.loans5 set started=now()-interval '11 days';
+set local role authenticated;
+set local request.jwt.claim.sub='33333333-3333-4333-8333-333333333333';
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s#>>'{forced,0}' is null then raise exception 'auction missing';end if;
+ perform public.estate_world('bid',jsonb_build_object('id',s#>>'{forced,0}','price',1800000));
+end$$;
+reset role;
+update estate_online.auctions set ends_at=now()-interval '1 second';
+set local role authenticated;
+set local request.jwt.claim.sub='11111111-1111-4111-8111-111111111111';
+select public.estate_world('admrights',jsonb_build_object('id',current_setting('qa.mod'),'permissions','[]'::jsonb));
+set local request.jwt.claim.sub='22222222-2222-4222-8222-222222222222';
+do $$declare s jsonb;begin
+ s:=public.estate_world('state');
+ if s->>'staff' is distinct from 'false' or s#>>'{loans,0,closed}' is distinct from 'true' or s->>'cash' is distinct from '4820660' then raise exception 'settlement %',s->>'cash';end if;
+end$$;
+rollback;
