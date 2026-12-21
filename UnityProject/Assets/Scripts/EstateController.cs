@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Perekupshchik {
  [RequireComponent(typeof(EstateMenu),typeof(UIDocument))]
  public sealed class EstateController : MonoBehaviour {
-  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business; EstateCareer career; EstateCompetition competition;
+  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business; EstateCareer career; EstateCompetition competition; EstateSocial social;
   bool busy;
   void OnEnable(){menu=GetComponent<EstateMenu>();doc=GetComponent<UIDocument>();menu.Navigate+=Navigate;}
   void OnDisable(){if(menu!=null)menu.Navigate-=Navigate;}
@@ -20,6 +20,7 @@ namespace Perekupshchik {
    if(route=="business"){ConstructionScreen();return;}
    if(route=="lots"){CompetitionScreen(false);return;}
    if(route=="battle"){CompetitionScreen(true);return;}
+   if(route=="chat"||route=="friends"||route=="profile"){SocialScreen(route);return;}
    var root=Screen("Раздел пока не подключён");root.Add(new Label(route));
   }
   VisualElement Screen(string title){
@@ -238,6 +239,64 @@ namespace Perekupshchik {
     }
    },error=>{busy=false;status.text=error;}));
   }
+  [Serializable] sealed class SocialState {public long id,company,cash;public int avatar,jobs;public string nick,halt;public Person[] people;public ChatMessage[] messages,mail;public ChatRoom[] rooms;}
+  [Serializable] sealed class Person {public long id;public int avatar,jobs,homes;public string nick,friend;public bool online;}
+  [Serializable] sealed class ChatMessage {public long id,sender,recipient;public string body,channel,at;}
+  [Serializable] sealed class ChatRoom {public long id;public string title;}
+  void SocialAction(Func<Action<string>,Action<string>,System.Collections.IEnumerator> op,Label status,Action next){
+   if(busy)return;busy=true;StartCoroutine(op(raw=>{busy=false;next();},error=>{busy=false;status.text=error;}));
+  }
+  void SocialScreen(string route,string channel="public",long peer=0){
+   var root=Screen(route=="profile"?"Профиль":route=="friends"?"Друзья":"Чат");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(social.Refresh(raw=>{
+    busy=false;SocialState state;
+    try{state=JsonUtility.FromJson<SocialState>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null){status.text="Нет данных";return;}
+    if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
+    status.text="Обновлено";root.Add(new Button(()=>SocialScreen(route,channel,peer)){text="Обновить"});
+    if(route=="profile"){
+     root.Add(new Label(state.nick+" • ID "+state.id+" • заказов "+state.jobs));
+     root.Add(new Label("Баланс: "+state.cash+" ₽"));
+     var avatar=new IntegerField("Номер аватара"){value=state.avatar};root.Add(avatar);
+     root.Add(new Button(()=>{if(avatar.value>=0)SocialAction((ok,fail)=>social.SetAvatar(avatar.value,ok,fail),status,()=>SocialScreen(route));}){text="Изменить аватар"});
+     return;
+    }
+    if(route=="friends"){
+     var search=new TextField("Имя или ID");root.Add(search);var list=new VisualElement();root.Add(list);
+     Action draw=()=>{
+      list.Clear();foreach(var person in state.people??Array.Empty<Person>()){
+       if(person.id==state.id||(!string.IsNullOrEmpty(search.value)&&!(person.nick??"").ToLowerInvariant().Contains(search.value.ToLowerInvariant())&&!person.id.ToString().Contains(search.value)))continue;
+       list.Add(new Label(person.nick+" • ID "+person.id+(person.online?" • в сети":"")+" • "+person.friend+" • объектов "+person.homes));
+       if(person.friend=="none"||person.friend=="incoming")list.Add(new Button(()=>SocialAction((ok,fail)=>social.Friend(person.id,ok,fail),status,()=>SocialScreen(route))){text=person.friend=="incoming"?"Принять":"Добавить"});
+       else list.Add(new Button(()=>SocialAction((ok,fail)=>social.Unfriend(person.id,ok,fail),status,()=>SocialScreen(route))){text="Удалить / отменить заявку"});
+       list.Add(new Button(()=>SocialScreen("chat","u"+person.id,person.id)){text="Написать"});
+      }
+     };search.RegisterValueChangedCallback(e=>draw());draw();return;
+    }
+    root.Add(new Button(()=>SocialScreen("chat")){text="Общий чат"});
+    root.Add(new Button(()=>SocialScreen("friends")){text="Контакты"});
+    if(state.company>0)root.Add(new Button(()=>SocialScreen("chat","c"+state.company)){text="Чат компании"});
+    foreach(var room in state.rooms??Array.Empty<ChatRoom>())root.Add(new Button(()=>SocialScreen("chat","g"+room.id)){text=room.title});
+    var title=new TextField("Название группы");var members=new TextField("ID участников через запятую");root.Add(title);root.Add(members);
+    root.Add(new Button(()=>{
+     var ids=new System.Collections.Generic.List<long>();
+     foreach(var part in members.value.Split(',')){if(!long.TryParse(part.Trim(),out long id)||id<=0||id==state.id){status.text="Проверьте ID";return;}if(!ids.Contains(id))ids.Add(id);}
+     if(string.IsNullOrWhiteSpace(title.value)||ids.Count==0)return;
+     SocialAction((ok,fail)=>social.Room(ids.ToArray(),title.value.Trim(),ok,fail),status,()=>SocialScreen("chat"));
+    }){text="Создать группу"});
+    root.Add(new Label("Канал: "+channel));
+    var messages=channel=="public"||peer>0?state.messages:state.mail;
+    foreach(var m in messages??Array.Empty<ChatMessage>()){
+     bool show=peer>0?((m.sender==state.id&&m.recipient==peer)||(m.sender==peer&&m.recipient==state.id)):channel=="public"?m.recipient==0:m.channel==channel;
+     if(show)root.Add(new Label(m.sender+" • "+m.body));
+    }
+    var body=new TextField("Сообщение"){multiline=true};root.Add(body);
+    root.Add(new Button(()=>{
+     var msg=body.value.Trim();if(msg.Length==0)return;
+     SocialAction((ok,fail)=>channel=="public"||peer>0?social.Send(peer,msg,ok,fail):social.Say(channel,msg,ok,fail),status,()=>SocialScreen("chat",channel,peer));
+    }){text="Отправить"});
+   },error=>{busy=false;status.text=error;}));
+  }
   void LoginScreen(){
    var root=Screen("Вход в тестовую версию");
    var endpoint=new TextField("HTTPS тестового сервера");
@@ -248,7 +307,7 @@ namespace Perekupshchik {
    root.Add(endpoint);root.Add(key);root.Add(email);root.Add(password);root.Add(status);
    root.Add(new Button(()=>{
     if(busy)return;
-    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);career=new EstateCareer(api,auth);competition=new EstateCompetition(api,auth);}
+    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);career=new EstateCareer(api,auth);competition=new EstateCompetition(api,auth);social=new EstateSocial(api,auth);}
     catch(ArgumentException e){status.text=e.Message;return;}
     busy=true;
     StartCoroutine(auth.Login(email.value,password.value,()=>{
