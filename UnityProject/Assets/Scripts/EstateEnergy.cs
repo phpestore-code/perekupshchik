@@ -24,7 +24,7 @@ namespace Perekupshchik {
         }
         public bool TrySpend(int cost,long nowMilliseconds,int comfort){
             Update(nowMilliseconds,comfort);
-            if(cost<0||energy<cost)return false;
+            if(resting||cost<0||energy<cost)return false;
             resting=false;energy-=cost;return true;
         }
         public int DisplayEnergy=> (int)Math.Floor(energy);
