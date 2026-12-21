@@ -31,6 +31,11 @@ async function sync(op='state',args={},next=page){
  if(session.expires_at*1000<Date.now()+60000)saveAuth(await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}));
  if(next==='history52'&&op==='state'){op='page52';args={filter:filter52,offset:offset52}}
  p=await request('/rest/v1/rpc/estate_world',{op,args},session.access_token);
+ if((next==='desk'||next==='bank')&&p.bank52&&!p.bank52.cards.some(c=>c.kind===1)){
+  try{p=await request('/rest/v1/rpc/estate_world',{op:'debit52',args:{}},session.access_token)}
+  catch(e){p=await request('/rest/v1/rpc/estate_world',{op:'state',args:{}},session.access_token);
+   if(p.bank52&&!p.bank52.cards.some(c=>c.kind===1)&&next==='bank')throw e}
+ }
  apply5(p);
  if(p.halt)return draw('halt');
  if(op==='finish')result414={...p.result414,base:money5().active+(tenant51()&&!tenant51().owed?Math.floor(money5().active/10):0)};
@@ -40,7 +45,7 @@ async function sync(op='state',args={},next=page){
 const b=(id,title,main=false,icon='')=>`<button type="button" data-do="${id}" class="${main?'primary':''}">${icon?appIcon(icon):''}${title}</button>`;
 const line=(a,c)=>`<div class="line">${a}${c}</div>`;
 function content(){
- if(page==='intro')return `<div class="switch48"><small>Москва</small><b>5.2</b></div>
+ if(page==='intro')return `<div class="switch48"><small>Москва</small><b>5.3</b></div>
  <div class="logo"><small>Империя недвижимости</small><h1>Перекупщик</h1><p>Один город. Тысячи возможностей.</p></div>
  ${b('connect',session?'Продолжить онлайн':'Играть онлайн',true,'city')}${b('offline','Играть офлайн',false,'home')}<p>У каждого режима свой прогресс</p>`;
  if(['login','signup','nick'].includes(page)){
@@ -779,7 +784,7 @@ const skin51=document.createElement('style');skin51.textContent=`
 
 const is52=x=>x==='bank'||x.endsWith('52');
 let card52=1,asset52=0,mode52=4,filter52=0,offset52=0;
-const labels52=['','Сберегай','Кредитная','Премьер'];
+const labels52=['','СберКарта','Кредитная','Премьер'];
 const token52=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('');
 const rate52=()=>mode52===5?40:p.rating>=700?15:p.rating>=500?21:30;
 const num52=(cap=1e9,min=1)=>input5('amount','Сумма, ₽','type="number" inputmode="numeric" min="'+min+'" max="'+cap+'"');
@@ -804,10 +809,20 @@ function view52(){
  const level=r>=850?'Отличный':r>=700?'Хороший':r>=500?'Средний':'Низкий';
  const history=box('История операций',lines(a.recent),'history52');
  const actions=[['transfer52','Перевести','M4 8h16l-4 -4M20 16H4l4 4'],['in52','Внести','M12 4v16M4 12h16'],['out52','Снять','M2 5h20v14H2zM9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M5 12h.2M19 12h.2'],['savings52','Вклады','M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M8 19v3M16 19v3M10 8h4M20 12h2'],['loans52','Кредиты','M5 19L19 5M4 7a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M14 17a3 3 0 1 0 6 0a3 3 0 1 0 -6 0']];
- const home=()=>head+'<div class="main52">'+sky52()+'<div>Основной счёт<strong>'+rub(p.cash)+'</strong><b>Аренда +'+rub(bonusRent(p.homes.reduce((s,h)=>s+(doc(h).leased===false?0:rate[h.kind]+(doc(h).repair?5000:0)),0)))+'/мин</b><small>Наличные · '+rub(p.wallet)+'</small></div></div>'+
+ const cards53=a.cards.map(c=>{
+ const k=c.kind, name=['','СберКарта','Кредитная','Премьер'][k];
+ const bonus=c.locked?'Заблокирована':k===2?'Под залог недвижимости':k===1&&card(3)&&!card(3).locked?'Кешбэк 3% · Премьер':'Кешбэк '+k+'%';
+ return '<button class="hero53 h'+k+'" data-do="plastic52-'+k+'">'+sky52()+'<span>'+ico(16)+name+' ·· '+c.num.slice(-4)+'</span><i class="chip53"></i><strong>'+rub(p.cash)+'</strong><span>'+bonus+'<b>МИР</b></span></button>'
+ }).join('');
+ const deck='<div class="deck53">'+cards53+'</div>'+(a.cards.length>1?'<div class="dots53">'+a.cards.map((c,i)=>b('slide52-'+i,['','Зелёная','Кредитная','Премьер'][c.kind])).join('')+'</div>':'');
+ const rent53=bonusRent(p.homes.reduce((s,h)=>s+(doc(h).leased===false?0:rate[h.kind]+(doc(h).repair?5000:0)),0));
+ const home=()=>head+(cards53?deck:b('bank','Обновить СберКарту'))+
+ '<div class="mini53"><span>Наличные '+rub(p.wallet)+'</span><span>Аренда +'+rub(rent53)+'/мин</span></div>'+
  '<div class="quick52">'+actions.map(([id,label,path])=>b(id,sym52(path)+label)).join('')+'</div>'+
- box('Карты и счета',a.cards.map(c=>row('plastic52-'+c.kind,'▤',labels52[c.kind]+' •• '+c.num.slice(-4),c.locked?'Заблокирована':c.kind===2?'Под залог':'Кешбэк '+c.kind+'%',c.kind===2?'›':rub(p.cash))).join('')+(!card(1)?row('cards52','+','Оформить карту','Дебетовая бесплатно'):'')+row('savings52','₽','Копилка','Свободное снятие',rub(p.savings))+(d?row('savings52','◷','Вклад',date5(d.due),rub(d.principal)):''),'cards52','Оформить')+
- box('Кредиты и ипотека',loan+rating,'loans52')+history+
+ '<div class="tiles53">'+b('rating52','Кредитный рейтинг<div class="arc53" style="--score:'+r*.18+'deg"></div><strong>'+r+'</strong><small>'+level+'</small>')+
+ b('loans52',l?plans5[l.plan]+'<strong>'+rub(due5(l))+'</strong><small>К оплате</small>':'Кредиты'+appIcon('building')+'<strong>До 60%</strong><small>Под залог жилья</small>')+'</div>'+
+ (l?box('Договор',loan):'')+history+
+ box('Карты и счета',row('savings52','₽','Копилка','Свободное снятие',rub(p.savings))+(d?row('savings52','◷','Вклад',date5(d.due),rub(d.principal)):''),'cards52','Оформить карту')+
  box('Переводы',lines(a.transfers),'transfers52')+title('Для вас')+'<div class="offers52">'+b('newbuild','Новостройки<small>Ипотека</small>')+b('cards52','Премьер<small>Кешбэк 3%</small>')+'</div>';
  const pageBody=()=>{
  switch(page){
@@ -832,6 +847,7 @@ function view52(){
 }
 async function click52(op,id){
  const a=p.bank52;
+ if(op==='slide52'){const deck=root.querySelector('.deck53');deck.scrollTo({left:deck.children[id].offsetLeft-deck.children[0].offsetLeft,behavior:'smooth'});return}
  if(op==='bank')return page==='cards52'?draw('bank'):sync('state',{},'bank');
  if(['filter52','more52','history52','transfers52'].includes(op)){
  filter52=op==='more52'?filter52:op==='filter52'?id:op==='transfers52'?3:0;offset52=op==='more52'?id:0;
@@ -912,6 +928,44 @@ const style52=document.createElement('style');style52.textContent=`
 #net .dial52{position:relative;width:210px;height:110px;margin:16px auto;text-align:center;background:radial-gradient(circle at 50% 100%,#17171b 0 91px,transparent 92px),conic-gradient(from 270deg at 50% 100%,#fa4343,#ffb51c 25%,#18c96b 50%,transparent 50%);border-radius:120px 120px 0 0}
 #net .dial52 div{position:absolute;height:14px;width:14px;background:white;border-radius:50%;left:0;bottom:-6px;transform-origin:105px 7px}
 #net .dial52 strong{display:block;padding-top:45px;font-size:36px}
+#net .play49:has(.bank52){background:linear-gradient(160deg,#25334b,#0b1422 57%,#070d17)}
+#net .play49:has(.bank52) .body49{position:relative;isolation:isolate}
+#net .bank52>.bh52:first-child{padding:1px 3px;font-size:20px}
+#net .bank52 section,#net .tiles53 button,#net .bank52 .sheet52{background:linear-gradient(142deg,#263449f5,#111b2afc);border:1px solid #aebed236;box-shadow:inset 0 1px 4px #ffffff0f,0 6px 12px #0002}
+#net .bank52 .bh52 button,#net .bank52 .quick52 svg,#net .bank52 .br52 i{color:#ffda8b}
+#net .bank52 .quick52 svg,#net .bank52 .br52 i{background:linear-gradient(145deg,#34445f,#111b2a)}
+#net .bank52 .quick52 button:first-child svg,#net .bank52 button.primary{background:linear-gradient(#ffdf80,#f2ae25);color:#281d10}
+#net .bank52 .sheet52>.bh52{background:#222f43}
+#net .bank52 .deck53{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;border-radius:22px}
+#net .deck53::-webkit-scrollbar{display:none}
+#net .bank52 .hero53{position:relative;flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between;align-items:start;gap:10px;padding:17px 19px;min-height:180px;overflow:hidden;text-align:left;background:radial-gradient(ellipse at 98% 0%,#4bbd8299,transparent 65%),linear-gradient(125deg,#06392b,#008355 58%,#053c32);border:1px solid #91ffbf80;box-shadow:inset 0 1px 6px #ffffff33}
+#net .bank52 .hero53.h2{background:linear-gradient(125deg,#181f2c,#626c7d);border-color:#b4bfd8}
+#net .bank52 .hero53.h3{background:linear-gradient(125deg,#171310,#594527);border-color:#edc677}
+#net .hero53 .sky52{height:92%;width:48%;opacity:.7;right:-2%;bottom:3%}
+#net .hero53 span{width:100%;display:flex;align-items:center;gap:9px;position:relative;font-size:15px;text-shadow:0 1px 5px #0009}
+#net .hero53 span:last-child{font-size:13px;font-weight:600}
+#net .hero53 b{margin-left:auto;font-size:20px;font-weight:950}
+#net .hero53 strong{position:relative;font-size:clamp(20px,7.3vw,34px);line-height:1.15;text-shadow:0 2px 6px #0007;letter-spacing:-.7px}
+#net .chip53{width:36px;height:26px;border-radius:6px;background:linear-gradient(90deg,transparent 24%,#98682d 25%,transparent 27% 73%,#98682d 75%,transparent 77%),repeating-linear-gradient(#ffdc89,#d6a64c 7px,#976d32 8px);border:1px solid #ffdb9a}
+#net .mini53,#net .dots53{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:12px;color:#cbd6e5}
+#net .mini53 span+span{color:#8ceebd}
+#net .dots53 button{width:auto;flex:1;background:#233249;font-size:12px;padding:4px;min-height:34px}
+#net .tiles53{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#net .tiles53 button{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:clamp(12px,3.55vw,16px);min-height:126px}
+#net .tiles53 strong{font-size:19px;color:#ffdd91}
+#net .tiles53 svg{height:30px;width:30px;color:#ffda8b}
+#net .arc53{position:relative;width:76px;height:38px;border-radius:76px 76px 0 0;background:conic-gradient(from 270deg at 50% 100%,#fa6050,#ffd45c 26%,#4bdf90 50%,transparent 50%);margin-bottom:-25px}
+#net .arc53:before{content:'';position:absolute;inset:6px 6px 0;border-radius:70px 70px 0 0;background:#1a273a}
+#net .arc53:after{content:'';position:absolute;left:0;bottom:-3px;width:7px;height:7px;background:white;border-radius:50%;transform-origin:38px 4px;transform:rotate(var(--score))}
+#net .tiles53 button>*{position:relative}
+#net .bank52 .br52{padding:5px 0}
+#net .bank52 .dial52{background-color:#17171b}
+#net .bank52 .plastic52.type2{filter:none}
+#net .bank52 .sheet52{padding:0 12px 20px}
+#net .nav53{display:flex;gap:4px;padding:6px 8px max(6px,env(safe-area-inset-bottom));background:#0d1625;border-top:1px solid #ffffff24}
+#net .nav53 button{display:flex;flex:1;align-items:center;flex-direction:column;gap:4px;min-width:0;font-size:11px;color:#bac6db;border:0;background:transparent;box-shadow:none;padding:6px 0;margin:0}
+#net .nav53 button:first-child{color:#ffda8b}
+#net .nav53 svg{width:21px;height:21px}
 `;document.head.appendChild(style52);
 
 function render49(){
@@ -944,6 +998,12 @@ function render49(){
  }}
 function shell(){
  if(page==='desk')return desktop();
+ if(page==='bank')return '<main class="body49">'+view52()+'</main><div class="nav53">'+[
+ ['bank','Главная','M3 10L12 3L21 10V21H15V14H9V21H3Z'],
+ ['cards52','Карты','M2 5H22V19H2ZM2 10H22M6 15H10'],
+ ['history52','История','M3 12A9 9 0 1 0 12 3A9 9 0 0 0 3 12M12 7V12L16 14'],
+ ['profile','Профиль','M8 7A4 4 0 1 0 16 7A4 4 0 1 0 8 7M4 21V18Q4 14 12 14T20 18V21Z']
+ ].map(([id,t,path])=>b(id,sym52(path)+t)).join('')+'</div>';
  const parent=['tradeform','attach','report'].includes(page)?'thread':['thread','contacts','newgroup'].includes(page)?'chat':'desk';
  return '<main class="body49">'+render49()+'</main><div class="back51">'+(parent!=='desk'?b(parent,'‹ Назад'):'')+b('desk','Домой',false,'building')+'</div>'
 }
@@ -990,9 +1050,11 @@ function draw(next){
  if(p?.halt&&!['intro','login','signup'].includes(next))next='halt';
  if(next==='halt'){page='halt';root.innerHTML='<article class="splash"><h1>Перекупщик</h1><p>'+esc3(p.halt)+'</p>'+b('connect','Проверить подключение',true)+b('exit','Сменить аккаунт')+'<div role="status" id="error48"></div></article>';return}
  if(next==='intro'){result414=null;companyTab='project';listing=null;channel='public';draft='';tab='public';peer=attached=null}
+ const x53=page==='bank'&&next==='bank'?root.querySelector('.deck53')?.scrollLeft:0;
  const old=page;page=next;root.hidden=false;
  const auth=['intro','nick','login','signup'].includes(page);
  root.innerHTML='<article class="'+(auth?'splash':'play49 page-'+page)+'">'+(auth?content():shell())+'<div role="status" id="error48"></div></article>';
+ if(x53&&root.querySelector('.deck53'))root.querySelector('.deck53').scrollLeft=x53;
  const feed=root.querySelector('.feed49');if(feed){feed.scrollTop=feed.scrollHeight;seen(channel);const field=root.querySelector('.send49 input');if(field)field.value=draft}
  if(old!==page)root.scrollTop=0;clock48()
 }
