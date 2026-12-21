@@ -12,7 +12,8 @@ namespace Perekupshchik {
    if(busy)return;
    if(route=="login"){LoginScreen();return;}
    if(auth==null||auth.Session==null){LoginScreen();return;}
-   if(route=="homes"){HomesScreen();return;}
+   if(route=="homes"||route=="rental"){HomesScreen();return;}
+   if(route=="market"){MarketScreen();return;}
    var root=Screen("Раздел пока не подключён");root.Add(new Label(route));
   }
   VisualElement Screen(string title){
@@ -39,12 +40,36 @@ namespace Perekupshchik {
     },error=>{busy=false;status.text=error;}));
    }){text="Войти"});
   }
+  void RunProperty(Func<Action,Action<string>,System.Collections.IEnumerator> operation,Label status,Action refresh){
+   if(busy)return;busy=true;status.text="Выполняется…";
+   StartCoroutine(operation(()=>{busy=false;refresh();},error=>{busy=false;status.text=error;}));
+  }
+  void MarketScreen(){
+   var root=Screen("Рынок недвижимости");
+   var status=new Label("Предварительные цены; сервер проверяет актуальность");root.Add(status);
+   string[] names={"Комната","Студия","Двухкомнатная квартира"};
+   long[] prices={1200000,2200000,3900000};
+   for(int i=0;i<names.Length;i++){
+    int kind=i+1;long expected=prices[i];
+    root.Add(new Label(names[i]+" • "+expected.ToString("N0")+" ₽"));
+    root.Add(new Button(()=>RunProperty((ok,fail)=>property.Buy(kind,expected,ok,fail),status,HomesScreen)){text="Купить"});
+   }
+  }
   void HomesScreen(){
    var root=Screen("Мои объекты");var status=new Label("Загрузка…");root.Add(status);busy=true;
    StartCoroutine(property.Refresh(()=>{
     busy=false;var state=property.Snapshot;
     status.text=state.nick+" • "+state.cash.ToString("N0")+" ₽";
-    foreach(var home in state.homes??Array.Empty<EstateHome>())root.Add(new Label("Объект №"+home.id+" • тип "+home.kind+" • аренда "+home.rent+" ₽"));
+    root.Add(new Button(()=>RunProperty(property.CollectRent, status, HomesScreen)){text="Получить аренду"});
+    foreach(var home in state.homes??Array.Empty<EstateHome>()){
+     root.Add(new Label("Объект №"+home.id+" • тип "+home.kind+" • аренда "+home.rent+" ₽"));
+     var price=new TextField("Цена продажи, ₽");root.Add(price);
+     root.Add(new Button(()=>{
+      if(!long.TryParse(price.value,out var amount)||amount<=0||amount>int.MaxValue){status.text="Проверьте цену";return;}
+      RunProperty((ok,fail)=>property.List(home.id,amount,ok,fail),status,HomesScreen);
+     }){text="Выставить на продажу"});
+     root.Add(new Button(()=>RunProperty((ok,fail)=>property.Cancel(home.id,ok,fail),status,HomesScreen)){text="Снять объявление"});
+    }
    },error=>{busy=false;status.text=error;}));
   }
  }
