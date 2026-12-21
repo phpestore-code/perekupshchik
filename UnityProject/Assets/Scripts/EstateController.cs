@@ -305,8 +305,49 @@ namespace Perekupshchik {
     }){text="Отправить"});
    },error=>{busy=false;status.text=error;}));
   }
-  [Serializable] sealed class AdminEnvelope {public bool staff,creator;public AdminData admin;public string halt;}
-  [Serializable] sealed class AdminData {public Report[] queue;public Appeal[] appeals;public AuditEntry[] audit;public Alert[] alerts;}
+  [Serializable] sealed class AdminEnvelope {public bool staff,creator;public int online;public AdminData admin;public string halt;}
+  [Serializable] sealed class AdminData {public Report[] queue;public Appeal[] appeals;public AuditEntry[] audit;public Alert[] alerts;public long id,cash;public int homes;public string nick;public bool blocked;public Penalty[] history;public AdminDeal[] deals;public StatPoint[] series;}
+  [Serializable] sealed class Penalty {public string why,at;public bool revoked;public int duration;}
+  [Serializable] sealed class AdminDeal {public long id,asset,buyer,cost,owner;public int kind;public string at;public bool restored;}
+  [Serializable] sealed class StatPoint {public int y;public string x;}
+  void AdminRead(string op,AdminArgs args,Action<AdminEnvelope> draw,Label status){
+   if(busy)return;busy=true;
+   StartCoroutine(social.Admin(op,JsonUtility.ToJson(args),raw=>{
+    busy=false;AdminEnvelope result;
+    try{result=JsonUtility.FromJson<AdminEnvelope>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(result==null||!result.staff){status.text="Нет доступа";return;}
+    draw(result);
+   },error=>{busy=false;status.text=error;}));
+  }
+  void AdminPlayer(long id){
+   var root=Screen("Карточка игрока");var status=new Label("Загрузка…");root.Add(status);
+   root.Add(new Button(AdminScreen){text="К администрации"});
+   AdminRead("lookup",new AdminArgs{id=id},state=>{
+    var a=state.admin;if(a==null||a.id!=id){status.text="Игрок не найден";return;}
+    status.text=a.nick+" • ID "+a.id+(a.blocked?" • заблокирован":" • доступ открыт");
+    foreach(var h in a.history??Array.Empty<Penalty>())root.Add(new Label(h.at+" • "+h.why+" • "+(h.revoked?"Снято":h.duration+" ч")));
+    if(!state.creator)return;
+    root.Add(new Label("Баланс "+a.cash+" ₽ • объектов "+a.homes));
+    foreach(var d in a.deals??Array.Empty<AdminDeal>()){
+     root.Add(new Label("Сделка №"+d.id+" • объект "+d.asset+" • "+d.cost+" ₽ • "+d.at));
+     if(d.owner==0&&!d.restored){
+      var confirm=new Toggle("Подтверждаю проверку и восстановление");root.Add(confirm);
+      root.Add(new Button(()=>{if(confirm.value)SocialAction((ok,fail)=>social.Admin("restore",JsonUtility.ToJson(new AdminArgs{id=d.id}),ok,fail),status,()=>AdminPlayer(id));}){text="Восстановить отсутствующий объект"});
+     }
+    }
+   },status);
+  }
+  void AdminStats(int days){
+   var root=Screen("Статистика сервера");var status=new Label("Загрузка…");root.Add(status);
+   root.Add(new Button(AdminScreen){text="К администрации"});
+   foreach(int period in new[]{1,7,30})root.Add(new Button(()=>AdminStats(period)){text=period+" дн."});
+   AdminRead("statistics",new AdminArgs{days=days},state=>{
+    if(!state.creator){status.text="Нет доступа";return;}
+    status.text="В сети: "+state.online;
+    var series=state.admin?.series??Array.Empty<StatPoint>();int max=1;foreach(var point in series)max=Math.Max(max,point.y);
+    foreach(var point in series){root.Add(new Label(point.x+" • "+point.y));var bar=new ProgressBar{lowValue=0,highValue=max,value=point.y};root.Add(bar);}
+   },status);
+  }
   [Serializable] sealed class AuditEntry {public long actor,target;public string at,action;}
   [Serializable] sealed class Alert {public long id,player,amount;public string at;}
   [Serializable] sealed class Report {public long id,message,sender;public string reason,original;}
@@ -334,8 +375,10 @@ namespace Perekupshchik {
      root.Add(new Button(()=>{if(!string.IsNullOrWhiteSpace(reply.value))AdminAction("reply",new AdminArgs{id=appeal.id,body=reply.value,revoke=state.creator&&revoke.value},status);}){text="Ответить"});
     }
     var target=new IntegerField("ID игрока");var why=new TextField("Причина");var confirmBlock=new Toggle("Подтверждаю изменение доступа");root.Add(target);root.Add(why);root.Add(confirmBlock);
+    root.Add(new Button(()=>{if(target.value>0)AdminPlayer(target.value);}){text="Найти игрока"});
     foreach(bool block in new[]{true,false})root.Add(new Button(()=>{if(confirmBlock.value&&target.value>0&&!string.IsNullOrWhiteSpace(why.value))AdminAction("block",new AdminArgs{id=target.value,on=block,body=why.value},status);}){text=block?"Заблокировать":"Разблокировать"});
     if(!state.creator)return;
+    root.Add(new Button(()=>AdminStats(1)){text="Статистика сервера"});
     var scopes=new[]{"review","hide","mute","block"};var toggles=new Toggle[scopes.Length];
     for(int i=0;i<scopes.Length;i++){toggles[i]=new Toggle(scopes[i]);root.Add(toggles[i]);}
     var confirmRights=new Toggle("Подтверждаю замену всех прав");root.Add(confirmRights);
