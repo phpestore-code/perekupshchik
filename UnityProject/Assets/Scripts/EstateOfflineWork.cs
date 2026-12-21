@@ -9,6 +9,7 @@ namespace Perekupshchik {
    public int[] xp=new int[5];
    public long earnings;
    public EstateLifestyle lifestyle=new EstateLifestyle();
+   public EstateOfflinePortfolio portfolio=new EstateOfflinePortfolio();
    public int jobs;
    public Job job;
   }
@@ -24,6 +25,7 @@ namespace Perekupshchik {
    root=parent;
    try{state=JsonUtility.FromJson<State>(PlayerPrefs.GetString(Key,""));}catch(Exception){}
    if(state==null||state.energy==null||state.xp==null||state.xp.Length!=5)state=new State();
+   if(state.portfolio==null)state.portfolio=new EstateOfflinePortfolio();
    if(state.lifestyle==null)state.lifestyle=new EstateLifestyle();
    body=new VisualElement();root.Add(body);Draw();
    body.schedule.Execute(Tick).Every(250);
@@ -46,6 +48,7 @@ namespace Perekupshchik {
     body.Add(new Label("Комфорт: "+state.lifestyle.Comfort+" • баланс: "+state.earnings+" ₽"));
     body.Add(new Button(()=>{body.Clear();state.lifestyle.Render(body,()=>state.earnings,delta=>{state.energy.Update(Now(),state.lifestyle.Comfort);state.earnings+=delta;Save();},()=>{Save();Draw();});}){text="Магазин и инвентарь"});
     body.Add(new Button(()=>{body.Clear();body.Add(new Button(Draw){text="Назад"});EstateRepair.Render(body);}){text="Ремонт — расчёт сметы"});
+    body.Add(new Button(Portfolio){text="Офлайн-недвижимость"});
     for(int p=0;p<5;p++){
      int profession=p;body.Add(new Label(EstateOfflineJobs.Names[p]+" • XP "+state.xp[p]));
      for(int t=0;t<3;t++){
@@ -59,6 +62,36 @@ namespace Perekupshchik {
     body.Add(new Button(()=>{state.job=null;Save();Draw();}){text="Отказаться от заказа"});
    }
    if(timer!=null)timer.text=state.job==null?"Энергия: "+state.energy.DisplayEnergy+"/100":"Осталось: "+Math.Max(0,(state.job.ends-Now()+999)/1000)+" сек.";
+  }
+  void Portfolio(){
+   body.Clear();body.Add(new Button(Draw){text="Назад"});
+   var status=new Label("Офлайн-баланс: "+state.earnings+" ₽");body.Add(status);
+   string[] names={"Комната","Студия","Квартира"};
+   long[] prices={1200000,2200000,3900000}, rents={18000,36000,70000};
+   for(int i=0;i<3;i++){
+    int k=i;body.Add(new Button(()=>{
+     if(state.portfolio.Buy(k,prices[k],prices[k],rents[k],ref state.earnings)){Save();Portfolio();}
+     else status.text="Недостаточно средств";
+    }){text="Купить: "+names[k]+" • "+prices[k]+" ₽"});
+   }
+   foreach(var home in state.portfolio.homes){
+    body.Add(new Label(names[home.kind]+" • оценка "+home.value+" ₽"));
+    body.Add(new Label("Аренда: "+(home.baseRent+home.rentBonus)+" ₽/мин • накоплено "+home.Pending(Now())+" ₽"));
+    if(home.rented){
+     body.Add(new Button(()=>{state.earnings+=home.Collect(Now());Save();Portfolio();}){text="Получить аренду"});
+     body.Add(new Button(()=>{state.earnings+=home.StopRent(Now());Save();Portfolio();}){text="Прекратить аренду"});
+    }else body.Add(new Button(()=>{home.StartRent(Now());Save();Portfolio();}){text="Сдать в аренду"});
+    if(!home.upgraded){
+     var tier=new DropdownField("Ремонт",new System.Collections.Generic.List<string>(EstateRepair.Packages),1);
+     var style=new DropdownField("Стиль",new System.Collections.Generic.List<string>(EstateRepair.Styles),0);
+     var kit=new DropdownField("Мебель",new System.Collections.Generic.List<string>(EstateRepair.Kits),0);
+     body.Add(tier);body.Add(style);body.Add(kit);
+     var quote=new Label();body.Add(quote);
+     Action update=()=>{var q=EstateRepair.Calculate(home.kind,tier.index,kit.index,home.defects/100);quote.text="Стоимость: "+q.cost+" ₽ • прирост: "+q.increase+" ₽";};
+     tier.RegisterValueChangedCallback(e=>update());kit.RegisterValueChangedCallback(e=>update());update();
+     body.Add(new Button(()=>{if(home.Repair(tier.index,style.index,kit.index,Now(),ref state.earnings)){Save();Portfolio();}else status.text="Недостаточно средств";}){text="Выполнить ремонт"});
+    }else EstateArt.Picture(body,"estate46_"+(6+home.style));
+   }
   }
   void Start(int p,int t){
    if(state.job!=null||!state.energy.TrySpend(EstateOfflineJobs.Cost(t),Now(),state.lifestyle.Comfort))return;
