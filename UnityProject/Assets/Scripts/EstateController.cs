@@ -37,7 +37,7 @@ namespace Perekupshchik {
    },error=>{busy=false;status.text=error;}));
   }
   void ConstructionScreen(){
-   var root=Screen("Строительство и новостройки");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   var root=Screen("Строительство и новостройки");root.Add(new Button(AgencyScreen){text="Агентства недвижимости"});var status=new Label("Загрузка…");root.Add(status);busy=true;
    StartCoroutine(business.Execute("state","{}",raw=>{
     busy=false;ConstructionState state;
     try{state=JsonUtility.FromJson<ConstructionState>(raw);}catch(Exception){status.text="Ошибка данных";return;}
@@ -65,6 +65,54 @@ namespace Perekupshchik {
        root.Add(new Button(()=>BuildAction("unit",new BuildArgs{id=unit.id,price=unit.price,plan=0},status)){text="Квартира №"+unit.num+" • "+unit.price+" ₽"});
       }
      }
+    }
+   },error=>{busy=false;status.text=error;}));
+  }
+  [Serializable] sealed class AgencyEnvelope {public long id;public string halt;public CityData city51;}
+  [Serializable] sealed class CityData {public Agency[] agencies;public AgencyJob[] jobs;public AgencyRequest[] requests;}
+  [Serializable] sealed class Agency {public long boss,spend,sales;public string title,promoted;public int[] zones;public bool ad;}
+  [Serializable] sealed class AgencyJob {public long id,boss,worker,wage,bonus;public int role51,progress;public string phase,ends;}
+  [Serializable] sealed class AgencyRequest {public string kind,text;public long ad,player;}
+  [Serializable] sealed class AgencyArgs {public long id,person,amount,previous;public string text,kind;}
+  void AgencyAction(string op,AgencyArgs args,Label status){
+   if(busy)return;busy=true;
+   StartCoroutine(business.Execute(op,JsonUtility.ToJson(args),raw=>{busy=false;AgencyScreen();},error=>{busy=false;status.text=error;}));
+  }
+  void AgencyScreen(){
+   var root=Screen("Агентства недвижимости");var status=new Label("Загрузка…");root.Add(status);busy=true;
+   StartCoroutine(business.Execute("state","{}",raw=>{
+    busy=false;AgencyEnvelope state;
+    try{state=JsonUtility.FromJson<AgencyEnvelope>(raw);}catch(Exception){status.text="Ошибка данных";return;}
+    if(state==null||state.city51==null){status.text="Нет данных агентств";return;}
+    if(!string.IsNullOrEmpty(state.halt)){status.text=state.halt;return;}
+    status.text="Агентства и вакансии";
+    Agency own=null;
+    foreach(var a in state.city51.agencies??Array.Empty<Agency>()){
+     root.Add(new Label(a.title+" • районы "+string.Join(", ",a.zones??Array.Empty<int>())+(a.ad?" • реклама":"")));
+     if(a.boss==state.id&&state.id>0)own=a;
+    }
+    var zone=new IntegerField("Район 1–7"){value=1};root.Add(zone);
+    if(own==null){
+     var name=new TextField("Название агентства");root.Add(name);
+     root.Add(new Button(()=>{if(zone.value<1||zone.value>7||name.value.Trim().Length<3||name.value.Trim().Length>24){status.text="Проверьте название и район";return;}AgencyAction("agency51",new AgencyArgs{id=zone.value,text=name.value.Trim()},status);}){text="Открыть офис • 3 000 000 ₽"});
+    }else{
+     root.Add(new Label("Расходы: "+own.spend+" ₽ • продажи: "+own.sales));
+     root.Add(new Button(()=>{if(zone.value<1||zone.value>7)return;AgencyAction("branch51",new AgencyArgs{id=zone.value},status);}){text="Открыть филиал • 1 200 000 ₽"});
+     if(!own.ad)root.Add(new Button(()=>AgencyAction("ads51",new AgencyArgs(),status)){text="Реклама на сутки • 30 000 ₽"});
+     var role=new IntegerField("Роль 1–2"){value=1};var wage=new IntegerField("Оплата"){value=10000};root.Add(role);root.Add(wage);
+     root.Add(new Button(()=>{if(role.value<1||role.value>2||wage.value<10000||wage.value>500000){status.text="Проверьте условия";return;}AgencyAction("hire51",new AgencyArgs{id=role.value,amount=wage.value},status);}){text="Создать вакансию"});
+    }
+    foreach(var job in state.city51.jobs??Array.Empty<AgencyJob>()){
+     root.Add(new Label("Вакансия №"+job.id+" • "+job.wage+" ₽ • "+job.phase+" • "+job.progress+"/3"));
+     if(job.phase=="open"&&job.boss!=state.id){
+      var message=new TextField("Сообщение работодателю");root.Add(message);
+      root.Add(new Button(()=>{if(message.value.Trim().Length<2||message.value.Trim().Length>120)return;AgencyAction("request51",new AgencyArgs{id=job.id,kind="job",text=message.value.Trim()},status);}){text="Откликнуться"});
+     }
+     if(job.boss==state.id&&job.phase=="open"){
+      foreach(var req in state.city51.requests??Array.Empty<AgencyRequest>())if(req.kind=="job"&&req.ad==job.id)root.Add(new Button(()=>AgencyAction("offer51",new AgencyArgs{id=job.id,kind="job",person=req.player},status)){text="Предложить договор игроку "+req.player});
+     }
+     if(job.worker==state.id&&job.phase=="offer")root.Add(new Button(()=>AgencyAction("signjob51",new AgencyArgs{id=job.id},status)){text="Подписать договор"});
+     if((job.boss==state.id||job.worker==state.id)&&job.phase!="done"&&(job.phase!="active"||(job.worker==state.id&&job.progress>=3)))root.Add(new Button(()=>AgencyAction("closejob51",new AgencyArgs{id=job.id},status)){text="Закрыть договор"});
     }
    },error=>{busy=false;status.text=error;}));
   }
