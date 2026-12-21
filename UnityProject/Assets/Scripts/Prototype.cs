@@ -19,7 +19,7 @@ public class Prototype : MonoBehaviour {
    catch(System.Exception){status="Не удалось загрузить тестовое сохранение";}
   }
  }
- void Update(){if(game==null)return;if(game.work==null)game.work=new WorkState();if(game.expansion==null)game.expansion=new Expansion();game.expansion.ResetDay(System.DateTime.Now.ToString("yyyy-MM-dd"));long before=game.bank;long now=System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();game.work.Tick(now);if(game.work.Complete(game,now)){game.expansion.stats[0]++;game.expansion.stats[1]+=game.bank-before;game.board=null;status="Заказ выполнен";Save();}}
+ void Update(){if(game==null)return;if(game.work==null)game.work=new WorkState();if(game.empire==null)game.empire=new Empire();if(game.expansion==null)game.expansion=new Expansion();game.expansion.ResetDay(System.DateTime.Now.ToString("yyyy-MM-dd"));long before=game.bank;long now=System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();game.work.Tick(now,game.empire.Comfort());if(game.work.Complete(game,now)){game.expansion.stats[0]++;game.expansion.stats[1]+=game.bank-before;game.board=null;status="Заказ выполнен";Save();}}
  void Save(){PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(game));PlayerPrefs.Save();}
  void OnApplicationPause(bool paused){if(paused)Save();}
  string Money(long n)=> (n*100m).ToString("N0")+" ₽";
@@ -32,7 +32,7 @@ public class Prototype : MonoBehaviour {
    for(int i=0;i<5;i++)if(GUILayout.Button(WorkState.Names[i]+" · Ур. "+EstateEconomy.Level(w.xp[i])))selected=i;
    GUILayout.Label(WorkState.Names[selected]);
    for(int t=0;t<3;t++)if(GUILayout.Button(WorkState.Orders[selected,t]+" · "+(10*(t+1))+" сек.")){
-    if(w.Accept(selected,t,now)){game.board=JobBoard.Create(w,rng);Save();}else status="Недостаточно энергии или идёт отдых";
+    if(w.Accept(selected,t,now,game.empire.CarBonus(selected))){game.board=JobBoard.Create(w,rng);Save();}else status="Недостаточно энергии или идёт отдых";
    }
   }else{
    GUILayout.Label("Этап "+Mathf.Min(4,w.stage+1)+"/4 · Ошибок: "+w.mistakes);
@@ -75,6 +75,27 @@ public class Prototype : MonoBehaviour {
   }
   GUILayout.EndScrollView();
  }
+ void DrawEmpire(){
+  var e=game.empire;long now=System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+  scroll=GUILayout.BeginScrollView(scroll);
+  if(page==5){
+   for(int i=0;i<4;i++)if(GUILayout.Button(Empire.MegaNames[i]+" · "+Money(Empire.MegaCost[i]))){status=e.StartMega(game,i,now)?"Проект начат":"Недоступно";Save();}
+   for(int i=0;i<e.mega.Count;i++){GUILayout.Label(Empire.MegaNames[e.mega[i].type]+" · "+System.Math.Max(0,(e.mega[i].end-now)/1000)+" сек.");if(GUILayout.Button("Завершить")&&e.CollectMega(game,i,now)){Save();break;}}
+  }else if(page==6||page==7){
+   bool luxury=page==6;var names=luxury?Empire.LuxuryNames:Empire.LandNames;var costs=luxury?Empire.LuxuryCost:Empire.LandCost;var owned=luxury?e.luxury:e.lands;
+   for(int i=0;i<4;i++){GUILayout.Label(names[i]+" · "+Money(costs[i]));if(owned[i])GUILayout.Label("Приобретено");else if(GUILayout.Button("Купить")){status=(luxury?e.BuyLuxury(game,i):e.BuyLand(game,i))?"Куплено":"Недостаточно денег";Save();}}
+  }else if(page==8){
+   GUILayout.Label("Накопления: "+Money(game.savings));
+   if(GUILayout.Button("В накопления · "+Money(1000))){e.Transfer(game,true);Save();}
+   if(GUILayout.Button("На счёт · "+Money(1000))){e.Transfer(game,false);Save();}
+   foreach(long amount in new long[]{10000,50000,100000})if(GUILayout.Button("Облигации · "+Money(amount))){e.BuyBond(game,amount,now);Save();}
+   for(int i=0;i<e.bonds.Count;i++){GUILayout.Label(Money(e.bonds[i].amount)+" · "+System.Math.Max(0,(e.bonds[i].end-now)/1000)+" сек.");if(GUILayout.Button("Погасить")){long profit=e.CollectBond(game,i,now);if(profit>0){game.expansion.stats[1]+=profit;Save();break;}}}
+  }else{
+   GUILayout.Label("Комфорт: "+e.Comfort());
+   for(int i=0;i<9;i++){GUILayout.Label(Empire.Goods[i]+" · "+Money(Empire.GoodsCost[i]));if(!e.owned[i]){if(GUILayout.Button("Купить")){e.BuyGood(game,i);Save();}}else{if(GUILayout.Button(e.equipped[i]?"Снять":"Использовать")){e.Equip(i,!e.equipped[i]);Save();}if(i<3&&GUILayout.Button("Продать автомобиль")){e.SellCar(game,i);Save();}}}
+  }
+  GUILayout.EndScrollView();
+ }
  void OnGUI(){
   float scale=Mathf.Min(Screen.width/400f,Screen.height/650f);
   GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-400*scale)/2,(Screen.height-650*scale)/2,0),Quaternion.identity,new Vector3(scale,scale,1));
@@ -83,8 +104,9 @@ public class Prototype : MonoBehaviour {
   GUILayout.Label("Банк: "+Money(game.bank));
   GUILayout.Label("Капитал: "+Money(game.Total));
   GUILayout.Label("Объекты: "+game.properties.Count);
-  int next=GUILayout.Toolbar(page,new[]{"Объекты","Работа","Бизнес","Стройка","Задания"});if(next!=page){page=next;scroll=Vector2.zero;}
-  if(page!=0){if(page==1)DrawWork();else DrawExpansion();GUILayout.Label(status);GUILayout.EndArea();return;}
+  int next=GUILayout.Toolbar(page<5?page:-1,new[]{"Объекты","Работа","Бизнес","Стройка","Задания"});if(next>=0&&next!=page){page=next;scroll=Vector2.zero;}
+  int extra=GUILayout.Toolbar(page>=5?page-5:-1,new[]{"Мегастройки","Элита","Город","Банк","Магазин"});if(extra>=0&&extra+5!=page){page=extra+5;scroll=Vector2.zero;}
+  if(page!=0){if(page==1)DrawWork();else if(page>=5)DrawEmpire();else DrawExpansion();GUILayout.Label(status);GUILayout.EndArea();return;}
   GUILayout.Space(10);
   GUILayout.Label("Тестовый рынок");
   if(GUILayout.Button("Купить объект за "+Money(800),GUILayout.Height(45))){
