@@ -38,3 +38,14 @@ if atlas.exists():
             x = ([56,249,444,638] if row == 4 else [52,251,448,646])[col]
             y = [719,927,1135,1348,1663][row]
             image.crop((x,y,x+size,y+size)).save(dest / f"app_{i}.png")
+
+# CSS atlas grids: faces49 2x2, room46 4x4.
+for name, columns, rows in (("faces49",2,2),("room46",4,4)):
+    path = dest / (name + ".png")
+    if not path.exists():
+        continue
+    with Image.open(path) as image:
+        for i in range(columns * rows):
+            row,col = divmod(i,columns)
+            box = (col*image.width//columns,row*image.height//rows,(col+1)*image.width//columns,(row+1)*image.height//rows)
+            image.crop(box).save(dest / f"{name}_{i}.png")
