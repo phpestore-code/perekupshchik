@@ -11,7 +11,7 @@ namespace Perekupshchik {
   void Navigate(string route){
    if(busy)return;
    if(route=="login"){LoginScreen();return;}
-   if(route=="work"&&(auth==null||auth.Session==null)){var offline=Screen("Офлайн-работа");new EstateOfflineRest().Render(offline);return;}
+   if(route=="work"&&(auth==null||auth.Session==null)){var offline=Screen("Офлайн-работа");new EstateOfflineWork().Render(offline);return;}
    if(auth==null||auth.Session==null){LoginScreen();return;}
    if(route=="homes"||route=="rental"){HomesScreen();return;}
    if(route=="market"){MarketScreen();return;}
