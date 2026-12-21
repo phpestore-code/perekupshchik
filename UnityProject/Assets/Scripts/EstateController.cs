@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 namespace Perekupshchik {
  [RequireComponent(typeof(EstateMenu),typeof(UIDocument))]
  public sealed class EstateController : MonoBehaviour {
-  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank;
+  EstateMenu menu; UIDocument doc; EstateAuth auth; EstateProperty property; EstateBank bank; EstateBusiness business;
   bool busy;
   void OnEnable(){menu=GetComponent<EstateMenu>();doc=GetComponent<UIDocument>();menu.Navigate+=Navigate;}
   void OnDisable(){if(menu!=null)menu.Navigate-=Navigate;}
@@ -33,7 +33,7 @@ namespace Perekupshchik {
    root.Add(endpoint);root.Add(key);root.Add(email);root.Add(password);root.Add(status);
    root.Add(new Button(()=>{
     if(busy)return;
-    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);}
+    try{var api=new EstateApi(endpoint.value,key.value);auth=new EstateAuth(api);property=new EstateProperty(api,auth);bank=new EstateBank(api,auth);business=new EstateBusiness(api,auth);}
     catch(ArgumentException e){status.text=e.Message;return;}
     busy=true;
     StartCoroutine(auth.Login(email.value,password.value,()=>{
@@ -46,8 +46,17 @@ namespace Perekupshchik {
    StartCoroutine(operation(()=>{busy=false;refresh();},error=>{busy=false;status.text=error;}));
   }
   [Serializable] sealed class BankRecipient {public long id;public string nick;}
-  [Serializable] sealed class BankEnvelope {public BankData bank52;public string halt;public int rating;}
+  [Serializable] sealed class BankEnvelope {public BankData bank52;public string halt;public int rating;public BankLoan[] loans;}
   [Serializable] sealed class BankData {public BankRecipient recipient;public BankCard[] cards;public BankRow[] rows;public BankDeposit deposit;public BankAsset[] assets;}
+  [Serializable] sealed class BankLoan {public long id,total,paid,fine,auction;public int term,step,overdue;public bool closed;}
+  [Serializable] sealed class Repayment {public long id,amount;public int plan;}
+  void RepayLoan(BankLoan loan,bool full,Label status){
+   if(busy||loan.closed||loan.auction>0||loan.term<=0)return;
+   long amount=(full?loan.total:(loan.total*loan.step+loan.term-1)/loan.term)-loan.paid+loan.fine;
+   if(amount<=0)return;
+   busy=true;
+   StartCoroutine(business.Execute("repay",JsonUtility.ToJson(new Repayment{id=loan.id,amount=amount,plan=full?1:0}),raw=>{busy=false;BankDetails();},error=>{busy=false;status.text=error+" • обновите график перед повтором";}));
+  }
   [Serializable] sealed class BankAsset {public long asset52,value52;}
   [Serializable] sealed class BankCard {public string num;public int kind;public bool locked;}
   [Serializable] sealed class BankRow {public string body,at;public long delta;}
@@ -75,6 +84,17 @@ namespace Perekupshchik {
       if(!long.TryParse(sum.value,out var n)||n<1000||n>1000000000){status.text="Проверьте сумму";return;}
       int days=int.Parse(term.value);BankMutation((id,ok,fail)=>bank.Deposit(n,0,days,id,ok,fail),status);
      }){text="Открыть вклад"});
+    }
+    root.Add(new Label("Кредитные договоры"));
+    foreach(var loan in data.loans??Array.Empty<BankLoan>()){
+     root.Add(new Label("Договор №"+loan.id+" • оплачено "+loan.paid+" из "+loan.total+" ₽"));
+     if(loan.closed){root.Add(new Label("Погашен"));continue;}
+     if(loan.auction>0){root.Add(new Label("Объект на аукционе"));continue;}
+     if(loan.term<=0||loan.step<1||loan.step>loan.term)continue;
+     long due=(loan.total*loan.step+loan.term-1)/loan.term-loan.paid+loan.fine;
+     root.Add(new Label("Платёж "+loan.step+"/"+loan.term+" • просрочка "+loan.overdue+" дн. • штраф "+loan.fine+" ₽"));
+     root.Add(new Button(()=>RepayLoan(loan,false,status)){text="Внести платёж "+due+" ₽"});
+     root.Add(new Button(()=>RepayLoan(loan,true,status)){text="Погасить полностью "+(loan.total-loan.paid+loan.fine)+" ₽"});
     }
     root.Add(new Label("Кредит под залог"));
     foreach(var asset in data.bank52.assets??Array.Empty<BankAsset>()){
