@@ -96,6 +96,10 @@ begin
  if not found then return;end if;
  total:=least(30,1+floor(extract(epoch from (clock_timestamp()-l.started))/60)::int);
  select cash into available from estate_online.players where id=l.tenant;
+ if total*l.rate51>l.paid+available+l.deposit then
+  total:=floor((l.paid+available+l.deposit)::numeric/l.rate51)::int;
+  finish:=true;
+ end if;
  taken:=least(available,greatest(0,total*l.rate51-l.paid));
  outstanding:=total*l.rate51-l.paid-taken;
  if taken>0 then
@@ -203,6 +207,11 @@ begin
   perform estate_online.cash51(j.worker,n,'Премия директора');
   update estate_online.jobs51 set bonus=bonus+n where id=x;
   update estate_online.agencies51 set spend=spend+n where boss=uid;
+ when 'advertise51' then
+  if j.worker is distinct from uid or j.phase<>'active' or j.asset is null then raise exception 'Поручение недоступно';end if;
+  select * into h from estate_online.homes where id=j.asset and owner=j.boss and price is not null;
+  if not found or exists(select from estate_online.messages where sender=uid and recipient is null and listing=j.asset and sent>now()-interval '5 minutes') then raise exception 'Публикация доступна раз в 5 минут';end if;
+  insert into estate_online.messages(sender,body,listing) values(uid,'Показ объекта №'||h.id||' · '||h.price||' ₽ · Владелец ID '||h.owner,h.id);
  when 'assign51' then
   if j.boss is distinct from uid or j.phase<>'active' or j.role51<>1 or j.asset is not null or not exists(select from estate_online.homes where owner=uid and price is not null and id=dest) then raise exception 'Выбери своё активное объявление';end if;
   update estate_online.jobs51 set asset=dest where id=x;

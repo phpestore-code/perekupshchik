@@ -52,6 +52,16 @@
       rewards: [{id: 15, district: 1, name: 'Высота', amount: 120000}]
     }
   };
+  if(['agency','exchange','shift','rentdeal','hires','applicants','employees','adverts','branch'].includes(view)){
+    const end=new Date(Date.now()+1240000).toISOString();
+    state.city51={xp:160,agencies:[{boss:1,title:'Высота',zones:[2,1],sales:2050000,spend:4321500},{boss:2,title:'Квартал',zones:[1],ad:true}],
+    jobs:[{id:1,boss:1,worker:3,wage:60000,role51:1,phase:'active',progress:2,ends:end,salary:0,fee:0,bonus:0},
+    {id:2,boss:2,wage:60000,role51:1,phase:'open'},{id:3,boss:2,wage:45000,role51:2,phase:'open'},
+    {id:4,boss:2,wage:60000,role51:1,worker:1,phase:'active',progress:2,ends:end,salary:0,fee:61500,bonus:0},
+    {id:5,boss:1,wage:60000,role51:1,phase:'open'}],
+    requests:[{kind:'job',ad:5,player:4,note:'Провела 31 показ. Готова к смене.'},{kind:'lease',ad:8,player:3,note:'Хочу снять на полчаса.'}],
+    leases:[{id:7,asset:14,kind:1,landlord:1,tenant:2,rate51:5000,paid:50000,deposit:15000,owed:0,phase:'active',ends:end},{id:8,asset:15,kind:2,landlord:1,rate51:6000,phase:'open'}]};
+  }
   if(view==='contract'){state.left=12;state.assignment={kind:2,a:42,b:100,due:at(55),answer:null}}
   window.fetch = async () => ({ok: true, status: 200, json: async () => JSON.parse(JSON.stringify(state))});
   localStorage.removeItem(storage);
@@ -71,11 +81,24 @@
     if (view === 'top' && !document.querySelector('#net [data-do="top"]')) await click('profile');
     if (['missions', 'rewards'].includes(view)) await click('battle');
     if(['thread','tradeform'].includes(view)){await click('chat');await click('room-u2');if(view==='tradeform')await click('quote-23');return}
-    if(view==='contract'){await click('work');return}
+    if(['agency','exchange','shift','rentdeal','hires','applicants','employees','adverts','branch'].includes(view)){
+    const end=new Date(Date.now()+1240000).toISOString();
+    state.city51={xp:160,agencies:[{boss:1,title:'Высота',zones:[2,1],sales:2050000,spend:4321500},{boss:2,title:'Квартал',zones:[1],ad:true}],
+    jobs:[{id:1,boss:1,worker:3,wage:60000,role51:1,phase:'active',progress:2,ends:end,salary:0,fee:0,bonus:0},
+    {id:2,boss:2,wage:60000,role51:1,phase:'open'},{id:3,boss:2,wage:45000,role51:2,phase:'open'},
+    {id:4,boss:2,wage:60000,role51:1,worker:1,phase:'active',progress:2,ends:end,salary:0,fee:61500,bonus:0},
+    {id:5,boss:1,wage:60000,role51:1,phase:'open'}],
+    requests:[{kind:'job',ad:5,player:4,note:'Провела 31 показ. Готова к смене.'},{kind:'lease',ad:8,player:3,note:'Хочу снять на полчаса.'}],
+    leases:[{id:7,asset:14,kind:1,landlord:1,tenant:2,rate51:5000,paid:50000,deposit:15000,owed:0,phase:'active',ends:end},{id:8,asset:15,kind:2,landlord:1,rate51:6000,phase:'open'}]};
+  }
+  if(view==='contract'){await click('work');return}
     if(view==='guest'){if(document.querySelector('#net [data-do="office"]'))throw Error('staff leak');return}
     if(view==='loan'){await click('market');await click('newbuild');await click('building5-1');await click('flat-1');await click('plan5-1');return}
     if(view==='site'){await click('business');await click('developer');await click('site-2');return}
     if(view==='reviewcase'){await click('office');await click('reports');await click('reviewcase-12');return}
+    if(['agency','employees','hires','adverts','branch'].includes(view)){await click('business');await click('agency');if(view!=='agency')await click(view==='hires'?'employees':view);if(view==='hires')await click('shift-5');return}
+    if(view==='exchange'||view==='shift'){await click('work');await click(view==='shift'?'shift-4':'exchange');return}
+    if(view==='applicants'||view==='rentdeal'){await click('rental');await click('tenants');await click(view==='applicants'?'rentdeal-8':'rentdeal-7');return}
     await click(view);
   });
 })();
